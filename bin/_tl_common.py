@@ -1,0 +1,67 @@
+"""Shared helpers for Throughline commands. Python 3.9+, standard library only."""
+import datetime, json, os, re, sys
+
+PLUGIN_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+STAGE_DIRS = ["00-intake", "01-data", "02-synthesis", "03-concepts", "04-selection", "05-spec", "06-copy",
+              "07-prototype", "08-usertest", "09-review", "10-handoff", "11-retro"]
+# USD per 1M tokens (input, output), Anthropic API list prices, checked 2026-12-06.
+PRICES = {"claude-fable-5-2": (8.0, 40.0), "claude-opus-5-5": (4.0, 20.0),
+          "claude-sonnet-5-5": (2.0, 10.0), "claude-haiku-5-5": (0.10, 0.50)}
+
+
+def now():
+    return datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat()
+
+
+def find_project(start=None):
+    """Walk up from start until a directory with method.config.yaml is found."""
+    d = os.path.abspath(start or os.getcwd())
+    while True:
+        if os.path.exists(os.path.join(d, "method.config.yaml")):
+            return d
+        parent = os.path.dirname(d)
+        if parent == d:
+            return None
+        d = parent
+
+
+def require_project():
+    p = find_project()
+    if not p:
+        sys.exit("Not inside a Throughline project (no method.config.yaml found). Run tl-init first.")
+    if os.path.abspath(p) == PLUGIN_ROOT:
+        sys.exit("Refusing to run inside the Throughline plugin repo.")
+    return p
+
+
+def read_jsonl(path):
+    if not os.path.exists(path):
+        return []
+    with open(path) as f:
+        return [json.loads(l) for l in f if l.strip()]
+
+
+def append_jsonl(path, obj):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "a") as f:
+        f.write(json.dumps(obj, ensure_ascii=False) + "\n")
+
+
+FM = re.compile(r"^---\n(.*?)\n---\n", re.S)
+
+
+def read_frontmatter(path):
+    """Very small flat-key frontmatter reader (top-level 'key: value' lines only)."""
+    try:
+        text = open(path).read()
+    except (UnicodeDecodeError, OSError):
+        return None
+    m = FM.search(text)
+    if not m:
+        return None
+    out = {}
+    for line in m.group(1).splitlines():
+        if line and not line.startswith(" ") and ":" in line:
+            k, v = line.split(":", 1)
+            out[k.strip()] = v.split("#", 1)[0].strip()
+    return out

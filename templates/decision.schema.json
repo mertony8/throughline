@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Throughline decision log entry (one JSON object per line in logs/decisions.jsonl)",
+  "type": "object",
+  "required": ["id", "ts", "stage", "type", "title", "chosen", "rationale", "proposed_by", "decided_by"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^D-[0-9]{3,}$" },
+    "ts": { "type": "string", "format": "date-time" },
+    "stage": { "type": "string" },
+    "type": { "enum": ["scope", "selection", "design", "ai-error", "model-routing", "skill-change", "data-governance", "process"] },
+    "title": { "type": "string" },
+    "options": { "type": "array", "items": { "type": "string" } },
+    "chosen": { "type": "string" },
+    "rationale": { "type": "string" },
+    "evidence": { "type": "array", "items": { "type": "string" }, "description": "artifact paths with anchors or trace ids" },
+    "proposed_by": { "type": "string", "description": "human | ai:<model-id>" },
+    "decided_by": { "type": "string", "description": "human | ai (ai only for reversible, low-impact process choices)" },
+    "ai_overridden": { "type": "boolean", "description": "true when the human chose differently from the AI proposal" },
+    "ai_error": {
+      "type": ["object", "null"],
+      "properties": {
+        "what_was_wrong": { "type": "string" },
+        "how_detected": { "type": "string" },
+        "fix": { "type": "string" },
+        "prevention": { "type": "string", "description": "what changed in the method so it does not recur" }
+      }
+    },
+    "reversible": { "type": "boolean" },
+    "revisit_when": { "type": ["string", "null"] },
+    "supersedes": { "type": ["string", "null"] }
+  }
+}

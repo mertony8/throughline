@@ -1,0 +1,11 @@
+{
+  "name": "throughline",
+  "owner": { "name": "TBD" },
+  "plugins": [
+    {
+      "name": "throughline",
+      "source": "./",
+      "description": "Evidence-traced, agent-assisted product design workflow."
+    }
+  ]
+}

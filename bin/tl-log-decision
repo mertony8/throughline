@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+"""Append a decision to logs/decisions.jsonl (ids assigned automatically).
+Example: tl-log-decision --stage S2 --type scope --title "Export to CSV" --options "in" "out" --chosen out \
+  --rationale "Another team owns exports; brief excludes it" --evidence 02-synthesis/scope-candidates.md#SC-3 \
+  --proposed-by ai:claude-sonnet-5-5 --decided-by human"""
+import argparse, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _tl_common import append_jsonl, now, read_jsonl, require_project
+
+TYPES = ["scope", "selection", "design", "ai-error", "model-routing", "skill-change", "data-governance", "process"]
+ap = argparse.ArgumentParser()
+ap.add_argument("--stage", required=True)
+ap.add_argument("--type", required=True, choices=TYPES)
+ap.add_argument("--title", required=True)
+ap.add_argument("--options", nargs="*", default=[])
+ap.add_argument("--chosen", required=True)
+ap.add_argument("--rationale", required=True)
+ap.add_argument("--evidence", nargs="*", default=[])
+ap.add_argument("--proposed-by", required=True)
+ap.add_argument("--decided-by", required=True, choices=["human", "ai"])
+ap.add_argument("--ai-overridden", action="store_true")
+ap.add_argument("--irreversible", action="store_true")
+ap.add_argument("--revisit-when")
+ap.add_argument("--supersedes")
+ap.add_argument("--what-was-wrong"); ap.add_argument("--how-detected"); ap.add_argument("--fix"); ap.add_argument("--prevention")
+ap.add_argument("--log", help="log file (default: <project>/logs/decisions.jsonl)")
+a = ap.parse_args()
+if a.type == "ai-error" and not all([a.what_was_wrong, a.how_detected, a.fix]):
+    sys.exit("ai-error decisions need --what-was-wrong, --how-detected and --fix.")
+log = a.log or os.path.join(require_project(), "logs", "decisions.jsonl")
+n = len(read_jsonl(log)) + 1
+entry = {"id": f"D-{n:03d}", "ts": now(), "stage": a.stage, "type": a.type, "title": a.title,
+         "options": a.options, "chosen": a.chosen, "rationale": a.rationale, "evidence": a.evidence,
+         "proposed_by": a.proposed_by, "decided_by": a.decided_by, "ai_overridden": a.ai_overridden,
+         "ai_error": ({"what_was_wrong": a.what_was_wrong, "how_detected": a.how_detected, "fix": a.fix,
+                       "prevention": a.prevention} if a.type == "ai-error" else None),
+         "reversible": not a.irreversible, "revisit_when": a.revisit_when, "supersedes": a.supersedes}
+append_jsonl(log, entry)
+print(entry["id"])

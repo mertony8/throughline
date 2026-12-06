@@ -1,0 +1,27 @@
+#!/usr/bin/env python3
+"""Create a Throughline project workspace in the current directory."""
+import os, shutil, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _tl_common import PLUGIN_ROOT, STAGE_DIRS
+
+here = os.getcwd()
+if os.path.abspath(here) == PLUGIN_ROOT:
+    sys.exit("Refusing to initialise a project inside the Throughline plugin repo.")
+for d in STAGE_DIRS + ["inputs", "inputs/redacted", "logs", ".private"]:
+    os.makedirs(os.path.join(here, d), exist_ok=True)
+dst = os.path.join(here, ".throughline", "templates")
+if os.path.exists(dst):
+    shutil.rmtree(dst)
+shutil.copytree(os.path.join(PLUGIN_ROOT, "templates"), dst)
+ver = open(os.path.join(PLUGIN_ROOT, ".claude-plugin", "plugin.json")).read().split('"version"')[1].split('"')[1]
+open(os.path.join(here, ".throughline", "VERSION"), "w").write(ver + "\n")
+cfg = os.path.join(here, "method.config.yaml")
+if not os.path.exists(cfg):
+    shutil.copy(os.path.join(PLUGIN_ROOT, "method.config.example.yaml"), cfg)
+gi = os.path.join(here, ".gitignore")
+if not os.path.exists(gi):
+    open(gi, "w").write(".private/\n")
+terms = os.path.join(here, ".private", "redact-terms.txt")
+if not os.path.exists(terms):
+    open(terms, "w").write("# one term per line: names of people, internal ids, anything not to send to AI tools\n")
+print(f"Throughline {ver} workspace ready in {here}. Put raw inputs in inputs/, edit method.config.yaml, then /throughline next.")

@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+"""Copy text inputs to inputs/redacted/, replacing every term in .private/redact-terms.txt with a stable placeholder.
+The mapping is written to .private/redaction-map.json (gitignored). Deterministic: no model involved."""
+import json, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _tl_common import require_project
+
+p = require_project()
+terms_file = os.path.join(p, ".private", "redact-terms.txt")
+terms = [t.strip() for t in open(terms_file) if t.strip() and not t.startswith("#")] if os.path.exists(terms_file) else []
+terms.sort(key=len, reverse=True)
+mapping = {t: f"[PERSON-{i+1}]" for i, t in enumerate(terms)}
+src, dst = os.path.join(p, "inputs"), os.path.join(p, "inputs", "redacted")
+os.makedirs(dst, exist_ok=True)
+report = []
+for name in sorted(os.listdir(src)):
+    path = os.path.join(src, name)
+    if not os.path.isfile(path) or not name.lower().endswith((".md", ".txt", ".csv", ".json", ".yaml", ".yml")):
+        continue
+    text = open(path, encoding="utf-8").read()
+    hits = 0
+    for t, ph in mapping.items():
+        text, n = re.subn(re.escape(t), ph, text, flags=re.I)
+        hits += n
+    open(os.path.join(dst, name), "w", encoding="utf-8").write(text)
+    report.append((name, hits))
+json.dump(mapping, open(os.path.join(p, ".private", "redaction-map.json"), "w"), indent=2)
+for name, hits in report:
+    print(f"{name}: {hits} replacement(s)")
+print(f"{len(terms)} term(s) applied. Work from inputs/redacted/ from now on.")

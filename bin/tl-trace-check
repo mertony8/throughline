@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""Deterministic traceability check across artifacts.
+  R- defined in 02-synthesis/requirements.yaml  -> each referenced by at least one state in 05-spec/states.yaml
+  EC- defined in 05-spec/edge-cases.md          -> each mentions at least one ST-
+  ST- defined in 05-spec/states.yaml            -> each referenced in 06-copy/copy-deck.yaml
+  ST- defined in 05-spec/states.yaml            -> each present in 07-prototype/trace.json
+Usage: tl-trace-check [--stage spec|copy|prototype|all]   (exit code 1 when a gap is found)"""
+import argparse, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _tl_common import require_project
+
+ap = argparse.ArgumentParser(); ap.add_argument("--stage", default="all", choices=["spec", "copy", "prototype", "all"])
+a = ap.parse_args()
+p = require_project()
+ID = lambda prefix: re.compile(r"\b" + prefix + r"-\d+\b")
+
+
+def text(rel):
+    path = os.path.join(p, rel)
+    return open(path).read() if os.path.exists(path) else None
+
+
+def defined(rel, prefix):
+    """ids that appear as a definition: 'id: X-n', '- X-n', '## X-n' or 'X-n:' at line start."""
+    t = text(rel)
+    if t is None:
+        return None
+    pat = re.compile(r"(?m)^\s*(?:-\s*)?(?:id:\s*|#+\s*)?(" + prefix + r"-\d+)\b")
+    return sorted(set(pat.findall(t)), key=lambda x: int(x.split("-")[1]))
+
+
+gaps, notes = [], []
+reqs = defined("02-synthesis/requirements.yaml", "R")
+states_txt = text("05-spec/states.yaml")
+states = defined("05-spec/states.yaml", "ST")
+if a.stage in ("spec", "all"):
+    if reqs is None or states_txt is None:
+        notes.append("spec: requirements.yaml or states.yaml missing, skipped")
+    else:
+        used = set(ID("R").findall(states_txt))
+        gaps += [f"{r} has no state in states.yaml" for r in reqs if r not in used]
+        ec = text("05-spec/edge-cases.md")
+        if ec is None:
+            notes.append("spec: edge-cases.md missing")
+        else:
+            for block in re.split(r"(?m)^(?=\s*(?:-\s*|#+\s*)?EC-\d+)", ec):
+                m = ID("EC").search(block)
+                if m and not ID("ST").search(block):
+                    gaps.append(f"{m.group(0)} maps to no state")
+if a.stage in ("copy", "all"):
+    copy = text("06-copy/copy-deck.yaml")
+    if copy is None or not states:
+        notes.append("copy: copy-deck.yaml or states missing, skipped")
+    else:
+        used = set(ID("ST").findall(copy))
+        gaps += [f"{s} has no copy in copy-deck.yaml" for s in states if s not in used]
+if a.stage in ("prototype", "all"):
+    tr = text("07-prototype/trace.json")
+    if tr is None or not states:
+        notes.append("prototype: trace.json or states missing, skipped")
+    else:
+        used = set(ID("ST").findall(tr))
+        gaps += [f"{s} is not reachable in the prototype (trace.json)" for s in states if s not in used]
+for n in notes:
+    print("note:", n)
+for g in gaps:
+    print("GAP:", g)
+print(f"trace-check {a.stage}: {len(gaps)} gap(s)")
+sys.exit(1 if gaps else 0)

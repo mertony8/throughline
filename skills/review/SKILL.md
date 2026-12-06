@@ -1,0 +1,33 @@
+---
+name: review
+description: "Throughline S9-review: Review the prototype: requirement trace first, then automated accessibility and heuristic review; output graded findings."
+context: fork
+agent: tl-reviewer
+background: false
+metadata:
+  version: 0.1.0
+  stage: S9-review
+  status: skeleton   # refined just before its first real run; changes logged as skill-change decisions
+---
+
+# S9-review: review
+
+You are running stage **S9-review** of a Throughline project in the current working directory.
+
+## Inputs
+Prototype, trace.json, approved S2-S6 artifacts, S8 aggregate if present.
+
+## Steps
+1. Run `tl-trace-check` (all stages) and report as is.
+2. Run the automated accessibility check against the preview and report as is.
+3. Heuristic review per state; cross-reference S8 findings.
+4. Write findings F-n with evidence, severity P0-P3, affected ids, proposed fix.
+
+## Outputs
+`09-review/findings.md`, each with the frontmatter from `.throughline/templates/artifact-frontmatter.md` and `status: draft`.
+
+## Definition of done
+Checks ran and are reported verbatim; every finding has evidence and severity.
+
+## Human gate (handled by the main session, not by you)
+Accept / fix / defer each finding (decision per P0/P1). Fix loops capped by `max_auto_fix_loops`.

@@ -1,0 +1,33 @@
+---
+name: spec
+description: "Throughline S5-spec: Write the flow map, state model and edge-case catalogue for the chosen direction."
+context: fork
+agent: tl-spec
+background: false
+metadata:
+  version: 0.1.0
+  stage: S5-spec
+  status: skeleton   # refined just before its first real run; changes logged as skill-change decisions
+---
+
+# S5-spec: spec
+
+You are running stage **S5-spec** of a Throughline project in the current working directory.
+
+## Inputs
+The selected concept, requirements, insights, `PROJECT.md` constraints.
+
+## Steps
+1. Write `flows.md` (entry points, main path, alternative paths).
+2. Write `states.yaml`: every state ST-n with trigger, content, actions, transitions, data needed, R- ids.
+3. Write `edge-cases.md`: EC-n with trigger, expected behaviour, mapped state.
+4. Run `tl-trace-check --stage spec` and fix any requirement without a state.
+
+## Outputs
+`05-spec/flows.md`, `05-spec/states.yaml`, `05-spec/edge-cases.md`, each with the frontmatter from `.throughline/templates/artifact-frontmatter.md` and `status: draft`.
+
+## Definition of done
+Every R- maps to at least one ST-; every EC- maps to a state; trace check passes.
+
+## Human gate (handled by the main session, not by you)
+Prune or add states/edge cases; record `design` decisions for non-obvious ones.

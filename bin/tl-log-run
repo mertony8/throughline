@@ -1,0 +1,26 @@
+#!/usr/bin/env python3
+"""PostToolUse hook for the Agent tool: append one line per finished subagent to <project>/logs/runs.jsonl.
+Reads the hook JSON from stdin. Silent and non-blocking outside a Throughline project."""
+import json, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _tl_common import append_jsonl, find_project, now
+
+try:
+    ev = json.load(sys.stdin)
+except Exception:
+    sys.exit(0)
+proj = find_project(ev.get("cwd"))
+if not proj:
+    sys.exit(0)
+ti, tr = ev.get("tool_input") or {}, ev.get("tool_response") or {}
+if not isinstance(tr, dict):
+    tr = {}
+append_jsonl(os.path.join(proj, "logs", "runs.jsonl"), {
+    "ts": now(), "session": ev.get("session_id"),
+    "agent": ti.get("subagent_type") or ti.get("agent_type"), "description": ti.get("description"),
+    "requested_model": ti.get("model"), "resolved_model": tr.get("resolvedModel"),
+    "models_used": tr.get("modelsUsed"), "usage_last_request": tr.get("usage"),
+    "total_tokens": tr.get("totalTokens"), "duration_ms": tr.get("totalDurationMs") or ev.get("duration_ms"),
+    "tool_uses": tr.get("totalToolUseCount"), "status": tr.get("status"),
+    "effort": (ev.get("effort") or {}).get("level")})
+sys.exit(0)

@@ -1,0 +1,92 @@
+# Throughline
+
+**An evidence-traced, agent-assisted product design workflow.**
+From a brief and raw research to a validated, clickable prototype and engineering handoff, with human gates,
+a central decision log and per-stage model routing. Packaged as a Claude Code plugin.
+
+> Status: v0.1.0 skeleton. Stage skills are refined during their first real run; every change is logged.
+
+## Why
+
+AI makes each design step faster, but one-off prompts leave no trail: you cannot tell which evidence a screen came
+from, which option the AI proposed versus what the designer decided, or whether an output was ever checked.
+Throughline turns the design process into stages with contracts, gates and logs:
+
+- **Traceability.** Insight `I-` → requirement `R-` → decision `D-` → state `ST-` → copy `C-` → screen. A script
+  checks the chain.
+- **Human gates.** AI proposes; the designer decides at named gates. Every decision is logged, including when the
+  designer overrides the AI and when an AI output was wrong.
+- **Right model, right effort.** Each stage runs on its own subagent with a declared model and effort. The routing is
+  measured with bake-offs, not assumed.
+- **Validation built in.** Numbers come from scripts, not model prose. Generators never grade their own work.
+  Synthetic users are grounded in real research and reported as a pre-test, never as user evidence.
+
+## Stages
+
+| # | Stage | Agent (model, effort) | Gate |
+|---|---|---|---|
+| S0 | Intake & governance | tl-intake (Sonnet 5.5, medium) | Data rules, PROJECT.md |
+| S1 | Data prep | tl-data-prep (Sonnet 5.5, medium) | Script and cleaning log checked |
+| S2 | Synthesis | tl-synthesis (Sonnet 5.5, high) | Scope in / out |
+| S3 | Divergent exploration | tl-explorer (Fable 5.2, high) | — |
+| S4 | Critique & selection | tl-critic (Opus 5.5, high) | Choose direction |
+| S5 | Flows, states, edge cases | tl-spec (Opus 5.5, high) | Prune / add |
+| S6 | Content | tl-copywriter (Sonnet 5.5, medium) | Tone and accuracy |
+| S7 | Prototype | tl-prototyper (Opus 5.5, high) | Visual and interaction review |
+| S8 | Synthetic pre-test | tl-persona-builder, tl-persona-tester (Sonnet 5.5), tl-aggregator (Haiku 5.5) | Which findings to act on |
+| S9 | Review & QA | tl-reviewer (Opus 5.5, high) | Accept / fix / defer |
+| S10 | Handoff | tl-handoff (Sonnet 5.5, medium) | Final read |
+| S11 | Retrospective | tl-retro (Haiku 5.5, low) | — |
+
+Profiles (`lite`, `standard`, `full`) and per-stage toggles in `method.config.yaml` decide what runs.
+Details: [docs/architecture.md](docs/architecture.md).
+
+## Install
+
+```bash
+/plugin marketplace add <owner>/throughline
+/plugin install throughline@throughline
+```
+
+## Use
+
+```bash
+mkdir my-project && cd my-project
+tl-init                      # workspace, templates, config, logs
+# put the brief and research exports in inputs/, edit method.config.yaml
+/throughline next            # runs the next stage on its own subagent
+/throughline gate S2         # human gate; the decision goes to logs/decisions.jsonl
+/throughline bake-off S2 sonnet opus
+tl-status · tl-trace-check · tl-render-logs
+```
+
+Do not set `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`: it overrides the per-stage models.
+
+## Commands (on PATH when the plugin is enabled)
+
+| Command | What it does |
+|---|---|
+| `tl-init` | Create a project workspace |
+| `tl-redact` | Deterministic redaction of listed terms into `inputs/redacted/` |
+| `tl-log-decision` | Append a decision (incl. `ai-error`) to `logs/decisions.jsonl` |
+| `tl-approve` | Mark an artifact approved at a human gate |
+| `tl-status` | Artifacts, versions, statuses, decision count |
+| `tl-trace-check` | Requirement → state → copy → prototype coverage |
+| `tl-render-logs` | `DECISIONS.md` and `RUNS.md` from the logs |
+| `tl-check-public` | Block client terms from this public repo before publishing |
+| `tl-log-run` | Hook: one line per finished subagent in `logs/runs.jsonl` |
+
+## Data handling
+
+Client material stays in a private project workspace. The plugin repo never contains it. Redaction happens before
+any stage reads an input. `tl-check-public` fails if a forbidden term (kept in a gitignored list) appears here.
+
+## Credits
+
+Mechanics borrowed, with thanks, from BMAD-METHOD, impeccable, superpowers, spec-kit, Anthropic's
+knowledge-work-plugins and skills, pm-skills and agency-agents. See [docs/research/01-benchmark.md](docs/research/01-benchmark.md).
+The method's own decisions are in [decisions/method-decisions.jsonl](decisions/method-decisions.jsonl).
+
+## Licence
+
+TBD.
