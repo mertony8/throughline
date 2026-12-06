@@ -2,7 +2,7 @@
 name: data-prep
 description: "Throughline S1-data-prep: Clean and analyse quantitative research data with a checkable script. Use when a project has survey or analytics exports."
 context: fork
-agent: tl-data-prep
+agent: throughline:tl-data-prep
 background: false
 metadata:
   version: 0.1.0

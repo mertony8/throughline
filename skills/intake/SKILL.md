@@ -2,7 +2,7 @@
 name: intake
 description: "Throughline S0-intake: Start a project: classify inputs, set data rules, write PROJECT.md and the scope boundaries. Use at the start of a new brief."
 context: fork
-agent: tl-intake
+agent: throughline:tl-intake
 background: false
 metadata:
   version: 0.1.0

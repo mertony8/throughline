@@ -2,7 +2,7 @@
 name: select
 description: "Throughline S4-select: Independently score concept directions against a rubric and gather synthetic-persona reactions, so the human can choose."
 context: fork
-agent: tl-critic
+agent: throughline:tl-critic
 background: false
 metadata:
   version: 0.1.0

@@ -2,7 +2,7 @@
 name: spec
 description: "Throughline S5-spec: Write the flow map, state model and edge-case catalogue for the chosen direction."
 context: fork
-agent: tl-spec
+agent: throughline:tl-spec
 background: false
 metadata:
   version: 0.1.0

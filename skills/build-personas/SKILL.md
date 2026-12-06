@@ -2,7 +2,7 @@
 name: build-personas
 description: "Throughline S8-synthetic-test: Build grounded persona cards from this project's research, with optional edge lenses."
 context: fork
-agent: tl-persona-builder
+agent: throughline:tl-persona-builder
 background: false
 metadata:
   version: 0.1.0

@@ -52,10 +52,8 @@ uploaded skill on claude.ai.
    /plugin marketplace add <owner>/throughline
    /plugin install throughline@throughline
    ```
-2. Open Claude Code in an empty folder for your project and type:
-   ```
-   /throughline
-   ```
+2. Open Claude Code in an empty folder for your project and type `/throughline:throughline`
+   (plugin skills are namespaced), or simply say "start a Throughline project".
 3. Answer about five questions: what you are designing, your brief (or none: it helps you draft one), what
    research you have, whether any of it is confidential, how deep to go, and which design system to use.
    It replies in the language you write in.
@@ -63,11 +61,11 @@ uploaded skill on claude.ai.
 
 | You type | What happens |
 |---|---|
-| `/throughline next` | Runs the next stage on its own subagent and model |
-| `/throughline gate S2` | Shows the stage output and asks you to decide; the decision is logged |
-| `/throughline status` | Where the project stands |
-| `/throughline bake-off S2 sonnet opus` | Runs a stage on two models and compares them blind |
-| `/throughline help` | Short explanation |
+| `/throughline:throughline next` | Runs the next stage on its own subagent and model |
+| `/throughline:throughline gate S2` | Shows the stage output and asks you to decide; the decision is logged |
+| `/throughline:throughline status` | Where the project stands |
+| `/throughline:throughline bake-off S2 sonnet opus` | Runs a stage on two models and compares them blind |
+| `/throughline:throughline help` | Short explanation |
 
 Do not set `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`: it overrides the per-stage models.
 

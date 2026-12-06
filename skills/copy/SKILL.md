@@ -2,7 +2,7 @@
 name: copy
 description: "Throughline S6-copy: Write the copy deck keyed to states, including accessible names."
 context: fork
-agent: tl-copywriter
+agent: throughline:tl-copywriter
 background: false
 metadata:
   version: 0.1.0

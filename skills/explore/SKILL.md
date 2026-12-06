@@ -2,7 +2,7 @@
 name: explore
 description: "Throughline S3-explore: Generate several genuinely different concept directions from approved insights and requirements."
 context: fork
-agent: tl-explorer
+agent: throughline:tl-explorer
 background: false
 metadata:
   version: 0.1.0

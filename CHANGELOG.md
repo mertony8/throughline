@@ -3,6 +3,12 @@
 All notable changes to Throughline. Versions follow SemVer. Skill changes also get a `skill-change` decision in
 `decisions/method-decisions.jsonl`.
 
+## [0.2.1] - 2026-12-06
+### Fixed
+- Stage skills now fork into `throughline:tl-*` agents: plugin agents are namespaced by Claude Code, so the
+  unprefixed names in 0.2.0 would not resolve. Orchestrator invokes stage skills with the `throughline:` prefix.
+- Docs: the orchestrator command is `/throughline:throughline`.
+
 ## [0.2.0] - 2026-12-06
 ### Added
 - Guided onboarding: `/throughline` (or `/throughline start`) asks what you are designing, takes or drafts a brief,

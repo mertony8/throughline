@@ -2,7 +2,7 @@
 name: handoff
 description: "Throughline S10-handoff: Assemble one-page engineering notes from approved artifacts."
 context: fork
-agent: tl-handoff
+agent: throughline:tl-handoff
 background: false
 metadata:
   version: 0.1.0

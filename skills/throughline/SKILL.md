@@ -60,11 +60,13 @@ as is.
 
 ## `next` / `run <stage>`
 1. Check that every input the stage needs is `approved`. If not, say which gate is pending and stop.
-2. Invoke the stage skill (`intake`, `data-prep`, `synthesize`, `explore`, `select`, `spec`, `copy`, `prototype`,
-   `build-personas`, `synthetic-test`, `review`, `handoff`, `retro`). Each runs in its own subagent.
+2. Invoke the stage skill with its plugin prefix (`throughline:intake`, `throughline:data-prep`,
+   `throughline:synthesize`, `throughline:explore`, `throughline:select`, `throughline:spec`, `throughline:copy`,
+   `throughline:prototype`, `throughline:build-personas`, `throughline:synthetic-test`, `throughline:review`,
+   `throughline:handoff`, `throughline:retro`). Each runs in its own subagent (`throughline:tl-*`).
 3. If `method.config.yaml` has a model override for the stage, spawn the stage agent through the Agent tool with
    that model alias instead, and record a `model-routing` decision.
-4. For S8 runs, launch one `synthetic-test` per persona × run in parallel, then the `tl-aggregator` agent.
+4. For S8 runs, launch one `synthetic-test` per persona × run in parallel, then the `throughline:tl-aggregator` agent.
 5. Relay the subagent's report: files written, open questions, proposed decisions. Then go to the gate.
 
 ## `gate <stage>`
@@ -79,7 +81,7 @@ as is.
 
 ## `bake-off <stage> <model-a> <model-b>`
 Run the same stage with the same approved inputs twice, through the Agent tool with each model alias, writing to
-`<stage-dir>/bakeoff/<model>/`. Then have `tl-critic` score both blind (labels A/B, not model names) against the
+`<stage-dir>/bakeoff/<model>/`. Then have the `throughline:tl-critic` agent score both blind (labels A/B, not model names) against the
 stage's definition of done. Show quality vs tokens (from `logs/runs.jsonl`) and record the human's choice as a
 `model-routing` decision.
 

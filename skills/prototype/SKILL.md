@@ -2,7 +2,7 @@
 name: prototype
 description: "Throughline S7-prototype: Build the clickable prototype on the chosen public design system, with every state reachable."
 context: fork
-agent: tl-prototyper
+agent: throughline:tl-prototyper
 background: false
 metadata:
   version: 0.1.0

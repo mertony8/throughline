@@ -2,7 +2,7 @@
 name: synthetic-test
 description: "Throughline S8-synthetic-test: Run one grounded persona through task scenarios in the running prototype via the browser, with think-aloud logging."
 context: fork
-agent: tl-persona-tester
+agent: throughline:tl-persona-tester
 background: false
 metadata:
   version: 0.1.0

@@ -2,7 +2,7 @@
 name: review
 description: "Throughline S9-review: Review the prototype: requirement trace first, then automated accessibility and heuristic review; output graded findings."
 context: fork
-agent: tl-reviewer
+agent: throughline:tl-reviewer
 background: false
 metadata:
   version: 0.1.0

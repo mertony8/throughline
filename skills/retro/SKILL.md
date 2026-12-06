@@ -2,7 +2,7 @@
 name: retro
 description: "Throughline S11-retro: Compute time, tokens, cost and defects caught per stage and compare with a manual baseline."
 context: fork
-agent: tl-retro
+agent: throughline:tl-retro
 background: false
 metadata:
   version: 0.1.0

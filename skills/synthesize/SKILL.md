@@ -2,7 +2,7 @@
 name: synthesize
 description: "Throughline S2-synthesis: Turn approved data and qualitative notes into cited insights and a requirements trace. Use after data prep."
 context: fork
-agent: tl-synthesis
+agent: throughline:tl-synthesis
 background: false
 metadata:
   version: 0.1.0

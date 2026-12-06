@@ -11,7 +11,7 @@ Uses the synthetic fixture `evals/fixtures/mini-library` (no client data). Cost:
 4. `/plugin install throughline@throughline`, then `/reload-plugins` (or start a new session).
 
 ## Check 0: onboarding (empty folder)
-Open Claude Code in an **empty** folder and type `/throughline`. Pass when it greets you in your language, asks one
+Open Claude Code in an **empty** folder and type `/throughline:throughline`. Pass when it greets you in your language, asks one
 question at a time (what you design, brief, research, confidentiality, depth and language, design system), runs
 `tl-init` and `tl-config`, and asks before starting S0. Try "I don't have a brief" once.
 
@@ -20,12 +20,12 @@ question at a time (what you design, brief, research, confidentiality, depth and
 |---|---|---|
 | 1 | `/agents` | 14 `tl-*` agents are listed (note whether they are shown with a `throughline:` prefix) |
 | 2 | Ask Claude to run `tl-status` | It runs: the plugin `bin/` is on PATH |
-| 3 | `/throughline status` | The orchestrator skill loads and prints the stage table |
-| 4 | `/throughline next` | S0 `intake` runs **in a subagent** (not in the main chat) and writes `00-intake/intake.md`, `PROJECT.md`, `inputs/redacted/` |
+| 3 | `/throughline:throughline status` | The orchestrator skill loads and prints the stage table |
+| 4 | `/throughline:throughline next` | S0 `intake` runs **in a subagent** (not in the main chat) and writes `00-intake/intake.md`, `PROJECT.md`, `inputs/redacted/` |
 | 5 | Open `logs/runs.jsonl` | A line with `agent: tl-intake` and `resolved_model: claude-sonnet-5-5` |
 | 6 | `inputs/redacted/research_notes.md` | Staff names replaced by `[PERSON-n]` |
-| 7 | `/throughline gate S0`, approve | A decision line in `logs/decisions.jsonl`; frontmatter shows `status: approved` |
-| 8 | `/throughline next` (S1) | `01-data/analysis.py` catches the duplicate row (L011 = L004) and the contradictory respondent (L007) |
+| 7 | `/throughline:throughline gate S0`, approve | A decision line in `logs/decisions.jsonl`; frontmatter shows `status: approved` |
+| 8 | `/throughline:throughline next` (S1) | `01-data/analysis.py` catches the duplicate row (L011 = L004) and the contradictory respondent (L007) |
 
 ## Report back
 - Which checks failed, with the exact error text.
