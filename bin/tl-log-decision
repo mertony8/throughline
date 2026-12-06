@@ -36,4 +36,7 @@ entry = {"id": f"D-{n:03d}", "ts": now(), "stage": a.stage, "type": a.type, "tit
                        "prevention": a.prevention} if a.type == "ai-error" else None),
          "reversible": not a.irreversible, "revisit_when": a.revisit_when, "supersedes": a.supersedes}
 append_jsonl(log, entry)
+if not a.log:
+    from _tl_status import refresh
+    refresh(os.path.dirname(os.path.dirname(log)))
 print(entry["id"])

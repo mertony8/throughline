@@ -9,10 +9,20 @@ import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _tl_common import require_project
 
+PROFILES = {  # stages switched on per profile; everything else is switched off
+    "lite": ["S0", "S1", "S2", "S5", "S6", "S7", "S10"],
+    "standard": ["S0", "S1", "S2", "S3", "S4", "S5", "S6", "S7", "S9", "S10", "S11"],
+    "full": ["S0", "S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10", "S11"],
+}
+
 if len(sys.argv) < 3 or sys.argv[1] not in ("get", "set") or (sys.argv[1] == "set" and len(sys.argv) < 4):
     sys.exit(__doc__)
 op, key = sys.argv[1], sys.argv[2]
 value = " ".join(sys.argv[3:]) if op == "set" else None
+if value is not None and (":" in value or value != value.strip()):
+    value = '"' + value.strip().replace('"', "'") + '"'
+if value is not None and "#" in value:
+    sys.exit("Values may not contain '#'.")
 path = os.path.join(require_project(), "method.config.yaml")
 lines = open(path).read().split("\n")
 parts = key.split(".")
@@ -31,8 +41,10 @@ for i, line in enumerate(lines):
     if not target:
         continue
     if op == "get":
-        print(val.strip())
+        print(val.strip().strip('"'))
         sys.exit(0)
+    if key == "profile" and value not in PROFILES:
+        sys.exit(f"Unknown profile '{value}'. Use one of: {', '.join(PROFILES)}.")
     if val.strip() == "" and len(parts) == 1:
         sys.exit(f"'{key}' is a section; set one of its keys instead.")
     new = f"{indent}{k}: {value}"
@@ -42,5 +54,15 @@ for i, line in enumerate(lines):
     lines[i] = new
     open(path, "w").write("\n".join(lines))
     print(f"{key}: {value}")
+    if key == "profile":
+        text = open(path).read()
+        def toggle(m):
+            sid = m.group(2).split("-")[0]
+            return f"{m.group(1)}{m.group(2)}: {'on' if sid in PROFILES[value] else 'off'}{m.group(3) or ''}"
+        text = re.sub(r"(?m)^(  )(S\d+-[a-z-]+): *(?:on|off)( *#.*)?$", toggle, text)
+        open(path, "w").write(text)
+        print("stages on: " + ", ".join(PROFILES[value]))
+    from _tl_status import refresh
+    refresh(os.path.dirname(path))
     sys.exit(0)
 sys.exit(f"Key '{key}' not found in method.config.yaml.")

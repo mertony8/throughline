@@ -23,4 +23,6 @@ append_jsonl(os.path.join(proj, "logs", "runs.jsonl"), {
     "total_tokens": tr.get("totalTokens"), "duration_ms": tr.get("totalDurationMs") or ev.get("duration_ms"),
     "tool_uses": tr.get("totalToolUseCount"), "status": tr.get("status"),
     "effort": (ev.get("effort") or {}).get("level")})
+from _tl_status import refresh
+refresh(proj)
 sys.exit(0)

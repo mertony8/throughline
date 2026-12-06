@@ -57,7 +57,9 @@ uploaded skill on claude.ai.
 3. Answer about five questions: what you are designing, your brief (or none: it helps you draft one), what
    research you have, whether any of it is confidential, how deep to go, and which design system to use.
    It replies in the language you write in.
-4. It sets the project up and asks to start S0. From then on:
+4. It explains the journey (phases, where you decide, what you get), sets the project up and asks to start S0.
+   Keep **STATUS.html** (in the project folder) open beside the chat: it shows every stage, what is waiting for
+   you, open questions and decisions, and updates itself. From then on:
 
 | You type | What happens |
 |---|---|
@@ -84,7 +86,7 @@ for other tools are planned after the first full case run.
 | `tl-redact` | Deterministic redaction of listed terms into `inputs/redacted/` |
 | `tl-log-decision` | Append a decision (incl. `ai-error`) to `logs/decisions.jsonl` |
 | `tl-approve` | Mark an artifact approved at a human gate |
-| `tl-status` | Artifacts, versions, statuses, decision count |
+| `tl-status` | Stage states, pending gate, decisions; rewrites `STATUS.html` |
 | `tl-trace-check` | Requirement → state → copy → prototype coverage |
 | `tl-render-logs` | `DECISIONS.md` and `RUNS.md` from the logs |
 | `tl-check-public` | Block client terms from this public repo before publishing |

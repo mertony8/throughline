@@ -1,21 +1,11 @@
 #!/usr/bin/env python3
-"""Print every stage artifact with version and status, and count decisions."""
+"""Show where the project stands (stages, gates, decisions) and rewrite STATUS.html.
+STATUS.html is also refreshed automatically after every stage run, approval, decision and config change."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _tl_common import STAGE_DIRS, read_frontmatter, read_jsonl, require_project
+from _tl_common import require_project
+from _tl_status import render_html, render_text
 
 p = require_project()
-for d in STAGE_DIRS:
-    rows = []
-    for dirpath, _, files in os.walk(os.path.join(p, d)):
-        if "node_modules" in dirpath:
-            continue
-        for f in sorted(files):
-            fm = read_frontmatter(os.path.join(dirpath, f)) if f.endswith((".md", ".yaml", ".yml")) else None
-            if fm:
-                rows.append(f"    {os.path.relpath(os.path.join(dirpath, f), p)}  v{fm.get('version','?')}  {fm.get('status','?')}")
-    print(f"{d}:" + ("" if rows else " (empty)"))
-    for r in rows:
-        print(r)
-dec = read_jsonl(os.path.join(p, "logs", "decisions.jsonl"))
-print(f"\ndecisions: {len(dec)} ({sum(1 for x in dec if x.get('type') == 'ai-error')} ai-error)")
+print(render_text(p))
+print("\nSTATUS.html: " + render_html(p))

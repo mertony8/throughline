@@ -3,6 +3,21 @@
 All notable changes to Throughline. Versions follow SemVer. Skill changes also get a `skill-change` decision in
 `decisions/method-decisions.jsonl`.
 
+## [0.3.0] - 2026-12-06
+### Added
+- **STATUS.html**: a self-contained project status page in the workspace (stage timeline, what is waiting for
+  the user, open questions, recent decisions, agent runs). Rewritten automatically after every stage run,
+  approval, decision and config change; auto-reloads every 20 s. In the conversation language (en, tr).
+- Onboarding step 0: asks the language when the user typed only the command.
+- Onboarding orientation: explains phases, gates, outputs and the status page before any setup question;
+  recap with the stage plan before S0; one-line "where we are" after every stage and gate.
+- `tl-config set profile <lite|standard|full>` switches the stage toggles deterministically.
+- `project.title` in the config.
+### Changed
+- `tl-status` shows stage states and the pending gate, in the conversation language.
+### Fixed
+- `tl-config` validates the profile before writing and quotes values containing ':'.
+
 ## [0.2.1] - 2026-12-06
 ### Fixed
 - Stage skills now fork into `throughline:tl-*` agents: plugin agents are namespaced by Claude Code, so the

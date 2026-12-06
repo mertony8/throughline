@@ -11,9 +11,11 @@ Uses the synthetic fixture `evals/fixtures/mini-library` (no client data). Cost:
 4. `/plugin install throughline@throughline`, then `/reload-plugins` (or start a new session).
 
 ## Check 0: onboarding (empty folder)
-Open Claude Code in an **empty** folder and type `/throughline:throughline`. Pass when it greets you in your language, asks one
+Open Claude Code in an **empty** folder and type only `/throughline:throughline`. Pass when it first asks the
+language, then explains the journey (phases, gates, STATUS.html) before setup, asks one
 question at a time (what you design, brief, research, confidentiality, depth and language, design system), runs
-`tl-init` and `tl-config`, and asks before starting S0. Try "I don't have a brief" once.
+`tl-init` and `tl-config`, shows a recap with the stage plan and asks before starting S0. Try "I don't have a
+brief" once. Open `STATUS.html`: it shows the plan, and after S0 it shows S0 waiting for your decision.
 
 ## Checks (prepared workspace)
 | # | Do | Pass when |

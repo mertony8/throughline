@@ -3,10 +3,11 @@
 
 project:
   id: example-project          # short slug, used in logs
+  title: TBD                   # one line: what is being designed (shown on STATUS.html)
   method_version: 0.1.0        # Throughline version this project is pinned to
 
 language:
-  conversation: auto           # auto = reply in the language the user writes in
+  conversation: auto           # auto, or a code (en, tr...) chosen at onboarding; also the STATUS.html language
   artifacts: en                # language of every stage output (briefs/handoffs often must match the client)
 
 profile: standard              # lite | standard | full  (see docs/architecture.md §7)

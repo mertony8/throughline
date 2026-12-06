@@ -19,35 +19,54 @@ stage's work yourself in the main session, because that would run it on the wron
 - In a project, read `method.config.yaml`, `PROJECT.md` (if present) and `logs/decisions.jsonl` first.
 
 ## `start`: guided onboarding (one question at a time)
-Speak the user's language. Keep each message short. Use AskUserQuestion wherever the answer is a choice.
-Do not start any stage until step 8.
+Keep each message short. Use AskUserQuestion wherever the answer is a choice. Do not start any stage until step 9.
 
-1. **Welcome.** Two sentences: what Throughline does (brief + research → validated clickable prototype and
-   engineering notes, with the designer deciding at each gate) and that this takes about five questions.
+0. **Language.** If the user wrote words with the command, use that language. If they typed only the command,
+   the very first message is one AskUserQuestion: "Which language should we use? / Hangi dilde ilerleyelim?" with
+   options English, Türkçe (others via "Other"). Use that language for everything after, including the status page.
+1. **Welcome and orientation.** Before any setup question, explain the journey in under 15 lines:
+   - What Throughline does: brief + research → validated clickable prototype + engineering notes.
+   - The three phases: *Set up* (about six questions, now) → *Understand* (S0 intake, S1 data, S2 synthesis) →
+     *Shape* (S3 directions, S4 choose, S5 flows and states, S6 copy) → *Build and check* (S7 prototype,
+     S8 synthetic pre-test, S9 review) → *Hand off* (S10 engineering notes, S11 retrospective).
+   - Where they decide: each stage ends at a gate where they approve, change or reject; the AI only proposes.
+     Name the key gates: data rules (S0), scope (S2), direction (S4), findings (S9), final sign-off (S10).
+   - What they get: a folder per stage, a decision log, and **STATUS.html**, a status page that updates itself
+     after every stage and decision. They can open it any time to see where the project is and what is waiting.
+   - They can stop at any time and continue later with `/throughline:throughline`.
+   Then ask: "Ready to set up?"
+2. **What are you designing?** One sentence, free text. Keep it as the project title; derive a short slug id.
    If the folder is not empty and has no config, ask whether to set the project up here or in a new subfolder.
-2. **What are you designing?** One sentence, free text. Derive a short project id (slug) from it.
 3. **Brief.** Ask: paste it, give a file path, or "I don't have one".
-   - Paste / path: save as `inputs/brief.md` (copy files, do not move the user's originals).
-   - None: draft one with them in five short questions (problem; who it is for; must-have scope; constraints;
+   - Paste / path: save as `inputs/brief.md` (copy files, never move the user's originals).
+   - None: draft one together in five short questions (problem; who it is for; must-have scope; constraints;
      how success is measured). Save as `inputs/brief.md` with a first line saying it was drafted with AI from the
-     user's answers, and log a `process` decision.
+     user's answers. Show the draft and let them correct it before going on.
 4. **Research.** Ask what they have (multi-select): interview or support notes, survey export, analytics,
    app reviews, none. Ask for paths and copy them into `inputs/`.
-   - None: say plainly what that means: synthesis will rest on assumptions, every insight is marked as such, and
-     the synthetic user test is switched off because personas cannot be grounded. Suggest the `lite` profile.
-5. **Confidentiality.** Ask if any of it is client or personal material. If yes: run `tl-scan-names`, show the
-   candidates, let the user tick which to redact, write them to `.private/redact-terms.txt`, and tell them which
-   tools the data will go to (this session's model provider only). Log a `data-governance` decision.
-6. **Depth and language.** Ask the profile with one line each, naming the stages and models it uses:
-   `lite` (intake, data, synthesis, spec, copy, prototype, handoff); `standard` (+ concept selection, review);
-   `full` (+ several directions, synthetic user test, retrospective). Say that time and token figures come from
-   `logs/runs.jsonl` once stages have run; do not quote invented numbers. Then ask the language for the outputs
-   (default: the brief's language).
+   - None: say plainly what that means: synthesis rests on assumptions and is marked so, and the synthetic user
+     test is switched off because personas cannot be grounded. Suggest the `lite` profile.
+   - No quantitative data: S1 will be switched off in step 8.
+5. **Confidentiality.** Ask if any of it is client or personal material. If yes: run `tl-init` now if needed, run
+   `tl-scan-names`, show the candidates as a multi-select, write the ticked ones to `.private/redact-terms.txt`,
+   and say which service will receive the redacted material (this session's model provider only).
+6. **Depth and output language.** Ask the profile, one line each, naming the stages it runs:
+   `lite` (S0, S1, S2, S5, S6, S7, S10), `standard` (adds S3, S4, S9, S11), `full` (adds S8 synthetic pre-test).
+   Say that time and token figures appear on the status page once stages have run; never quote invented numbers.
+   Then ask the language for the outputs (default: the brief's language).
 7. **Design system.** Ask: Material 3, Apple HIG-style (iOS), Fluent, another public system (name it), or decide
-   at S5. Note it is used consistently from S7 on.
-8. **Set up and confirm.** Run `tl-init`, then `tl-config set` for `project.id`, `profile`,
-   `language.artifacts`, `design_system.name`, and stage toggles that follow from the answers. Show a five-line
-   summary and the stage list. Ask "Start S0 (intake)?" On yes, go to `next`.
+   at S5. It is used consistently from S7 on.
+8. **Set up.** Run `tl-init` (if not yet), then `tl-config set` for: `project.id`, `project.title`,
+   `language.conversation` (the code from step 0), `language.artifacts`, `profile` (this also switches the
+   stages), `design_system.name`, and `stages.S1-data-prep off` / `stages.S8-synthetic-test off` where step 4
+   requires it. Log one `data-governance` decision (inputs and redaction) and one `process` decision (profile,
+   languages, design system) with `tl-log-decision`.
+9. **Recap and go.** Show: what we are designing, which stages will run (with the gates where they decide),
+   where the files are, and the path to `STATUS.html` with a suggestion to keep it open beside the chat.
+   Ask "Start S0 (intake)?" On yes, go to `next`.
+
+**After every stage and every gate**, end your message with one line: where the project is
+(stage x of n), what is waiting for the user, and that STATUS.html is updated.
 
 ## `help`
 Explain in the user's language, in under 15 lines: what Throughline is, the stage list with the gate at each, the
@@ -55,8 +74,8 @@ commands (`/throughline start | status | next | gate <stage> | bake-off`), where
 synthetic user results are hypotheses to test with real users.
 
 ## `status`
-Run `tl-status`. It prints each enabled stage, its artifacts, versions and statuses, and pending gates. Show it
-as is.
+Run `tl-status`. It prints each stage with its state, artifacts and the pending gate, and rewrites
+`STATUS.html`. Show the text as is and give the path to the status page.
 
 ## `next` / `run <stage>`
 1. Check that every input the stage needs is `approved`. If not, say which gate is pending and stop.

@@ -30,4 +30,6 @@ if not os.path.exists(gi):
 terms = os.path.join(here, ".private", "redact-terms.txt")
 if not os.path.exists(terms):
     open(terms, "w").write("# one term per line: names of people, internal ids, anything not to send to AI tools\n")
-print(f"Throughline {ver} workspace ready in {here}.")
+from _tl_status import render_html
+render_html(here)
+print(f"Throughline {ver} workspace ready in {here}. Status page: {os.path.join(here, 'STATUS.html')}")
