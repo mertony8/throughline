@@ -1,9 +1,13 @@
-# Copy to the root of a PROJECT workspace (not this repo) as method.config.yaml.
+# Throughline project config (method.config.yaml). Created by tl-init from method.config.example.yaml.
 # Every stage reads this file. Nothing here may contain client material.
 
 project:
   id: example-project          # short slug, used in logs
   method_version: 0.1.0        # Throughline version this project is pinned to
+
+language:
+  conversation: auto           # auto = reply in the language the user writes in
+  artifacts: en                # language of every stage output (briefs/handoffs often must match the client)
 
 profile: standard              # lite | standard | full  (see docs/architecture.md §7)
 

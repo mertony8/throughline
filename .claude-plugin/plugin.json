@@ -1,7 +1,18 @@
 {
   "name": "throughline",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "An evidence-traced, agent-assisted product design workflow: from brief and raw research to a validated, clickable prototype and engineering handoff, with human gates, a central decision log and per-stage model routing.",
-  "author": { "name": "TBD" },
-  "keywords": ["product-design", "ux", "design-ops", "research-synthesis", "prototyping", "synthetic-users", "agents"]
+  "author": {
+    "name": "TBD"
+  },
+  "keywords": [
+    "product-design",
+    "ux",
+    "design-ops",
+    "research-synthesis",
+    "prototyping",
+    "synthetic-users",
+    "agents"
+  ],
+  "license": "MIT"
 }

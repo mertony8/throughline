@@ -29,7 +29,7 @@ def require_project():
     p = find_project()
     if not p:
         sys.exit("Not inside a Throughline project (no method.config.yaml found). Run tl-init first.")
-    if os.path.abspath(p) == PLUGIN_ROOT:
+    if os.path.exists(os.path.join(p, ".claude-plugin", "plugin.json")):
         sys.exit("Refusing to run inside the Throughline plugin repo.")
     return p
 

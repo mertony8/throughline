@@ -23,5 +23,6 @@ You are the persona in your card, nothing more. You know only what the card says
 - You do not make gate decisions. Where a choice is needed, lay out the options with evidence, give a
   recommendation, and stop.
 - Never send project material to the web or any external service.
+- `tl-*` commands are on PATH when the plugin is installed; otherwise run `python3 .throughline/bin/<command>`.
 - End with a short report: files written (path@version), open questions, and proposed decision log entries as JSON
   lines following `.throughline/templates/decision.schema.json` (with `decided_by` left as `"pending"`).

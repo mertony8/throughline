@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""Read or change one value in method.config.yaml without touching comments or layout.
+  tl-config get profile
+  tl-config set profile lite
+  tl-config set language.artifacts tr
+  tl-config set stages.S8-synthetic-test off
+Only keys that already exist in the file can be set (one or two levels deep)."""
+import os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _tl_common import require_project
+
+if len(sys.argv) < 3 or sys.argv[1] not in ("get", "set") or (sys.argv[1] == "set" and len(sys.argv) < 4):
+    sys.exit(__doc__)
+op, key = sys.argv[1], sys.argv[2]
+value = " ".join(sys.argv[3:]) if op == "set" else None
+path = os.path.join(require_project(), "method.config.yaml")
+lines = open(path).read().split("\n")
+parts = key.split(".")
+if len(parts) > 2:
+    sys.exit("Only one or two levels are supported.")
+section = None
+for i, line in enumerate(lines):
+    m = re.match(r"^(\s*)([A-Za-z0-9_.-]+):(\s*)([^#]*?)(\s*#.*)?$", line)
+    if not m:
+        continue
+    indent, k, sp, val, comment = m.groups()
+    if indent == "":
+        section = k
+    target = (len(parts) == 1 and indent == "" and k == parts[0]) or \
+             (len(parts) == 2 and indent == "  " and section == parts[0] and k == parts[1])
+    if not target:
+        continue
+    if op == "get":
+        print(val.strip())
+        sys.exit(0)
+    if val.strip() == "" and len(parts) == 1:
+        sys.exit(f"'{key}' is a section; set one of its keys instead.")
+    new = f"{indent}{k}: {value}"
+    if comment:
+        col = len(line) - len(comment.lstrip())        # column where the comment started
+        new = (new.ljust(col) if len(new) < col else new + " ") + comment.lstrip()
+    lines[i] = new
+    open(path, "w").write("\n".join(lines))
+    print(f"{key}: {value}")
+    sys.exit(0)
+sys.exit(f"Key '{key}' not found in method.config.yaml.")

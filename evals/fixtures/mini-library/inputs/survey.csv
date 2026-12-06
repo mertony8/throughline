@@ -1,0 +1,13 @@
+response_id,device,loans_per_month,q1_knew_due_date,q2_reminder_useful,q3_trust_renewal,q4_prefer_desk,q5_channel,q6_comment
+L001,iOS,3,2,5,4,2,push,
+L002,ios,6,1,5,4,1,push,Please tell me WHY renewal fails.
+L003,Android,2,3,4,3,3,in-app,
+L004,iPhone,8,2,5,5,1,push,Three kids three cards. Chaos.
+L005,android,1,4,3,2,4,sms,Text me instead.
+L006,Samsung,4,2,4,4,2,push,
+L007,iOS,5,5,5,5,5,email,
+L008,Android,2,1,5,3,2,in-app,Waive late fees please.
+L009,ios,3,2,4,4,2,push,Only loan reminders. No event spam.
+L010,Samsung,7,3,5,4,1,push,
+L011,iPhone,8,2,5,5,1,push,Three kids three cards. Chaos.
+L012,Android,2,2,4,3,3,in-app,

@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""Suggest redaction candidates from the files in inputs/: capitalised word pairs (likely person names) and
+id-like tokens. Deterministic and deliberately over-inclusive: a human decides what goes into
+.private/redact-terms.txt. Prints candidates with counts; never writes the list itself."""
+import collections, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _tl_common import require_project
+
+p = require_project()
+src = os.path.join(p, "inputs")
+NAME = re.compile(r"\b([A-Z][a-z]+(?:[-'][A-Z][a-z]+)?)\s+([A-Z][a-z]+(?:[-'][A-Z][a-z]+)?)\b")
+EMAIL = re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.]+\b")
+PHONE = re.compile(r"\+?\d[\d\s().-]{7,}\d")
+STOP = {"The", "This", "That", "When", "What", "If", "In", "On", "At", "For", "And", "But", "Our", "We", "It",
+        "Engineering", "Product", "Success", "Review", "Owner", "Interview", "Notes", "Research", "Support",
+        "Must", "Do", "Use", "App", "Tabs", "Home", "Search", "Account", "Plan", "Tickets"}
+found = collections.Counter()
+for name in sorted(os.listdir(src)):
+    path = os.path.join(src, name)
+    if not os.path.isfile(path):
+        continue
+    try:
+        text = open(path, encoding="utf-8").read()
+    except UnicodeDecodeError:
+        continue
+    for a, b in NAME.findall(text):
+        if a not in STOP and b not in STOP:
+            found[f"{a} {b}"] += 1
+    for m in EMAIL.findall(text) + PHONE.findall(text):
+        found[m.strip()] += 1
+if not found:
+    print("No candidates found. Add names, ids or places to .private/redact-terms.txt by hand if needed.")
+for term, n in found.most_common():
+    print(f"{n:3d}  {term}")

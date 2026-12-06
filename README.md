@@ -41,32 +41,48 @@ Throughline turns the design process into stages with contracts, gates and logs:
 Profiles (`lite`, `standard`, `full`) and per-stage toggles in `method.config.yaml` decide what runs.
 Details: [docs/architecture.md](docs/architecture.md).
 
-## Install
+## Quick start (5 minutes)
 
-```bash
-/plugin marketplace add <owner>/throughline
-/plugin install throughline@throughline
-```
+Throughline is a **Claude Code plugin**: a bundle of stage skills, stage agents (each pinned to a model), a logging
+hook and small commands. It needs Claude Code (terminal, desktop app or IDE extension); it does not run as an
+uploaded skill on claude.ai.
 
-## Use
+1. Install it once:
+   ```
+   /plugin marketplace add <owner>/throughline
+   /plugin install throughline@throughline
+   ```
+2. Open Claude Code in an empty folder for your project and type:
+   ```
+   /throughline
+   ```
+3. Answer about five questions: what you are designing, your brief (or none: it helps you draft one), what
+   research you have, whether any of it is confidential, how deep to go, and which design system to use.
+   It replies in the language you write in.
+4. It sets the project up and asks to start S0. From then on:
 
-```bash
-mkdir my-project && cd my-project
-tl-init                      # workspace, templates, config, logs
-# put the brief and research exports in inputs/, edit method.config.yaml
-/throughline next            # runs the next stage on its own subagent
-/throughline gate S2         # human gate; the decision goes to logs/decisions.jsonl
-/throughline bake-off S2 sonnet opus
-tl-status · tl-trace-check · tl-render-logs
-```
+| You type | What happens |
+|---|---|
+| `/throughline next` | Runs the next stage on its own subagent and model |
+| `/throughline gate S2` | Shows the stage output and asks you to decide; the decision is logged |
+| `/throughline status` | Where the project stands |
+| `/throughline bake-off S2 sonnet opus` | Runs a stage on two models and compares them blind |
+| `/throughline help` | Short explanation |
 
 Do not set `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`: it overrides the per-stage models.
+
+**Other tools (Cursor, Copilot, Codex…).** The method's core is plain files: stage skills in the open Agent Skills
+format, templates and Python commands (copied into each project as `python3 .throughline/bin/tl-*`). Claude Code is
+the supported runtime today; per-stage model routing and automatic run logging are Claude Code features. Adapters
+for other tools are planned after the first full case run.
 
 ## Commands (on PATH when the plugin is enabled)
 
 | Command | What it does |
 |---|---|
-| `tl-init` | Create a project workspace |
+| `tl-init` | Create a project workspace (onboarding runs it for you) |
+| `tl-config` | Read or set one value in `method.config.yaml` |
+| `tl-scan-names` | Suggest redaction candidates (names, emails, phones) from `inputs/` |
 | `tl-redact` | Deterministic redaction of listed terms into `inputs/redacted/` |
 | `tl-log-decision` | Append a decision (incl. `ai-error`) to `logs/decisions.jsonl` |
 | `tl-approve` | Mark an artifact approved at a human gate |
@@ -89,4 +105,4 @@ The method's own decisions are in [decisions/method-decisions.jsonl](decisions/m
 
 ## Licence
 
-TBD.
+[MIT](LICENSE).

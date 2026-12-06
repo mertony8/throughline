@@ -13,6 +13,12 @@ dst = os.path.join(here, ".throughline", "templates")
 if os.path.exists(dst):
     shutil.rmtree(dst)
 shutil.copytree(os.path.join(PLUGIN_ROOT, "templates"), dst)
+# Portable copy of the commands, so stages also work in tools without plugin PATH support:
+#   python3 .throughline/bin/tl-status
+bdst = os.path.join(here, ".throughline", "bin")
+if os.path.exists(bdst):
+    shutil.rmtree(bdst)
+shutil.copytree(os.path.join(PLUGIN_ROOT, "bin"), bdst, ignore=shutil.ignore_patterns("__pycache__", "tl-init", "tl-check-public"))
 ver = open(os.path.join(PLUGIN_ROOT, ".claude-plugin", "plugin.json")).read().split('"version"')[1].split('"')[1]
 open(os.path.join(here, ".throughline", "VERSION"), "w").write(ver + "\n")
 cfg = os.path.join(here, "method.config.yaml")
@@ -24,4 +30,4 @@ if not os.path.exists(gi):
 terms = os.path.join(here, ".private", "redact-terms.txt")
 if not os.path.exists(terms):
     open(terms, "w").write("# one term per line: names of people, internal ids, anything not to send to AI tools\n")
-print(f"Throughline {ver} workspace ready in {here}. Put raw inputs in inputs/, edit method.config.yaml, then /throughline next.")
+print(f"Throughline {ver} workspace ready in {here}.")
