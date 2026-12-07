@@ -31,6 +31,8 @@ Keep each message short. Use AskUserQuestion wherever the answer is a choice. Do
      S8 synthetic pre-test, S9 review) → *Hand off* (S10 engineering notes, S11 retrospective).
    - Where they decide: each stage ends at a gate where they approve, change or reject; the AI only proposes.
      Name the key gates: data rules (S0), scope (S2), direction (S4), findings (S9), final sign-off (S10).
+   - Tools are their call too: before exploring directions and before building the prototype, the AI proposes
+     where and with what to work (design tool, stack, preview link) and they accept or change it.
    - What they get: a folder per stage, a decision log, and **STATUS.html**, a status page that updates itself
      after every stage and decision. They can open it any time to see where the project is and what is waiting.
    - They can stop at any time and continue later with `/throughline:throughline`.
@@ -54,11 +56,16 @@ Keep each message short. Use AskUserQuestion wherever the answer is a choice. Do
    `lite` (S0, S1, S2, S5, S6, S7, S10), `standard` (adds S3, S4, S9, S11), `full` (adds S8 synthetic pre-test).
    Say that time and token figures appear on the status page once stages have run; never quote invented numbers.
    Then ask the language for the outputs (default: the brief's language).
-7. **Design system.** Ask: Material 3, Apple HIG-style (iOS), Fluent, another public system (name it), or decide
-   at S5. It is used consistently from S7 on.
+7. **Design system and workbench.** Ask the design system: Material 3, Apple HIG-style (iOS), Fluent, another
+   public system (name it), or decide at S5. It is used consistently from S7 on.
+   Then ask where design work should happen, offering only what is really available: check which design tools
+   are connected in this session (for example Figma tools) and list them as options, plus "code in this session
+   only" and "decide later". If they want a tool that is not connected, say how to connect it (the app's
+   connector settings or `/mcp`) and continue with "decide later". Stack and hosting are not asked here; they
+   are proposed at the S7 pre-flight gate.
 8. **Set up.** Run `tl-init` (if not yet), then `tl-config set` for: `project.id`, `project.title`,
    `language.conversation` (the code from step 0), `language.artifacts`, `profile` (this also switches the
-   stages), `design_system.name`, and `stages.S1-data-prep off` / `stages.S8-synthetic-test off` where step 4
+   stages), `design_system.name`, `workbench.design_tool`, and `stages.S1-data-prep off` / `stages.S8-synthetic-test off` where step 4
    requires it. Log one `data-governance` decision (inputs and redaction) and one `process` decision (profile,
    languages, design system) with `tl-log-decision`.
 9. **Recap and go.** Show: what we are designing, which stages will run (with the gates where they decide),
@@ -79,6 +86,8 @@ Run `tl-status`. It prints each stage with its state, artifacts and the pending 
 
 ## `next` / `run <stage>`
 1. Check that every input the stage needs is `approved`. If not, say which gate is pending and stop.
+   Before S3 and before S7, run the matching **pre-flight gate** below if its `workbench` values are still
+   `decide-later`.
 2. Invoke the stage skill with its plugin prefix (`throughline:intake`, `throughline:data-prep`,
    `throughline:synthesize`, `throughline:explore`, `throughline:select`, `throughline:spec`, `throughline:copy`,
    `throughline:prototype`, `throughline:build-personas`, `throughline:synthetic-test`, `throughline:review`,
@@ -87,6 +96,29 @@ Run `tl-status`. It prints each stage with its state, artifacts and the pending 
    that model alias instead, and record a `model-routing` decision.
 4. For S8 runs, launch one `synthetic-test` per persona × run in parallel, then the `throughline:tl-aggregator` agent.
 5. Relay the subagent's report: files written, open questions, proposed decisions. Then go to the gate.
+
+## Pre-flight gates (the user decides the tools before the work starts)
+
+**Before S3: exploration medium.** Ask how the directions should be explored: text concepts only (cheapest),
+quick code sketches in this session (one rough screen per direction), or frames in a connected design tool
+(Figma / Claude Design, only if connected). Recommend one with a reason tied to the profile and the time
+budget. `tl-config set workbench.explore_in <value>`; log a `process` decision.
+
+**Before S7: prototype toolchain.** Propose, in one short table, with a reason per row:
+- *Stack*: the lightest setup that runs the chosen design system faithfully. Prefer the design system's
+  official implementation; state plainly if a library only approximates it (for example a component library
+  that follows an older version of the system) and what that means for consistency.
+- *Structure*: single-page app with a state switcher so every ST- state is reachable.
+- *Where design lives*: code only, or also pushed to the connected design tool after S7.
+- *Preview link*: a static host that gives a public link (for example Vercel, Netlify or GitHub Pages), and that
+  the link is checked in a private browser window. Never publish without the user's explicit yes.
+Ask the user to accept, change or replace each row. Write the result with `tl-config set workbench.stack ...`,
+`workbench.design_tool ...`, `workbench.hosting ...` and log one `process` decision titled "Prototype toolchain",
+with `ai_overridden` when they changed the proposal.
+
+**After S7, if `workbench.design_tool` is a connected tool:** push the key screens (one per main state) to it from
+the main session (stage subagents do not have connector tools), and record the file link in
+`07-prototype/trace.json` under `design_file`.
 
 ## `gate <stage>`
 1. Summarise the stage output in a few lines, with links to the files. Show the open questions.

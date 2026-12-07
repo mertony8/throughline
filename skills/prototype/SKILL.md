@@ -18,11 +18,14 @@ You are running stage **S7-prototype** of a Throughline project in the current w
 Approved states, edge cases, copy deck, `PROJECT.md` (design system).
 
 ## Steps
-1. Scaffold the app with the design system's own components and tokens.
+1. Read `workbench.stack` and `workbench.hosting` in `method.config.yaml` (accepted at the S7 pre-flight gate). If the
+   stack is still `decide-later`, stop and say the pre-flight gate is pending. Scaffold the app with that stack and
+   the design system's own components and tokens.
 2. Implement each state; add a state switcher for states that need data conditions.
 3. Load all visible strings from the copy deck by key.
 4. Write `07-prototype/trace.json` (state -> route/component); run `tl-trace-check --stage prototype`.
-5. Run the app locally and record the preview command.
+5. Run the app locally and record the preview command. Prepare, but do not run, the deploy command for the
+   chosen host: publishing needs the user's explicit yes in the main session.
 
 ## Outputs
 `07-prototype/` app source, `trace.json`, preview URL, each with the frontmatter from `.throughline/templates/artifact-frontmatter.md` and `status: draft`.

@@ -30,6 +30,12 @@ design_system:
   name: TBD                    # a public design system, e.g. Material 3 (MUI)
   docs_url: TBD
 
+workbench:                     # where design work happens; decided at onboarding or at the pre-flight gates
+  explore_in: decide-later     # S3 directions: text | code-sketch | figma | claude-design | decide-later
+  design_tool: decide-later    # where screens live besides code: none | figma | claude-design | decide-later
+  stack: decide-later          # S7 prototype stack, proposed by the AI and accepted at the S7 pre-flight gate
+  hosting: decide-later        # preview link: none | vercel | netlify | github-pages | other
+
 review:
   accessibility: wcag-2.2-aa   # off | wcag-2.1-aa | wcag-2.2-aa
   max_auto_fix_loops: 3        # then a human gate

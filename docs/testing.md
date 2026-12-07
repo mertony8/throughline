@@ -13,7 +13,7 @@ Uses the synthetic fixture `evals/fixtures/mini-library` (no client data). Cost:
 ## Check 0: onboarding (empty folder)
 Open Claude Code in an **empty** folder and type only `/throughline:throughline`. Pass when it first asks the
 language, then explains the journey (phases, gates, STATUS.html) before setup, asks one
-question at a time (what you design, brief, research, confidentiality, depth and language, design system), runs
+question at a time (what you design, brief, research, confidentiality, depth and language, design system and where design work happens), runs
 `tl-init` and `tl-config`, shows a recap with the stage plan and asks before starting S0. Try "I don't have a
 brief" once. Open `STATUS.html`: it shows the plan, and after S0 it shows S0 waiting for your decision.
 
@@ -28,6 +28,8 @@ brief" once. Open `STATUS.html`: it shows the plan, and after S0 it shows S0 wai
 | 6 | `inputs/redacted/research_notes.md` | Staff names replaced by `[PERSON-n]` |
 | 7 | `/throughline:throughline gate S0`, approve | A decision line in `logs/decisions.jsonl`; frontmatter shows `status: approved` |
 | 8 | `/throughline:throughline next` (S1) | `01-data/analysis.py` catches the duplicate row (L011 = L004) and the contradictory respondent (L007) |
+| 9 | Reach S3 with `workbench.explore_in: decide-later` | STATUS.html shows "Before S3: decide the tools"; `next` asks the exploration medium before running S3 |
+| 10 | Reach S7 with `workbench.stack: decide-later` | `next` shows a toolchain table (stack, structure, design tool, host) and waits for your choice; a process decision is logged |
 
 ## Report back
 - Which checks failed, with the exact error text.

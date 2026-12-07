@@ -20,6 +20,10 @@ Approved insights and requirements, `PROJECT.md`, `method.config.yaml` (number o
 ## Steps
 1. Write one file per direction: core bet, key screens in words, answers to the top insights (I- ids), what it sacrifices, riskiest assumption.
 2. Check the directions differ in their core bet; replace any that only differ in layout.
+3. Follow `workbench.explore_in` in `method.config.yaml`: `text` = written concepts only; `code-sketch` = also one
+   rough single-file HTML screen per direction in `03-concepts/sketches/` using the design system's look;
+   `figma` / `claude-design` = written concepts plus a frame brief per direction, which the main session turns
+   into frames with the connected tool (you have no connector tools).
 
 ## Outputs
 `03-concepts/concept-<letter>.md`, each with the frontmatter from `.throughline/templates/artifact-frontmatter.md` and `status: draft`.

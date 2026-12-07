@@ -16,6 +16,9 @@ Throughline turns the design process into stages with contracts, gates and logs:
   checks the chain.
 - **Human gates.** AI proposes; the designer decides at named gates. Every decision is logged, including when the
   designer overrides the AI and when an AI output was wrong.
+- **Your tools, your call.** Before exploration and before the prototype, a pre-flight gate asks where design work
+  happens (text, code sketches, Figma, Claude Design) and proposes a prototype stack and preview host for you to
+  accept or change. Nothing is published without your yes.
 - **Right model, right effort.** Each stage runs on its own subagent with a declared model and effort. The routing is
   measured with bake-offs, not assumed.
 - **Validation built in.** Numbers come from scripts, not model prose. Generators never grade their own work.

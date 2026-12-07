@@ -3,6 +3,21 @@
 All notable changes to Throughline. Versions follow SemVer. Skill changes also get a `skill-change` decision in
 `decisions/method-decisions.jsonl`.
 
+## [0.4.0] - 2026-12-07
+### Added
+- **Workbench** section in the config: `explore_in`, `design_tool`, `stack`, `hosting` (all `decide-later` by default).
+- Onboarding step 7 "Design system and workbench": detects connected design tools (Figma, Claude Design), offers
+  only what is available plus "code in this session only" and "decide later", explains how to connect one.
+- **Pre-flight gates.** Before S3: the exploration medium. Before S7: a toolchain proposal (stack, structure, where
+  design lives, preview host) that the user accepts, changes or replaces; logged as a process decision.
+- After S7, when a design tool is connected, the main session pushes key screens to it and records the file in
+  `07-prototype/trace.json`.
+- STATUS.html shows a pre-flight card when the next stage needs a tool decision, and the design system and design
+  tool in the header.
+### Changed
+- `explore` follows `workbench.explore_in` (written concepts, single-file code sketches, or a frame brief).
+- `prototype` stops if the stack or host is still undecided, and prepares deploy without running it.
+
 ## [0.3.0] - 2026-12-06
 ### Added
 - **STATUS.html**: a self-contained project status page in the workspace (stage timeline, what is waiting for

@@ -30,13 +30,17 @@ STAGES = [
                                 "tr": ("Retrospektif", "Onay yok")}),
 ]
 UI = {
-    "en": {"title": "Project status", "now": "Now", "waiting": "Waiting for your decision", "next": "Next",
+    "en": {"preflight": "Before {sid}: decide the tools", "pf_S3": "How should the directions be explored (text, code sketches, design tool)?",
+           "pf_S7": "Accept or change the prototype toolchain: stack, where design lives, preview link.", "ds": "Design system", "wb": "Design tool",
+           "title": "Project status", "now": "Now", "waiting": "Waiting for your decision", "next": "Next",
            "done": "Done", "review": "Waiting for you", "todo": "Not started", "off": "Off", "drafted": "Drafted",
            "stages": "Stages", "gate": "Your decision", "outputs": "Outputs", "decisions": "Recent decisions",
            "questions": "Open questions", "runs": "Agent runs", "none": "None yet", "updated": "Updated",
            "profile": "Profile", "all_done": "All enabled stages are done.", "cmd": "Type",
            "ai_errors": "AI errors caught", "of": "of"},
-    "tr": {"title": "Proje durumu", "now": "Şu an", "waiting": "Kararını bekliyor", "next": "Sıradaki",
+    "tr": {"preflight": "{sid} öncesi: araçlara karar ver", "pf_S3": "Yönler nasıl keşfedilsin (metin, kod eskizi, tasarım aracı)?",
+           "pf_S7": "Prototip araç setini kabul et ya da değiştir: teknoloji, tasarımın nerede duracağı, önizleme linki.", "ds": "Design system", "wb": "Tasarım aracı",
+           "title": "Proje durumu", "now": "Şu an", "waiting": "Kararını bekliyor", "next": "Sıradaki",
            "done": "Tamamlandı", "review": "Seni bekliyor", "todo": "Başlamadı", "off": "Kapalı", "drafted": "Taslak hazır",
            "stages": "Aşamalar", "gate": "Senin kararın", "outputs": "Çıktılar", "decisions": "Son kararlar",
            "questions": "Açık sorular", "runs": "Agent çalışmaları", "none": "Henüz yok", "updated": "Güncellendi",
@@ -181,6 +185,11 @@ def render_html(p):
         c = m["current"]
         now_cls, now_html = "now", (f"<h2>{t['waiting']}: {c['id']} · {e(c['names'][lang][0])}</h2>"
                                     f"<p>{e(c['names'][lang][1])}.</p><p>{t['cmd']}: <code>/throughline:throughline gate {c['id']}</code></p>")
+    elif m["next"] and m["next"]["id"] in ("S3", "S7") and (cfg.get("workbench") or {}).get(
+            "explore_in" if m["next"]["id"] == "S3" else "stack", "decide-later") == "decide-later":
+        c = m["next"]
+        now_cls, now_html = "now", (f"<h2>{e(t['preflight'].format(sid=c['id']))}</h2><p>{e(t['pf_' + c['id']])}</p>"
+                                    f"<p>{t['cmd']}: <code>/throughline:throughline next</code></p>")
     elif m["next"]:
         c = m["next"]
         now_cls, now_html = "now next", (f"<h2>{t['next']}: {c['id']} · {e(c['names'][lang][0])}</h2>"
@@ -211,7 +220,7 @@ def render_html(p):
     doc = f"""<!DOCTYPE html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="refresh" content="20"><title>{e(title)} · {t['title']}</title><style>{CSS}</style></head><body><main>
 <p class="meta">Throughline · {t['title']}</p><h1>{e(title)}</h1>
-<p class="meta">{t['profile']}: {e(str(cfg.get('profile','')))} · {t['updated']}: {now()} · {t['decisions']}: {len(m['decisions'])} · {t['ai_errors']}: {errs}</p>
+<p class="meta">{t['profile']}: {e(str(cfg.get('profile','')))} · {t['ds']}: {e(str((cfg.get('design_system') or {}).get('name','')))} · {t['wb']}: {e(str((cfg.get('workbench') or {}).get('design_tool','')))} · {t['updated']}: {now()} · {t['decisions']}: {len(m['decisions'])} · {t['ai_errors']}: {errs}</p>
 <section class="card {now_cls}" aria-labelledby="now"><p class="meta" id="now">{t['now']}</p>{now_html}
 <div class="bar" role="progressbar" aria-valuenow="{pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:{pct}%"></span></div>
 <p class="meta">{done} {t['of']} {len(enabled)}</p></section>
