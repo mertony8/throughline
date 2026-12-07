@@ -3,6 +3,12 @@
 All notable changes to Throughline. Versions follow SemVer. Skill changes also get a `skill-change` decision in
 `decisions/method-decisions.jsonl`.
 
+## [0.8.1] - 2026-12-07
+### Changed
+- STATUS.html is the one screen for the whole run: each stage row shows the review headline, the decisions taken
+  there (title and what was chosen), the number of AI errors caught, an "Open the review" button and the output
+  files folded. The gate text shows only while the stage is not done.
+
 ## [0.8.0] - 2026-12-07
 ### Added
 - **Visual review page per stage.** Stage agents write `review.json` (schema in `templates/review.schema.md`)

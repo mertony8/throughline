@@ -1,6 +1,6 @@
 {
   "name": "throughline",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "An evidence-traced, agent-assisted product design workflow: from brief and raw research to a validated, clickable prototype and engineering handoff, with human gates, a central decision log and per-stage model routing.",
   "author": {
     "name": "TBD"

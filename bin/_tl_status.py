@@ -1,6 +1,7 @@
 """Project status model + renderers (text and a self-contained STATUS.html). Standard library only."""
-import html, os, re
+import html, json, os, re
 from _tl_common import now, read_frontmatter, read_jsonl
+from _tl_md import inline
 
 # id, folder, has_gate, {lang: (name, what you decide at the gate)}
 STAGES = [
@@ -39,7 +40,7 @@ UI = {
            "stages": "Stages", "gate": "Your decision", "outputs": "Outputs", "decisions": "Recent decisions",
            "questions": "Open questions", "runs": "Agent runs", "none": "None yet", "updated": "Updated",
            "profile": "Profile", "all_done": "All enabled stages are done.", "cmd": "Type",
-           "ai_errors": "AI errors caught", "of": "of", "review_page": "Review"},
+           "ai_errors": "AI errors caught", "of": "of", "review_page": "Review", "open_review": "Open the review"},
     "tr": {"preflight": "{sid} öncesi: araçlara karar ver", "pf_S3": "Yönler nasıl keşfedilsin (metin, kod eskizi, tasarım aracı)?",
            "pf_S7": "Prototip araç setini kabul et ya da değiştir: tasarım sistemi, teknoloji, tasarımın nerede duracağı, önizleme linki.", "ds": "Tasarım sistemi", "wb": "Tasarım aracı",
            "title": "Proje durumu", "now": "Şu an", "waiting": "Kararını bekliyor", "next": "Sıradaki",
@@ -47,7 +48,7 @@ UI = {
            "stages": "Aşamalar", "gate": "Senin kararın", "outputs": "Çıktılar", "decisions": "Son kararlar",
            "questions": "Açık sorular", "runs": "Agent çalışmaları", "none": "Henüz yok", "updated": "Güncellendi",
            "profile": "Profil", "all_done": "Açık olan tüm aşamalar tamamlandı.", "cmd": "Yaz",
-           "ai_errors": "Yakalanan AI hataları", "of": "/", "review_page": "İnceleme"},
+           "ai_errors": "Yakalanan AI hataları", "of": "/", "review_page": "İnceleme", "open_review": "İncelemeyi aç"},
 }
 
 
@@ -162,7 +163,7 @@ main{max-width:980px;margin:0 auto;padding:32px 20px 64px}h1{font-size:26px;marg
 .now h2{margin:0 0 6px}.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:14px 0 4px}
 .bar span{display:block;height:100%;background:var(--done)}
 ol.stages{list-style:none;padding:0;margin:0;display:grid;gap:8px}
-ol.stages li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;display:grid;
+ol.stages>li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;display:grid;
 grid-template-columns:56px 1fr auto;gap:4px 14px;align-items:start}
 .sid{font-weight:700;color:var(--muted)}.name{font-weight:600}.gate{color:var(--muted);font-size:13px;grid-column:2}
 .files{grid-column:2;font-size:13px;margin:4px 0 0;padding:0;list-style:none}.files a{color:inherit}
@@ -170,7 +171,14 @@ grid-template-columns:56px 1fr auto;gap:4px 14px;align-items:start}
 .done .pill{background:var(--doneb);color:var(--done)}.review .pill{background:var(--revb);color:var(--rev)}
 .next .pill{background:var(--nextb);color:var(--next)}.drafted .pill{background:var(--doneb);color:var(--done)}
 .todo .pill,.off .pill{background:var(--offb);color:var(--off)}.off{opacity:.6}
-li.review{border:2px solid var(--rev)}code{background:var(--offb);padding:1px 6px;border-radius:5px}
+ol.stages>li.review{border:2px solid var(--rev)}code{background:var(--offb);padding:1px 6px;border-radius:5px}
+.rb{grid-column:2/4;display:grid;gap:6px}.rb .gate{grid-column:auto}.sum{margin:2px 0 0;font-size:14px}
+.decs{list-style:none;margin:0;padding:0;font-size:13px;color:var(--muted)}.decs li{margin:2px 0}.decs strong{color:var(--ink);font-weight:600}
+.ok{color:var(--done);font-weight:700}.arrow{color:var(--muted)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13px}
+.btn{display:inline-block;background:var(--nextb);color:var(--next)!important;font-weight:600;text-decoration:none;padding:4px 12px;border-radius:8px}
+.btn:hover{text-decoration:underline}.err{background:var(--revb);color:var(--rev);font-weight:600;padding:3px 10px;border-radius:999px;font-size:12px}
+.fl summary{cursor:pointer;color:var(--muted)}.fl .files{margin-top:4px}
 table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 """
 
@@ -209,10 +217,35 @@ def render_html(p):
         files = "".join(f'<li><a href="{e(a["path"])}">{e(a["path"])}</a> · v{e(str(a["version"]))} · {e(a["status"])}</li>'
                         for a in r["artifacts"])
         rv = os.path.join(r["folder"], "review.html")
-        rv_link = (f' · <a href="{rv}">{t["review_page"]}</a>' if os.path.exists(os.path.join(p, rv)) else "")
-        items.append(f'<li class="{r["state"]}"><span class="sid">{r["id"]}</span><span class="name">{e(r["names"][lang][0])}{rv_link}</span>'
-                     f'<span class="pill">{t[r["state"]]}</span><span class="gate">{t["gate"]}: {e(r["names"][lang][1])}</span>'
-                     + (f'<ul class="files">{files}</ul>' if files else "") + "</li>")
+        has_rv = os.path.exists(os.path.join(p, rv))
+        headline = ""
+        try:
+            headline = json.load(open(os.path.join(p, r["folder"], "review.json"), encoding="utf-8")).get("headline") or ""
+        except (OSError, ValueError, AttributeError):
+            pass
+        sdecs = [d for d in m["decisions"] if str(d.get("stage", "")) == r["id"] or str(d.get("stage", "")).startswith(r["id"] + "-")]
+        errs_n = sum(1 for d in sdecs if d.get("type") == "ai-error")
+        made = [d for d in sdecs if d.get("type") != "ai-error"][-3:]
+        dec_html = "".join(f'<li><span class="ok">✓</span> {e(str(d.get("title", "")))}'
+                           + (f' <span class="arrow">→</span> <strong>{e(str(d.get("chosen", "")))[:90]}</strong>' if d.get("chosen") else "")
+                           + "</li>" for d in made)
+        body = []
+        if headline:
+            body.append(f'<p class="sum">{inline(headline)}</p>')
+        if dec_html:
+            body.append(f'<ul class="decs">{dec_html}</ul>')
+        if r["state"] not in ("done", "drafted") or not body:
+            body.append(f'<span class="gate">{t["gate"]}: {e(r["names"][lang][1])}</span>')
+        actions = []
+        if has_rv:
+            actions.append(f'<a class="btn" href="{rv}">{t["open_review"]} →</a>')
+        if errs_n:
+            actions.append(f'<span class="err">{t["ai_errors"]}: {errs_n}</span>')
+        if files:
+            actions.append(f'<details class="fl"><summary>{t["outputs"]} ({len(r["artifacts"])})</summary><ul class="files">{files}</ul></details>')
+        items.append(f'<li class="{r["state"]}"><span class="sid">{r["id"]}</span><span class="name">{e(r["names"][lang][0])}</span>'
+                     f'<span class="pill">{t[r["state"]]}</span><div class="rb">{"".join(body)}'
+                     + (f'<div class="acts">{"".join(actions)}</div>' if actions else "") + "</div></li>")
     dec_rows = "".join(f"<tr><td>{e(d['id'])}</td><td>{e(str(d.get('stage','')))}</td><td>{e(d.get('type',''))}</td>"
                        f"<td>{e(d.get('title',''))}</td><td>{e(str(d.get('chosen','')))}</td></tr>"
                        for d in m["decisions"][-8:][::-1])
