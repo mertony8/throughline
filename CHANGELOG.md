@@ -3,6 +3,12 @@
 All notable changes to Throughline. Versions follow SemVer. Skill changes also get a `skill-change` decision in
 `decisions/method-decisions.jsonl`.
 
+## [0.6.1] - 2026-12-07
+### Fixed
+- Onboarding step 6b no longer shows example numbers for the manual baseline; a general rule forbids suggesting
+  figures the user is asked to estimate. Found in the first real run: the model invented a sample answer with
+  hours, which anchors the estimate it is meant to keep unbiased.
+
 ## [0.6.0] - 2026-12-07
 ### Added
 - Onboarding step 3b **Deliverables and constraints**: reads formats, page limits, required links, a video, tool

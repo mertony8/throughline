@@ -16,7 +16,7 @@ language, then explains the journey (phases, gates, STATUS.html) before setup, a
 question at a time (what you design, brief, research, confidentiality, depth and language, design system with the four options and the process and cost of each, and where design work happens), runs
 `tl-init` and `tl-config`, shows a recap with the stage plan and asks before starting S0. Try "I don't have a
 brief" once. With a brief that states deliverables, it lists them with the source line and asks you to confirm;
-it asks your manual baseline before any AI output. Open `STATUS.html`: it shows the plan, and after S0 it shows S0 waiting for your decision.
+it asks your manual baseline before any AI output, without example numbers. Open `STATUS.html`: it shows the plan, and after S0 it shows S0 waiting for your decision.
 
 ## Checks (prepared workspace)
 | # | Do | Pass when |

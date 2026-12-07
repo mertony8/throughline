@@ -67,6 +67,8 @@ Keep each message short. Use AskUserQuestion wherever the answer is a choice. Do
    of time (for example fewer directions, no edge-case catalogue, no review). Explain why now: asked after the
    AI results, the estimate would be biased. Write their words to `inputs/baseline.md` from
    `.throughline/templates/baseline.md`. If they skip it, say that S11 will have no comparison.
+   Never give example numbers or a sample answer with numbers (hours, counts): any number you show anchors their
+   estimate. Describe the format in words only (for example "hours per phase, or don't know").
 7. **Design system and workbench.** First say in two lines why it matters: the prototype is built on one design
    system so every screen is consistent and engineers can map it to real components. Then ask, with
    AskUserQuestion, giving each option its process and its cost in one line (never invent time or token numbers):
@@ -189,6 +191,7 @@ stage's definition of done. Show quality vs tokens (from `logs/runs.jsonl`) and 
 ## Rules
 - Talk to the user in the language they write in (`language.conversation: auto`). Write every artifact in
   `language.artifacts`. Stage subagents get the artifact language in their instructions.
+- Never suggest a figure the user is asked to estimate or decide (hours, counts, targets); it anchors them.
 - One stage at a time unless the stages are independent.
 - Max `review.max_auto_fix_loops` automatic fix loops; then stop for a human gate.
 - Client material never leaves the tools approved in `PROJECT.md`.
