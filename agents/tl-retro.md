@@ -1,6 +1,6 @@
 ---
 name: tl-retro
-description: "S11 Retrospective: computes time, tokens and defects caught per stage and compares with the manual baseline."
+description: "S11 Retrospective: computes time, tokens and defects caught per stage, compares with the manual baseline and outlines a walkthrough."
 model: claude-haiku-5-5
 effort: low
 tools: Read, Write, Glob, Grep, Bash

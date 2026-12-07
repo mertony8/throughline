@@ -15,7 +15,8 @@ Open Claude Code in an **empty** folder and type only `/throughline:throughline`
 language, then explains the journey (phases, gates, STATUS.html) before setup, asks one
 question at a time (what you design, brief, research, confidentiality, depth and language, design system with the four options and the process and cost of each, and where design work happens), runs
 `tl-init` and `tl-config`, shows a recap with the stage plan and asks before starting S0. Try "I don't have a
-brief" once. Open `STATUS.html`: it shows the plan, and after S0 it shows S0 waiting for your decision.
+brief" once. With a brief that states deliverables, it lists them with the source line and asks you to confirm;
+it asks your manual baseline before any AI output. Open `STATUS.html`: it shows the plan, and after S0 it shows S0 waiting for your decision.
 
 ## Checks (prepared workspace)
 | # | Do | Pass when |
@@ -31,6 +32,7 @@ brief" once. Open `STATUS.html`: it shows the plan, and after S0 it shows S0 wai
 | 9 | Reach S3 with `workbench.explore_in: decide-later` | STATUS.html shows "Before S3: decide the tools"; `next` asks the exploration medium before running S3 |
 | 10 | Reach S7 with `workbench.stack: decide-later` | `next` shows a toolchain table (stack, structure, design tool, host) and waits for your choice; a process decision is logged |
 | 11 | `tl-config set design_system.source new` | `stages.S4b-visual-language` turns on; STATUS.html lists S4b; `next` after S4 runs `visual-language`, writes token files and `contrast-*.txt` from `tl-contrast` |
+| 12 | Draft S10 with a link missing, then `tl-approve` it | Refused until `[LINK NEEDED: ...]` is filled |
 
 ## Report back
 - Which checks failed, with the exact error text.

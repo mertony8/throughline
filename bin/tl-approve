@@ -8,6 +8,8 @@ a = ap.parse_args()
 if not a.by.startswith("human"):
     sys.exit("Only a human can approve (use --by human:<initials>).")
 text = open(a.path).read()
+if "[LINK NEEDED" in text:
+    sys.exit("This file still has [LINK NEEDED: ...] placeholders. Fill in the links first.")
 if not text.startswith("---\n"):
     sys.exit("No frontmatter found.")
 stamp = f"{a.by}@{datetime.date.today().isoformat()}"

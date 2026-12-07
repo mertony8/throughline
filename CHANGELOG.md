@@ -3,6 +3,22 @@
 All notable changes to Throughline. Versions follow SemVer. Skill changes also get a `skill-change` decision in
 `decisions/method-decisions.jsonl`.
 
+## [0.6.0] - 2026-12-07
+### Added
+- Onboarding step 3b **Deliverables and constraints**: reads formats, page limits, required links, a video, tool
+  and design-system rules from the brief or the pasted task; the user confirms; saved to `inputs/deliverables.md`.
+- Onboarding step 6b **Manual baseline**, asked before any AI output exists, saved to `inputs/baseline.md`
+  (template `templates/baseline.md`); S11 compares against it.
+- `handoff` config: `format`, `page_budget`, `links_first`, `ai_statement`.
+- S10 notes open with the required links (`[LINK NEEDED: ...]` when unknown) and can end with an "AI use and data
+  handling" section built from the logs. `tl-approve` refuses a file with an unfilled link.
+- S11 writes `11-retro/walkthrough-outline.md`: a 5-minute outline for a video or review call, every item pointing
+  to a real file or log entry.
+- Publishing step: preview link checked in a private window and recorded as `preview_url`.
+### Changed
+- Design system options respect limits stated in the brief or the deliverables.
+- Export of the engineering notes happens in the main session after the S10 gate, in `handoff.format`.
+
 ## [0.5.0] - 2026-12-07
 ### Added
 - **Design system source**: `design_system.source` is `public`, `team`, `new` or `decide-later`, with `location`

@@ -26,7 +26,7 @@ Keep each message short. Use AskUserQuestion wherever the answer is a choice. Do
    options English, Türkçe (others via "Other"). Use that language for everything after, including the status page.
 1. **Welcome and orientation.** Before any setup question, explain the journey in under 15 lines:
    - What Throughline does: brief + research → validated clickable prototype + engineering notes.
-   - The three phases: *Set up* (about six questions, now) → *Understand* (S0 intake, S1 data, S2 synthesis) →
+   - The three phases: *Set up* (about eight questions, now) → *Understand* (S0 intake, S1 data, S2 synthesis) →
      *Shape* (S3 directions, S4 choose, optional S4b visual language, S5 flows and states, S6 copy) → *Build and check* (S7 prototype,
      S8 synthetic pre-test, S9 review) → *Hand off* (S10 engineering notes, S11 retrospective).
    - Where they decide: each stage ends at a gate where they approve, change or reject; the AI only proposes.
@@ -44,6 +44,12 @@ Keep each message short. Use AskUserQuestion wherever the answer is a choice. Do
    - None: draft one together in five short questions (problem; who it is for; must-have scope; constraints;
      how success is measured). Save as `inputs/brief.md` with a first line saying it was drafted with AI from the
      user's answers. Show the draft and let them correct it before going on.
+3b. **Deliverables and constraints.** Read the brief, and any task description the user pasted, for what must be
+   delivered and what is ruled out: formats, page limits, links that must appear and where, a video or demo,
+   deadlines, required or forbidden tools, and any rule about the design system. Show what you found as a short
+   list with the line it comes from, and ask the user to confirm or correct it. Save the confirmed list as
+   `inputs/deliverables.md`. Never add a requirement the user did not confirm. If nothing is stated, use the
+   defaults (engineering notes as PDF, one page, prototype link first).
 4. **Research.** Ask what they have (multi-select): interview or support notes, survey export, analytics,
    app reviews, none. Ask for paths and copy them into `inputs/`.
    - None: say plainly what that means: synthesis rests on assumptions and is marked so, and the synthetic user
@@ -56,6 +62,11 @@ Keep each message short. Use AskUserQuestion wherever the answer is a choice. Do
    `lite` (S0, S1, S2, S5, S6, S7, S10), `standard` (adds S3, S4, S9, S11), `full` (adds S8 synthetic pre-test).
    Say that time and token figures appear on the status page once stages have run; never quote invented numbers.
    Then ask the language for the outputs (default: the brief's language).
+6b. **Your baseline (before any AI output exists).** If S11 is on, ask how they would do this work without AI:
+   rough hours per phase (Understand, Shape, Build and check, Hand off) and what they would normally cut for lack
+   of time (for example fewer directions, no edge-case catalogue, no review). Explain why now: asked after the
+   AI results, the estimate would be biased. Write their words to `inputs/baseline.md` from
+   `.throughline/templates/baseline.md`. If they skip it, say that S11 will have no comparison.
 7. **Design system and workbench.** First say in two lines why it matters: the prototype is built on one design
    system so every screen is consistent and engineers can map it to real components. Then ask, with
    AskUserQuestion, giving each option its process and its cost in one line (never invent time or token numbers):
@@ -73,6 +84,8 @@ Keep each message short. Use AskUserQuestion wherever the answer is a choice. Do
      tokens instead of taken ready-made. Real tokens and cost show in `logs/RUNS.md` after the run.
    - **Decide later.** Asked again at the S7 pre-flight gate; choosing a new language then adds S4b before S7.
    Recommend one with a reason (for a timed exercise or a first prototype, usually a public system).
+   If `inputs/deliverables.md` or the brief limits the design system (for example "use a public design system"),
+   offer only the options it allows and quote the line that rules the others out.
    Then ask where design work should happen, offering only what is really available: check which design tools
    are connected in this session (for example Figma tools) and list them as options, plus "code in this session
    only" and "decide later". If they want a tool that is not connected, say how to connect it (the app's
@@ -81,7 +94,8 @@ Keep each message short. Use AskUserQuestion wherever the answer is a choice. Do
 8. **Set up.** Run `tl-init` (if not yet), then `tl-config set` for: `project.id`, `project.title`,
    `language.conversation` (the code from step 0), `language.artifacts`, `profile` (this also switches the
    stages), `design_system.source` (public, team, new or decide-later; `new` switches S4b on),
-   `design_system.name`, `design_system.location`, `workbench.design_tool`, and `stages.S1-data-prep off` / `stages.S8-synthetic-test off` where step 4
+   `design_system.name`, `design_system.location`, `workbench.design_tool`, `handoff.format`,
+   `handoff.page_budget`, `handoff.links_first` (from step 3b), and `stages.S1-data-prep off` / `stages.S8-synthetic-test off` where step 4
    requires it. Log one `data-governance` decision (inputs and redaction) and one `process` decision (profile,
    languages, design system) with `tl-log-decision`.
 9. **Recap and go.** Show: what we are designing, which stages will run (with the gates where they decide),
@@ -145,6 +159,15 @@ with `ai_overridden` when they changed the proposal.
 the main session (stage subagents do not have connector tools), and record the file link in
 `07-prototype/trace.json` under `design_file`.
 
+**Publishing the preview (only on the user's explicit yes).** Run the deploy command S7 prepared, then ask the
+user to open the link in a private browser window (it must open without a login) and record it in
+`07-prototype/trace.json` under `preview_url`. The link exposes the prototype to anyone who has it: say so, and
+check that no raw research, names or internal data are in the build.
+
+**After the S10 gate.** Export `10-handoff/engineering-notes.md` to `handoff.format` in the main session with a
+document skill or converter that is available (say so if none is, and hand over the Markdown). Check the page
+count against `handoff.page_budget`. Remind the user to open every link in a private window before submitting.
+
 ## `gate <stage>`
 1. Summarise the stage output in a few lines, with links to the files. Show the open questions.
 2. Ask the human the gate question from the stage skill, using AskUserQuestion, with the AI recommendation as the
@@ -154,6 +177,8 @@ the main session (stage subagents do not have connector tools), and record the f
 4. If the human found an AI output wrong or unsuitable, also log it with `--type ai-error` and the four `ai_error`
    fields (what was wrong, how detected, fix, prevention).
 5. Mark approved artifacts with `tl-approve <path> --by human`. Never approve on the human's behalf.
+   At the S10 gate, ask for every `[LINK NEEDED: ...]` (for example the video, recorded after the notes are
+   drafted) and fill it in first: `tl-approve` refuses a file that still has one.
 
 ## `bake-off <stage> <model-a> <model-b>`
 Run the same stage with the same approved inputs twice, through the Agent tool with each model alias, writing to

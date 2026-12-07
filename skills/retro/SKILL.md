@@ -15,18 +15,26 @@ metadata:
 You are running stage **S11-retro** of a Throughline project in the current working directory.
 
 ## Inputs
-`logs/runs.jsonl`, `logs/decisions.jsonl`, the human's manual-baseline estimate in `11-retro/baseline.md`.
+`logs/runs.jsonl`, `logs/decisions.jsonl`, the human's manual baseline in `inputs/baseline.md` (written at
+onboarding, before any AI output), the approved artifacts of the stages that ran.
 
 ## Steps
 1. Run `tl-render-logs`.
 2. Table per stage: wall time, tokens by model, estimated cost, decisions, AI errors caught, loops.
-3. Compare with the baseline; list what the logs cannot show.
+3. Compare with the baseline: time per phase, and what the workflow made possible that the baseline would cut
+   (for example number of directions explored, edge cases catalogued, checks run). List what the logs cannot show.
+4. Write a walkthrough outline for a short video or review call (about 5 minutes), each item naming the file to
+   show on screen: the problem and the deliverables; the workflow on `STATUS.html`; one gate where the human
+   decided, preferably one where the AI proposal was overridden (D- id); one AI error caught and how it was found
+   (from the `ai-error` decisions; if none was logged, say so and never invent one); model routing and cost
+   (`logs/RUNS.md`); the prototype state by state; the comparison with the baseline and what stays human.
 
 ## Outputs
-`11-retro/metrics.md`, each with the frontmatter from `.throughline/templates/artifact-frontmatter.md` and `status: draft`.
+`11-retro/metrics.md` and `11-retro/walkthrough-outline.md`, each with the frontmatter from
+`.throughline/templates/artifact-frontmatter.md` and `status: draft`.
 
 ## Definition of done
-All figures from the logs; gaps listed.
+All figures from the logs; gaps listed; every walkthrough item points to a real file or log entry.
 
 ## Human gate (handled by the main session, not by you)
 None.
