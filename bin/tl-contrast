@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""WCAG 2.x contrast check for a token file, so contrast numbers come from code, not from model prose.
+  tl-contrast 04b-visual/tokens-a.json          check every pair listed under "contrast_pairs"
+  tl-contrast "#1A73E8" "#FFFFFF"               one pair
+Token file: {"color": {"name": "#RRGGBB", ...}, "contrast_pairs": [["fg-name", "bg-name", "text|large|ui"], ...]}
+Thresholds (AA): text 4.5, large text 3, UI components and graphics 3. Exits 1 if any pair fails."""
+import json, re, sys
+
+NEED = {"text": 4.5, "large": 3.0, "ui": 3.0}
+
+
+def lum(hexcol):
+    h = hexcol.strip().lstrip("#")
+    if not re.fullmatch(r"[0-9a-fA-F]{6}|[0-9a-fA-F]{3}", h):
+        sys.exit(f"Not a hex colour: {hexcol}")
+    if len(h) == 3:
+        h = "".join(c * 2 for c in h)
+    def ch(c):
+        c = int(c, 16) / 255
+        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+    r, g, b = (ch(h[i:i + 2]) for i in (0, 2, 4))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def ratio(a, b):
+    la, lb = sorted((lum(a), lum(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+if len(sys.argv) == 3:
+    r = ratio(sys.argv[1], sys.argv[2])
+    print(f"{sys.argv[1]} on {sys.argv[2]}: {r:.2f}:1  text {'PASS' if r >= 4.5 else 'FAIL'}  large/ui {'PASS' if r >= 3 else 'FAIL'}")
+    sys.exit(0 if r >= 4.5 else 1)
+if len(sys.argv) != 2:
+    sys.exit(__doc__)
+data = json.load(open(sys.argv[1]))
+colors, pairs = data.get("color", {}), data.get("contrast_pairs", [])
+if not pairs:
+    sys.exit("No contrast_pairs in the token file: list the foreground/background pairs the screens use.")
+fails = 0
+print(f"{'foreground':<24}{'background':<24}{'use':<7}{'ratio':>8}  need  result")
+for fg, bg, use in pairs:
+    if fg not in colors or bg not in colors:
+        sys.exit(f"Pair {fg} / {bg}: colour name not found under 'color'.")
+    r, need = ratio(colors[fg], colors[bg]), NEED.get(use)
+    if need is None:
+        sys.exit(f"Pair {fg} / {bg}: use must be text, large or ui.")
+    ok = r >= need
+    fails += not ok
+    print(f"{fg:<24}{bg:<24}{use:<7}{r:>7.2f}:1  {need:<4}  {'PASS' if ok else 'FAIL'}")
+print(f"{len(pairs) - fails} of {len(pairs)} pairs pass WCAG AA.")
+sys.exit(1 if fails else 0)

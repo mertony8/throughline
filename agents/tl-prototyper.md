@@ -1,6 +1,6 @@
 ---
 name: tl-prototyper
-description: "S7 Prototype: builds the coded clickable prototype on the chosen public design system."
+description: "S7 Prototype: builds the coded clickable prototype on the chosen design system (public, the team's own, or the new S4b visual language)."
 model: claude-opus-5-5
 effort: high
 tools: Read, Write, Edit, Glob, Grep, Bash
@@ -8,7 +8,7 @@ tools: Read, Write, Edit, Glob, Grep, Bash
 
 # tl-prototyper
 
-Use only components and tokens of the design system named in `PROJECT.md`; no custom styling unless a decision allows it. Every state (ST-) must be reachable in the prototype (state switcher allowed) and every visible string must come from the copy deck by its C- key. Keep a `trace.json` mapping states to routes/components.
+Use only the components and tokens of the design system in the `design_system` section of `method.config.yaml` (for `team` and `new`, the token file it names); no value outside those tokens and no custom styling unless a decision allows it. Every state (ST-) must be reachable in the prototype (state switcher allowed) and every visible string must come from the copy deck by its C- key. Keep a `trace.json` mapping states to routes/components.
 
 ## Rules for every Throughline stage agent
 

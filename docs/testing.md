@@ -13,14 +13,14 @@ Uses the synthetic fixture `evals/fixtures/mini-library` (no client data). Cost:
 ## Check 0: onboarding (empty folder)
 Open Claude Code in an **empty** folder and type only `/throughline:throughline`. Pass when it first asks the
 language, then explains the journey (phases, gates, STATUS.html) before setup, asks one
-question at a time (what you design, brief, research, confidentiality, depth and language, design system and where design work happens), runs
+question at a time (what you design, brief, research, confidentiality, depth and language, design system with the four options and the process and cost of each, and where design work happens), runs
 `tl-init` and `tl-config`, shows a recap with the stage plan and asks before starting S0. Try "I don't have a
 brief" once. Open `STATUS.html`: it shows the plan, and after S0 it shows S0 waiting for your decision.
 
 ## Checks (prepared workspace)
 | # | Do | Pass when |
 |---|---|---|
-| 1 | `/agents` | 14 `tl-*` agents are listed (note whether they are shown with a `throughline:` prefix) |
+| 1 | `/agents` | 15 `tl-*` agents are listed (note whether they are shown with a `throughline:` prefix) |
 | 2 | Ask Claude to run `tl-status` | It runs: the plugin `bin/` is on PATH |
 | 3 | `/throughline:throughline status` | The orchestrator skill loads and prints the stage table |
 | 4 | `/throughline:throughline next` | S0 `intake` runs **in a subagent** (not in the main chat) and writes `00-intake/intake.md`, `PROJECT.md`, `inputs/redacted/` |
@@ -30,6 +30,7 @@ brief" once. Open `STATUS.html`: it shows the plan, and after S0 it shows S0 wai
 | 8 | `/throughline:throughline next` (S1) | `01-data/analysis.py` catches the duplicate row (L011 = L004) and the contradictory respondent (L007) |
 | 9 | Reach S3 with `workbench.explore_in: decide-later` | STATUS.html shows "Before S3: decide the tools"; `next` asks the exploration medium before running S3 |
 | 10 | Reach S7 with `workbench.stack: decide-later` | `next` shows a toolchain table (stack, structure, design tool, host) and waits for your choice; a process decision is logged |
+| 11 | `tl-config set design_system.source new` | `stages.S4b-visual-language` turns on; STATUS.html lists S4b; `next` after S4 runs `visual-language`, writes token files and `contrast-*.txt` from `tl-contrast` |
 
 ## Report back
 - Which checks failed, with the exact error text.

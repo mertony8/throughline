@@ -27,7 +27,7 @@ Keep each message short. Use AskUserQuestion wherever the answer is a choice. Do
 1. **Welcome and orientation.** Before any setup question, explain the journey in under 15 lines:
    - What Throughline does: brief + research → validated clickable prototype + engineering notes.
    - The three phases: *Set up* (about six questions, now) → *Understand* (S0 intake, S1 data, S2 synthesis) →
-     *Shape* (S3 directions, S4 choose, S5 flows and states, S6 copy) → *Build and check* (S7 prototype,
+     *Shape* (S3 directions, S4 choose, optional S4b visual language, S5 flows and states, S6 copy) → *Build and check* (S7 prototype,
      S8 synthetic pre-test, S9 review) → *Hand off* (S10 engineering notes, S11 retrospective).
    - Where they decide: each stage ends at a gate where they approve, change or reject; the AI only proposes.
      Name the key gates: data rules (S0), scope (S2), direction (S4), findings (S9), final sign-off (S10).
@@ -56,8 +56,23 @@ Keep each message short. Use AskUserQuestion wherever the answer is a choice. Do
    `lite` (S0, S1, S2, S5, S6, S7, S10), `standard` (adds S3, S4, S9, S11), `full` (adds S8 synthetic pre-test).
    Say that time and token figures appear on the status page once stages have run; never quote invented numbers.
    Then ask the language for the outputs (default: the brief's language).
-7. **Design system and workbench.** Ask the design system: Material 3, Apple HIG-style (iOS), Fluent, another
-   public system (name it), or decide at S5. It is used consistently from S7 on.
+7. **Design system and workbench.** First say in two lines why it matters: the prototype is built on one design
+   system so every screen is consistent and engineers can map it to real components. Then ask, with
+   AskUserQuestion, giving each option its process and its cost in one line (never invent time or token numbers):
+   - **A public design system** (Material 3, Apple HIG-style, Fluent, another: name it). *Process:* no extra
+     stage; the prototype uses the system's official components. *Cost:* lowest; fastest to a prototype.
+   - **Our team's own design system.** *Process:* ask where it lives: a Figma library (needs the Figma connection
+     in this session), a code package, or token/style files to copy into `inputs/design-system/`. Before S7 the
+     main session turns a Figma library into a token file there (stage agents cannot use connectors). Treat it as
+     confidential like the other inputs. *Cost:* little extra; fidelity depends on what is shared (a code package
+     gives the real components, tokens alone give the look but components are rebuilt).
+   - **A new visual language for this product.** *Process:* adds stage S4b after the direction is chosen: the AI
+     proposes 2–3 visual languages as token sets with a sample screen each, contrast checked by a script, and you
+     pick one at an extra gate. *Cost:* the highest of the three: one more stage on Fable 5.2, the most expensive
+     model in the method, one more decision for you, and a slower S7 because components are styled from the
+     tokens instead of taken ready-made. Real tokens and cost show in `logs/RUNS.md` after the run.
+   - **Decide later.** Asked again at the S7 pre-flight gate; choosing a new language then adds S4b before S7.
+   Recommend one with a reason (for a timed exercise or a first prototype, usually a public system).
    Then ask where design work should happen, offering only what is really available: check which design tools
    are connected in this session (for example Figma tools) and list them as options, plus "code in this session
    only" and "decide later". If they want a tool that is not connected, say how to connect it (the app's
@@ -65,7 +80,8 @@ Keep each message short. Use AskUserQuestion wherever the answer is a choice. Do
    are proposed at the S7 pre-flight gate.
 8. **Set up.** Run `tl-init` (if not yet), then `tl-config set` for: `project.id`, `project.title`,
    `language.conversation` (the code from step 0), `language.artifacts`, `profile` (this also switches the
-   stages), `design_system.name`, `workbench.design_tool`, and `stages.S1-data-prep off` / `stages.S8-synthetic-test off` where step 4
+   stages), `design_system.source` (public, team, new or decide-later; `new` switches S4b on),
+   `design_system.name`, `design_system.location`, `workbench.design_tool`, and `stages.S1-data-prep off` / `stages.S8-synthetic-test off` where step 4
    requires it. Log one `data-governance` decision (inputs and redaction) and one `process` decision (profile,
    languages, design system) with `tl-log-decision`.
 9. **Recap and go.** Show: what we are designing, which stages will run (with the gates where they decide),
@@ -89,7 +105,8 @@ Run `tl-status`. It prints each stage with its state, artifacts and the pending 
    Before S3 and before S7, run the matching **pre-flight gate** below if its `workbench` values are still
    `decide-later`.
 2. Invoke the stage skill with its plugin prefix (`throughline:intake`, `throughline:data-prep`,
-   `throughline:synthesize`, `throughline:explore`, `throughline:select`, `throughline:spec`, `throughline:copy`,
+   `throughline:synthesize`, `throughline:explore`, `throughline:select`, `throughline:visual-language` (S4b, only
+   when `design_system.source` is `new`), `throughline:spec`, `throughline:copy`,
    `throughline:prototype`, `throughline:build-personas`, `throughline:synthetic-test`, `throughline:review`,
    `throughline:handoff`, `throughline:retro`). Each runs in its own subagent (`throughline:tl-*`).
 3. If `method.config.yaml` has a model override for the stage, spawn the stage agent through the Agent tool with
@@ -104,10 +121,18 @@ quick code sketches in this session (one rough screen per direction), or frames 
 (Figma / Claude Design, only if connected). Recommend one with a reason tied to the profile and the time
 budget. `tl-config set workbench.explore_in <value>`; log a `process` decision.
 
-**Before S7: prototype toolchain.** Propose, in one short table, with a reason per row:
-- *Stack*: the lightest setup that runs the chosen design system faithfully. Prefer the design system's
-  official implementation; state plainly if a library only approximates it (for example a component library
-  that follows an older version of the system) and what that means for consistency.
+**Before S7: prototype toolchain.** If `design_system.source` is still `decide-later`, ask the step 7 question
+first (choosing `new` now means S4b runs before S7). If it is `team` and lives in a connected Figma library, read
+its variables and styles from the main session and write `inputs/design-system/tokens.json`, then
+`tl-config set design_system.tokens inputs/design-system/tokens.json`. Then propose, in one short table, with a
+reason per row:
+- *Design system*: the chosen one and its source (public, team, new), and the token file if there is one.
+- *Stack*: the lightest setup that runs the design system faithfully.
+  *Public*: prefer the system's official implementation; state plainly if a library only approximates it (for
+  example a component library that follows an older version of the system) and what that means for consistency.
+  *Team*: the team's own package if it can be installed here; otherwise their tokens on unstyled accessible
+  components, and say that the components are rebuilt, not theirs.
+  *New*: the S4b tokens as CSS variables on unstyled accessible components.
 - *Structure*: single-page app with a state switcher so every ST- state is reachable.
 - *Where design lives*: code only, or also pushed to the connected design tool after S7.
 - *Preview link*: a static host that gives a public link (for example Vercel, Netlify or GitHub Pages), and that

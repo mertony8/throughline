@@ -3,66 +3,110 @@
   tl-config get profile
   tl-config set profile lite
   tl-config set language.artifacts tr
+  tl-config set design_system.source new
   tl-config set stages.S8-synthetic-test off
-Only keys that already exist in the file can be set (one or two levels deep)."""
+Keys are one or two levels deep. A key missing from an existing section (an older config) is added to it."""
 import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _tl_common import require_project
 
-PROFILES = {  # stages switched on per profile; everything else is switched off
+PROFILES = {  # stages switched on per profile; everything else is switched off (S4b follows design_system.source)
     "lite": ["S0", "S1", "S2", "S5", "S6", "S7", "S10"],
     "standard": ["S0", "S1", "S2", "S3", "S4", "S5", "S6", "S7", "S9", "S10", "S11"],
     "full": ["S0", "S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10", "S11"],
 }
+DS_SOURCES = ["public", "team", "new", "decide-later"]
+VISUAL_STAGE = "S4b-visual-language"
+LINE = re.compile(r"^(\s*)([A-Za-z0-9_.-]+):(\s*)([^#]*?)(\s*#.*)?$")
+
+
+def quote(value):
+    if ":" in value or value != value.strip():
+        value = '"' + value.strip().replace('"', "'") + '"'
+    if "#" in value:
+        sys.exit("Values may not contain '#'.")
+    return value
+
+
+def find(lines, key):
+    """Return (index, match) of the key's line, or (end_of_section_index, None) if only its section exists."""
+    parts, section, sec_end = key.split("."), None, None
+    for i, line in enumerate(lines):
+        m = LINE.match(line)
+        if not m:
+            continue
+        indent, k = m.group(1), m.group(2)
+        if indent == "":
+            section = k
+            if len(parts) == 1 and k == parts[0]:
+                return i, m
+            if len(parts) == 2 and k == parts[0]:
+                sec_end = i + 1
+        elif indent == "  " and len(parts) == 2 and section == parts[0]:
+            if k == parts[1]:
+                return i, m
+            sec_end = i + 1
+    return sec_end, None
+
+
+def set_key(lines, key, value):
+    i, m = find(lines, key)
+    if i is None:
+        sys.exit(f"Key '{key}' not found in method.config.yaml.")
+    if m is None:  # section exists, key does not: add it at the end of the section
+        lines.insert(i, f"  {key.split('.')[1]}: {value}")
+        return
+    indent, k, _, val, comment = m.groups()
+    if val.strip() == "" and indent == "" and "." not in key:
+        sys.exit(f"'{key}' is a section; set one of its keys instead.")
+    new = f"{indent}{k}: {value}"
+    if comment:
+        col = len(lines[i]) - len(comment.lstrip())        # column where the comment started
+        new = (new.ljust(col) if len(new) < col else new + " ") + comment.lstrip()
+    lines[i] = new
+
+
+def get_key(lines, key):
+    i, m = find(lines, key)
+    return m.group(4).strip().strip('"') if m else None
+
 
 if len(sys.argv) < 3 or sys.argv[1] not in ("get", "set") or (sys.argv[1] == "set" and len(sys.argv) < 4):
     sys.exit(__doc__)
 op, key = sys.argv[1], sys.argv[2]
-value = " ".join(sys.argv[3:]) if op == "set" else None
-if value is not None and (":" in value or value != value.strip()):
-    value = '"' + value.strip().replace('"', "'") + '"'
-if value is not None and "#" in value:
-    sys.exit("Values may not contain '#'.")
+if len(key.split(".")) > 2:
+    sys.exit("Only one or two levels are supported.")
 path = os.path.join(require_project(), "method.config.yaml")
 lines = open(path).read().split("\n")
-parts = key.split(".")
-if len(parts) > 2:
-    sys.exit("Only one or two levels are supported.")
-section = None
-for i, line in enumerate(lines):
-    m = re.match(r"^(\s*)([A-Za-z0-9_.-]+):(\s*)([^#]*?)(\s*#.*)?$", line)
-    if not m:
-        continue
-    indent, k, sp, val, comment = m.groups()
-    if indent == "":
-        section = k
-    target = (len(parts) == 1 and indent == "" and k == parts[0]) or \
-             (len(parts) == 2 and indent == "  " and section == parts[0] and k == parts[1])
-    if not target:
-        continue
-    if op == "get":
-        print(val.strip().strip('"'))
-        sys.exit(0)
-    if key == "profile" and value not in PROFILES:
-        sys.exit(f"Unknown profile '{value}'. Use one of: {', '.join(PROFILES)}.")
-    if val.strip() == "" and len(parts) == 1:
-        sys.exit(f"'{key}' is a section; set one of its keys instead.")
-    new = f"{indent}{k}: {value}"
-    if comment:
-        col = len(line) - len(comment.lstrip())        # column where the comment started
-        new = (new.ljust(col) if len(new) < col else new + " ") + comment.lstrip()
-    lines[i] = new
-    open(path, "w").write("\n".join(lines))
-    print(f"{key}: {value}")
-    if key == "profile":
-        text = open(path).read()
-        def toggle(m):
-            sid = m.group(2).split("-")[0]
-            return f"{m.group(1)}{m.group(2)}: {'on' if sid in PROFILES[value] else 'off'}{m.group(3) or ''}"
-        text = re.sub(r"(?m)^(  )(S\d+-[a-z-]+): *(?:on|off)( *#.*)?$", toggle, text)
-        open(path, "w").write(text)
-        print("stages on: " + ", ".join(PROFILES[value]))
-    from _tl_status import refresh
-    refresh(os.path.dirname(path))
+
+if op == "get":
+    v = get_key(lines, key)
+    if v is None:
+        sys.exit(f"Key '{key}' not found in method.config.yaml.")
+    print(v)
     sys.exit(0)
-sys.exit(f"Key '{key}' not found in method.config.yaml.")
+
+value = quote(" ".join(sys.argv[3:]))
+if key == "profile" and value not in PROFILES:
+    sys.exit(f"Unknown profile '{value}'. Use one of: {', '.join(PROFILES)}.")
+if key == "design_system.source" and value not in DS_SOURCES:
+    sys.exit(f"Unknown design system source '{value}'. Use one of: {', '.join(DS_SOURCES)}.")
+set_key(lines, key, value)
+print(f"{key}: {value}")
+
+if key == "profile":
+    on = PROFILES[value]
+    for i, line in enumerate(lines):
+        m = re.match(r"^(  )(S\d+[a-z]?)(-[a-z-]+): *(?:on|off)( *#.*)?$", line)
+        if m and m.group(2) != "S4b":
+            lines[i] = f"{m.group(1)}{m.group(2)}{m.group(3)}: {'on' if m.group(2) in on else 'off'}{m.group(4) or ''}"
+    print("stages on: " + ", ".join(on))
+if key in ("profile", "design_system.source"):
+    visual = "on" if get_key(lines, "design_system.source") == "new" else "off"
+    if get_key(lines, "stages." + VISUAL_STAGE) not in (None, visual) or visual == "on":
+        set_key(lines, "stages." + VISUAL_STAGE, visual)
+    if key == "design_system.source":
+        print(f"stages.{VISUAL_STAGE}: {visual}")
+open(path, "w").write("\n".join(lines))
+from _tl_status import refresh
+refresh(os.path.dirname(path))

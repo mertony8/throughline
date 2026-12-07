@@ -2,7 +2,7 @@
 import datetime, json, os, re, sys
 
 PLUGIN_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-STAGE_DIRS = ["00-intake", "01-data", "02-synthesis", "03-concepts", "04-selection", "05-spec", "06-copy",
+STAGE_DIRS = ["00-intake", "01-data", "02-synthesis", "03-concepts", "04-selection", "04b-visual", "05-spec", "06-copy",
               "07-prototype", "08-usertest", "09-review", "10-handoff", "11-retro"]
 # USD per 1M tokens (input, output), Anthropic API list prices, checked 2026-12-06.
 PRICES = {"claude-fable-5-2": (8.0, 40.0), "claude-opus-5-5": (4.0, 20.0),

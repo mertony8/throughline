@@ -35,6 +35,7 @@ Design principles:
 | S2 | Synthesis | Insights, needs, tensions, requirements traceability | `02-synthesis/insights.md`, `requirements.yaml` | **Scope decision** (in/out) |
 | S3 | Divergent exploration | 3+ distinct concept directions | `03-concepts/concept-{a,b,c}.md` | — |
 | S4 | Concept critique & selection | Rubric scoring by an independent critic + synthetic-user reactions | `04-selection/scorecard.md` | **Pick a direction** |
+| S4b | Visual language (optional, only when `design_system.source: new`) | 2–3 token sets with a sample screen each; contrast computed by `tl-contrast` | `04b-visual/visual-language.md`, `tokens-{a,b,c}.json` | **Pick a visual language** |
 | S5 | Flows, states, edge cases | Flow map, state machine, edge-case catalogue | `05-spec/flows.md`, `states.yaml`, `edge-cases.md` | Prune / add cases |
 | S6 | Content | Copy deck tied to states | `06-copy/copy-deck.yaml` | Tone and accuracy sign-off |
 | S7 | Prototype | Coded clickable prototype on a public design system | `07-prototype/` (+ preview URL) | Visual and interaction review |
@@ -84,6 +85,7 @@ Sonnet 5.5 $2 / $10 · Haiku 5.5 $0.10 / $0.50 (≤100K-token prompts).
 | S2 Synthesis | Sonnet 5.5 | high | Structured reasoning over small inputs |
 | S3 Divergent exploration | Fable 5.2 | high | Highest-leverage creative step, low token volume |
 | S4 Critique & selection | Opus 5.5 | high | Must be a different model from S3 (generator ≠ critic) |
+| S4b Visual language | Fable 5.2 | high | Divergent creative step like S3; contrast numbers come from a script |
 | S5 Flows, states, edge cases | Opus 5.5 | high | Exhaustive, systematic reasoning |
 | S6 Copy | Sonnet 5.5 | medium | Well-constrained writing against rules |
 | S7 Prototype build | Opus 5.5 | high | Multi-file coding |
@@ -161,8 +163,8 @@ For each stage: **adopt** (use a public skill as is), **wrap** (call it with our
 
 - The repo is public, so it cannot depend on skills that only exist on one machine. Dependencies must be public and
   licence-compatible, or vendored with attribution.
-- Stage profiles decide what runs: `lite` (S0–S2, S5–S7, S10), `standard` (+ S4, S9), `full` (+ S3 multi-concept,
-  S8 synthetic testing, S11).
+- Stage profiles decide what runs: `lite` (S0–S2, S5–S7, S10), `standard` (+ S3, S4, S9, S11), `full` (+ S8
+  synthetic testing). S4b runs in any profile when `design_system.source` is `new`.
 
 Per-stage adopt / wrap / build decisions and the mechanics borrowed from other repos are in
 `docs/research/01-benchmark.md` (§2 and §4). Summary: S2, S6, S10 wrap the structure of Anthropic's public design

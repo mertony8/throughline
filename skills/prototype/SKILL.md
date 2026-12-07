@@ -1,6 +1,6 @@
 ---
 name: prototype
-description: "Throughline S7-prototype: Build the clickable prototype on the chosen public design system, with every state reachable."
+description: "Throughline S7-prototype: Build the clickable prototype on the chosen design system (public, the team's own, or the new S4b visual language), with every state reachable."
 context: fork
 agent: throughline:tl-prototyper
 background: false
@@ -15,12 +15,18 @@ metadata:
 You are running stage **S7-prototype** of a Throughline project in the current working directory.
 
 ## Inputs
-Approved states, edge cases, copy deck, `PROJECT.md` (design system).
+Approved states, edge cases, copy deck, `PROJECT.md`, the `design_system` section of `method.config.yaml`, and
+`04b-visual/visual-language.md` plus the chosen token file when the source is `new`.
 
 ## Steps
-1. Read `workbench.stack` and `workbench.hosting` in `method.config.yaml` (accepted at the S7 pre-flight gate). If the
-   stack is still `decide-later`, stop and say the pre-flight gate is pending. Scaffold the app with that stack and
-   the design system's own components and tokens.
+1. Read `workbench.stack`, `workbench.hosting` and `design_system` in `method.config.yaml` (accepted at the S7
+   pre-flight gate). If the stack or `design_system.source` is still `decide-later`, stop and say the pre-flight
+   gate is pending. Scaffold the app with that stack:
+   - `public`: the design system's own components and tokens.
+   - `team`: the team's package if the stack uses it; otherwise load `design_system.tokens` as CSS variables and
+     style unstyled accessible components with them. Note in `07-prototype/README.md` which components are rebuilt.
+   - `new`: load `design_system.tokens` (approved at S4b) as CSS variables and follow the component rules in
+     `04b-visual/visual-language.md`. No colour, size or spacing value outside the token file.
 2. Implement each state; add a state switcher for states that need data conditions.
 3. Load all visible strings from the copy deck by key.
 4. Write `07-prototype/trace.json` (state -> route/component); run `tl-trace-check --stage prototype`.

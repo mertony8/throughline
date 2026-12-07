@@ -14,6 +14,8 @@ STAGES = [
                                   "tr": ("Yön keşfi", "Onay yok: yönler seçim aşamasına gider")}),
     ("S4", "04-selection", True, {"en": ("Choose a direction", "Pick the direction to build"),
                                   "tr": ("Yön seçimi", "Hangi yönle devam edileceğini seç")}),
+    ("S4b", "04b-visual", True, {"en": ("Visual language", "Pick one visual language (tokens) for the prototype"),
+                                 "tr": ("Görsel dil", "Prototipte kullanılacak görsel dili (token setini) seç")}),
     ("S5", "05-spec", True, {"en": ("Flows, states, edge cases", "Prune or add states and edge cases"),
                              "tr": ("Akışlar, durumlar, uç durumlar", "Durumları ve uç durumları ayıkla veya ekle")}),
     ("S6", "06-copy", True, {"en": ("Copy", "Approve tone and accuracy"),
@@ -31,7 +33,7 @@ STAGES = [
 ]
 UI = {
     "en": {"preflight": "Before {sid}: decide the tools", "pf_S3": "How should the directions be explored (text, code sketches, design tool)?",
-           "pf_S7": "Accept or change the prototype toolchain: stack, where design lives, preview link.", "ds": "Design system", "wb": "Design tool",
+           "pf_S7": "Accept or change the prototype toolchain: design system, stack, where design lives, preview link.", "ds": "Design system", "wb": "Design tool",
            "title": "Project status", "now": "Now", "waiting": "Waiting for your decision", "next": "Next",
            "done": "Done", "review": "Waiting for you", "todo": "Not started", "off": "Off", "drafted": "Drafted",
            "stages": "Stages", "gate": "Your decision", "outputs": "Outputs", "decisions": "Recent decisions",
@@ -39,7 +41,7 @@ UI = {
            "profile": "Profile", "all_done": "All enabled stages are done.", "cmd": "Type",
            "ai_errors": "AI errors caught", "of": "of"},
     "tr": {"preflight": "{sid} öncesi: araçlara karar ver", "pf_S3": "Yönler nasıl keşfedilsin (metin, kod eskizi, tasarım aracı)?",
-           "pf_S7": "Prototip araç setini kabul et ya da değiştir: teknoloji, tasarımın nerede duracağı, önizleme linki.", "ds": "Design system", "wb": "Tasarım aracı",
+           "pf_S7": "Prototip araç setini kabul et ya da değiştir: tasarım sistemi, teknoloji, tasarımın nerede duracağı, önizleme linki.", "ds": "Tasarım sistemi", "wb": "Tasarım aracı",
            "title": "Proje durumu", "now": "Şu an", "waiting": "Kararını bekliyor", "next": "Sıradaki",
            "done": "Tamamlandı", "review": "Seni bekliyor", "todo": "Başlamadı", "off": "Kapalı", "drafted": "Taslak hazır",
            "stages": "Aşamalar", "gate": "Senin kararın", "outputs": "Çıktılar", "decisions": "Son kararlar",
@@ -80,6 +82,8 @@ def stage_enabled(cfg, sid):
     for k, v in (cfg.get("stages") or {}).items():
         if k.split("-")[0] == sid:
             return v.lower() not in ("off", "false", "no")
+    if sid == "S4b":  # optional stage: missing from older configs, runs only for a new visual language
+        return (cfg.get("design_system") or {}).get("source") == "new"
     return True
 
 
@@ -181,12 +185,13 @@ def render_html(p):
     enabled = [r for r in m["rows"] if r["state"] != "off"]
     done = sum(1 for r in enabled if r["state"] in ("done", "drafted"))
     pct = int(100 * done / len(enabled)) if enabled else 0
+    wb, ds = cfg.get("workbench") or {}, cfg.get("design_system") or {}
     if m["current"]:
         c = m["current"]
         now_cls, now_html = "now", (f"<h2>{t['waiting']}: {c['id']} · {e(c['names'][lang][0])}</h2>"
                                     f"<p>{e(c['names'][lang][1])}.</p><p>{t['cmd']}: <code>/throughline:throughline gate {c['id']}</code></p>")
-    elif m["next"] and m["next"]["id"] in ("S3", "S7") and (cfg.get("workbench") or {}).get(
-            "explore_in" if m["next"]["id"] == "S3" else "stack", "decide-later") == "decide-later":
+    elif m["next"] and ((m["next"]["id"] == "S3" and wb.get("explore_in", "decide-later") == "decide-later") or (
+            m["next"]["id"] == "S7" and "decide-later" in (wb.get("stack", "decide-later"), ds.get("source", "decide-later")))):
         c = m["next"]
         now_cls, now_html = "now", (f"<h2>{e(t['preflight'].format(sid=c['id']))}</h2><p>{e(t['pf_' + c['id']])}</p>"
                                     f"<p>{t['cmd']}: <code>/throughline:throughline next</code></p>")
@@ -220,7 +225,7 @@ def render_html(p):
     doc = f"""<!DOCTYPE html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="refresh" content="20"><title>{e(title)} · {t['title']}</title><style>{CSS}</style></head><body><main>
 <p class="meta">Throughline · {t['title']}</p><h1>{e(title)}</h1>
-<p class="meta">{t['profile']}: {e(str(cfg.get('profile','')))} · {t['ds']}: {e(str((cfg.get('design_system') or {}).get('name','')))} · {t['wb']}: {e(str((cfg.get('workbench') or {}).get('design_tool','')))} · {t['updated']}: {now()} · {t['decisions']}: {len(m['decisions'])} · {t['ai_errors']}: {errs}</p>
+<p class="meta">{t['profile']}: {e(str(cfg.get('profile','')))} · {t['ds']}: {e(str(ds.get('name','')))} ({e(str(ds.get('source','public')))}) · {t['wb']}: {e(str((cfg.get('workbench') or {}).get('design_tool','')))} · {t['updated']}: {now()} · {t['decisions']}: {len(m['decisions'])} · {t['ai_errors']}: {errs}</p>
 <section class="card {now_cls}" aria-labelledby="now"><p class="meta" id="now">{t['now']}</p>{now_html}
 <div class="bar" role="progressbar" aria-valuenow="{pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:{pct}%"></span></div>
 <p class="meta">{done} {t['of']} {len(enabled)}</p></section>

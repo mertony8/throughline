@@ -19,6 +19,9 @@ Throughline turns the design process into stages with contracts, gates and logs:
 - **Your tools, your call.** Before exploration and before the prototype, a pre-flight gate asks where design work
   happens (text, code sketches, Figma, Claude Design) and proposes a prototype stack and preview host for you to
   accept or change. Nothing is published without your yes.
+- **Any design system.** Build on a public system (Material 3, HIG, Fluent…), your team's own system (Figma
+  library, code package or token files), or a new visual language created in optional stage S4b, with the
+  process and cost of each option explained before you choose.
 - **Right model, right effort.** Each stage runs on its own subagent with a declared model and effort. The routing is
   measured with bake-offs, not assumed.
 - **Validation built in.** Numbers come from scripts, not model prose. Generators never grade their own work.
@@ -33,6 +36,7 @@ Throughline turns the design process into stages with contracts, gates and logs:
 | S2 | Synthesis | tl-synthesis (Sonnet 5.5, high) | Scope in / out |
 | S3 | Divergent exploration | tl-explorer (Fable 5.2, high) | — |
 | S4 | Critique & selection | tl-critic (Opus 5.5, high) | Choose direction |
+| S4b | Visual language (optional) | tl-visual (Fable 5.2, high) | Choose a visual language |
 | S5 | Flows, states, edge cases | tl-spec (Opus 5.5, high) | Prune / add |
 | S6 | Content | tl-copywriter (Sonnet 5.5, medium) | Tone and accuracy |
 | S7 | Prototype | tl-prototyper (Opus 5.5, high) | Visual and interaction review |
@@ -85,6 +89,7 @@ for other tools are planned after the first full case run.
 |---|---|
 | `tl-init` | Create a project workspace (onboarding runs it for you) |
 | `tl-config` | Read or set one value in `method.config.yaml` |
+| `tl-contrast` | WCAG contrast ratios for a token file or a colour pair |
 | `tl-scan-names` | Suggest redaction candidates (names, emails, phones) from `inputs/` |
 | `tl-redact` | Deterministic redaction of listed terms into `inputs/redacted/` |
 | `tl-log-decision` | Append a decision (incl. `ai-error`) to `logs/decisions.jsonl` |

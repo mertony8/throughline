@@ -3,6 +3,22 @@
 All notable changes to Throughline. Versions follow SemVer. Skill changes also get a `skill-change` decision in
 `decisions/method-decisions.jsonl`.
 
+## [0.5.0] - 2026-12-07
+### Added
+- **Design system source**: `design_system.source` is `public`, `team`, `new` or `decide-later`, with `location`
+  and `tokens`. Onboarding explains the process and cost of each option before asking.
+- **Team design system**: from a Figma library (turned into `inputs/design-system/tokens.json` by the main session
+  before S7), a code package, or token files; treated as confidential input.
+- **S4b Visual language** (optional, `skills/visual-language`, agent `tl-visual` on Fable 5.2): 2–3 visual
+  languages as token files with a sample screen each, and a gate to choose one. Runs only when the source is `new`.
+- `tl-contrast`: WCAG contrast ratios for a token file or a colour pair; exits 1 on failure.
+- `tl-config` adds a key missing from an existing section (older configs) and keeps S4b in step with the source.
+### Changed
+- The S7 pre-flight table includes the design system row; the stack proposal depends on the source.
+- The prototype uses only the chosen tokens for `team` and `new`.
+- STATUS.html shows the design system source and S4b; the S7 pre-flight card also appears while the design system
+  is undecided.
+
 ## [0.4.0] - 2026-12-07
 ### Added
 - **Workbench** section in the config: `explore_in`, `design_tool`, `stack`, `hosting` (all `decide-later` by default).
