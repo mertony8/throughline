@@ -1,0 +1,200 @@
+#!/usr/bin/env python3
+"""Build the gate review page for one stage: <stage-dir>/review.html, self-contained and local.
+It shows the stage agent's review.md (summary, key points, numbers, flags, what the gate decides), the stage's
+artifacts with their status, open questions, this stage's logged decisions and, for S2, the requirement to insight
+trace as a matrix. The page only re-presents files on disk; it computes nothing new.
+Usage: tl-gate-review <stage>   e.g. tl-gate-review S2   (or 02-synthesis)"""
+import html, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _tl_common import now, read_frontmatter, read_jsonl, require_project
+from _tl_status import CSS, STAGES, artifacts, read_config, refresh, ui_lang
+from _tl_md import inline, render
+
+T = {
+    "en": {"review": "Gate review", "decide": "What you decide at this gate", "files": "Files in this stage",
+           "questions": "Open questions", "decisions": "Decisions logged for this stage", "trace": "Requirements and evidence",
+           "trace_help": "+ supports · − challenges (hover for the note) · ± both. A requirement without support has no research evidence; that is a gap to know about, not a reason to drop it.",
+           "no_support": "no evidence", "none": "None", "missing": "The stage agent did not write review.md, so only the files are shown.",
+           "cmd": "Decide in the chat", "updated": "Updated", "strength": "strength"},
+    "tr": {"review": "Kapı incelemesi", "decide": "Bu kapıda neye karar veriyorsun", "files": "Bu aşamanın dosyaları",
+           "questions": "Açık sorular", "decisions": "Bu aşamada kaydedilen kararlar", "trace": "Gereksinimler ve kanıt",
+           "trace_help": "+ destekliyor · − sorguluyor (not için üzerine gel) · ± ikisi de. Desteği olmayan gereksinimin araştırmada kanıtı yok; bilinmesi gereken bir boşluk, kaldırma gerekçesi değil.",
+           "no_support": "kanıt yok", "none": "Yok", "missing": "Aşama ajanı review.md yazmamış; sadece dosyalar gösteriliyor.",
+           "cmd": "Kararı sohbette ver", "updated": "Güncellendi", "strength": "güç"},
+}
+EXTRA_CSS = """
+.pct{display:inline-flex;align-items:center;gap:.5rem}.pbar{display:inline-block;width:5rem;height:.5rem;
+background:var(--line);border-radius:1rem;overflow:hidden}.pbar span{display:block;height:100%;background:var(--next)}
+.tw{overflow-x:auto}blockquote{border-left:3px solid var(--line);margin:0;padding:.25rem 1rem;color:var(--muted)}
+pre{overflow-x:auto;background:var(--offb);padding:.75rem;border-radius:.5rem}
+.mx td,.mx th{text-align:center;padding:.3rem .4rem}.mx td.rq,.mx th.rq{text-align:left;max-width:28rem}
+.sup{color:var(--done);font-weight:700}.chal{color:var(--rev);font-weight:700}.gap{background:var(--revb)}
+.s-strong{background:var(--doneb)}.s-moderate{background:var(--nextb)}.s-weak{background:var(--revb)}
+.review h2{margin-top:2rem}
+"""
+
+if len(sys.argv) != 2:
+    sys.exit(__doc__)
+p = require_project()
+arg = sys.argv[1]
+stage = next((s for s in STAGES if arg in (s[0], s[1])), None)
+if not stage:
+    sys.exit(f"Unknown stage {arg}. Use an id like S2 or a folder like 02-synthesis.")
+sid, folder, _, names = stage
+cfg = read_config(p)
+lang = ui_lang(cfg)
+t, e = T[lang], html.escape
+sdir = os.path.join(p, folder)
+os.makedirs(sdir, exist_ok=True)
+
+
+def body(path):
+    text = open(path, encoding="utf-8").read()
+    return re.sub(r"^---\n.*?\n---\n", "", text, count=1, flags=re.S)
+
+
+def open_questions(path):
+    out, inside = [], False
+    for line in open(path, encoding="utf-8", errors="ignore"):
+        if line.startswith("---") and inside:
+            break
+        if re.match(r"^open_questions:", line):
+            inside = True
+            inline_list = line.split(":", 1)[1].strip()
+            if inline_list not in ("", "[]"):
+                out.append(inline_list)
+            continue
+        if inside:
+            m = re.match(r"^\s+-\s+(.*)", line)
+            if m:
+                out.append(m.group(1).strip().strip('"'))
+            elif re.match(r"^\S", line):
+                break
+    return out
+
+
+# 1. The agent's own review
+rv = os.path.join(sdir, "review.md")
+review_html = render(body(rv)) if os.path.exists(rv) else f"<p class='meta'>{t['missing']}</p>"
+
+# 2. Files, open questions, decisions
+arts = [a for a in artifacts(p, folder) if a["status"] != "superseded"]
+files = "".join(f'<li><a href="../{e(a["path"])}">{e(a["path"])}</a> · v{e(str(a["version"]))} · {e(a["status"])}</li>'
+                for a in arts) or f"<li>{t['none']}</li>"
+qs = []
+for a in arts:
+    qs += [(a["path"], q) for q in open_questions(os.path.join(p, a["path"]))]
+q_html = "".join(f"<li>{inline(q)} <span class='meta'>({e(f)})</span></li>" for f, q in qs) or f"<li>{t['none']}</li>"
+decs = [d for d in read_jsonl(os.path.join(p, "logs", "decisions.jsonl"))
+        if str(d.get("stage", "")) == sid or str(d.get("stage", "")).startswith(sid + "-")]
+d_rows = "".join(f"<tr><td>{e(d['id'])}</td><td>{e(d.get('type',''))}</td><td>{e(d.get('title',''))}</td>"
+                 f"<td>{e(str(d.get('chosen','')))}</td><td>{e(str(d.get('decided_by','')))}</td></tr>" for d in decs)
+d_html = (f"<div class='tw'><table><thead><tr><th>ID</th><th>Type</th><th>Title</th><th>Chosen</th><th>By</th></tr></thead>"
+          f"<tbody>{d_rows}</tbody></table></div>") if decs else f"<p class='meta'>{t['none']}</p>"
+
+
+# 3. S2: requirement to insight matrix
+def strip_comment(line):
+    """Drop a YAML comment (# after whitespace, outside quotes) so ids in comments are not counted."""
+    q = None
+    for i, ch in enumerate(line):
+        if ch in "\"'" and q in (None, ch):
+            q = None if q else ch
+        elif ch == "#" and q is None and (i == 0 or line[i - 1] in " \t"):
+            return line[:i]
+    return line
+
+
+def trace_matrix():
+    req_path = os.path.join(sdir, "requirements.yaml")
+    if not os.path.exists(req_path):
+        return ""
+    reqs, cur, key, field_indent, last_chal = [], None, None, None, None
+    for line in body(req_path).splitlines():
+        line = strip_comment(line)
+        m = re.match(r"^(\s*)-\s+id:\s*(R-\d+)", line)
+        if m:
+            cur = {"id": m.group(2), "kind": "", "text": "", "sup": set(), "chal": {}}
+            reqs.append(cur)
+            key, field_indent = None, len(m.group(1)) + 2
+            continue
+        if cur is None:
+            continue
+        km = re.match(r"^(\s*)([a-z_]+):\s*(.*)", line)
+        if km and len(km.group(1)) == field_indent:
+            key, rest = km.group(2), km.group(3)
+            if key in ("kind", "text"):
+                cur[key] = rest.strip().strip('"')
+            line = rest
+        if key == "supported_by":
+            cur["sup"].update(re.findall(r"\bI-\d+\b", line))
+        elif key == "challenged_by":
+            for i_id in re.findall(r"\bI-\d+\b", line):
+                cur["chal"].setdefault(i_id, "")
+                last_chal = i_id
+            nm = re.match(r"^\s*note:\s*(.*)", line)
+            if nm and last_chal:
+                cur["chal"][last_chal] = nm.group(1).strip().strip('"')
+    if not reqs:
+        return ""
+    ins_path = os.path.join(sdir, "insights.md")
+    titles, strength = {}, {}
+    if os.path.exists(ins_path):
+        last = None
+        for line in body(ins_path).splitlines():
+            h = re.match(r"^#{2,4}\s+(I-\d+)\s*[:.\-–]?\s*(.*)", line)
+            if h:
+                last = h.group(1)
+                titles[last] = h.group(2).strip()
+                continue
+            s = re.search(r"\*\*Strength\*\*:?\s*\**\s*([A-Za-z]+)", line)
+            if s and last and last not in strength:
+                strength[last] = s.group(1).lower()
+    cols = sorted({i for r in reqs for i in (r["sup"] | set(r["chal"]))} | set(titles), key=lambda x: int(x[2:]))
+    head = "".join(f'<th class="s-{e(strength.get(c, ""))}" title="{e(titles.get(c, ""))} ({t["strength"]}: {e(strength.get(c, "?"))})">{c}</th>'
+                   for c in cols)
+    rows = []
+    for r in reqs:
+        cells = []
+        for c in cols:
+            s, ch = c in r["sup"], c in r["chal"]
+            if s and ch:
+                cells.append(f'<td title="{e(r["chal"][c])}"><span class="sup">±</span></td>')
+            elif s:
+                cells.append('<td><span class="sup">+</span></td>')
+            elif ch:
+                cells.append(f'<td title="{e(r["chal"][c])}"><span class="chal">−</span></td>')
+            else:
+                cells.append("<td></td>")
+        gap = "" if r["sup"] else f' class="gap" title="{t["no_support"]}"'
+        txt = r["text"] if len(r["text"]) <= 110 else r["text"][:107] + "…"
+        note = "" if r["sup"] else f" <span class='meta'>· {t['no_support']}</span>"
+        rows.append(f'<tr{gap}><td class="rq"><strong>{r["id"]}</strong> <span class="meta">{e(r["kind"])}</span><br>{e(txt)}{note}</td>'
+                    f"{''.join(cells)}<td>{len(r['sup'])}</td><td>{len(r['chal'])}</td></tr>")
+    legend = "".join(f"<li><strong>{c}</strong> {e(titles[c])} <span class='meta'>({e(strength.get(c, '?'))})</span></li>"
+                     for c in cols if c in titles)
+    return (f"<h2>{t['trace']}</h2><p class='meta'>{t['trace_help']}</p><div class='tw'><table class='mx'><thead><tr>"
+            f"<th class='rq'>R</th>{head}<th>+</th><th>−</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>"
+            + (f"<ul>{legend}</ul>" if legend else ""))
+
+
+matrix = trace_matrix() if folder == "02-synthesis" else ""
+title = (cfg.get("project") or {}).get("title") or "Throughline"
+doc = f"""<!DOCTYPE html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{sid} · {t['review']} · {e(str(title))}</title><style>{CSS}{EXTRA_CSS}</style></head><body><main>
+<p class="meta">Throughline · <a href="../STATUS.html">STATUS</a> · {t['updated']}: {now()}</p>
+<h1>{sid} · {e(names[lang][0])}</h1>
+<section class="card now"><p class="meta">{t['decide']}</p><h2>{e(names[lang][1])}</h2>
+<p>{t['cmd']}: <code>/throughline:throughline gate {sid}</code></p></section>
+<div class="review">{review_html}</div>
+{matrix}
+<h2>{t['questions']}</h2><ul>{q_html}</ul>
+<h2>{t['decisions']}</h2>{d_html}
+<h2>{t['files']}</h2><ul>{files}</ul>
+</main></body></html>"""
+out = os.path.join(sdir, "review.html")
+open(out, "w", encoding="utf-8").write(doc)
+refresh(p)
+print(out)
+print(f"review.md: {'yes' if os.path.exists(rv) else 'MISSING'} · files: {len(arts)} · open questions: {len(qs)} · decisions: {len(decs)}"
+      + (" · trace matrix: yes" if matrix else ""))

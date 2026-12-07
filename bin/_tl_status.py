@@ -39,7 +39,7 @@ UI = {
            "stages": "Stages", "gate": "Your decision", "outputs": "Outputs", "decisions": "Recent decisions",
            "questions": "Open questions", "runs": "Agent runs", "none": "None yet", "updated": "Updated",
            "profile": "Profile", "all_done": "All enabled stages are done.", "cmd": "Type",
-           "ai_errors": "AI errors caught", "of": "of"},
+           "ai_errors": "AI errors caught", "of": "of", "review_page": "Open the review page"},
     "tr": {"preflight": "{sid} öncesi: araçlara karar ver", "pf_S3": "Yönler nasıl keşfedilsin (metin, kod eskizi, tasarım aracı)?",
            "pf_S7": "Prototip araç setini kabul et ya da değiştir: tasarım sistemi, teknoloji, tasarımın nerede duracağı, önizleme linki.", "ds": "Tasarım sistemi", "wb": "Tasarım aracı",
            "title": "Proje durumu", "now": "Şu an", "waiting": "Kararını bekliyor", "next": "Sıradaki",
@@ -47,7 +47,7 @@ UI = {
            "stages": "Aşamalar", "gate": "Senin kararın", "outputs": "Çıktılar", "decisions": "Son kararlar",
            "questions": "Açık sorular", "runs": "Agent çalışmaları", "none": "Henüz yok", "updated": "Güncellendi",
            "profile": "Profil", "all_done": "Açık olan tüm aşamalar tamamlandı.", "cmd": "Yaz",
-           "ai_errors": "Yakalanan AI hataları", "of": "/"},
+           "ai_errors": "Yakalanan AI hataları", "of": "/", "review_page": "İnceleme sayfasını aç"},
 }
 
 
@@ -189,7 +189,10 @@ def render_html(p):
     if m["current"]:
         c = m["current"]
         now_cls, now_html = "now", (f"<h2>{t['waiting']}: {c['id']} · {e(c['names'][lang][0])}</h2>"
-                                    f"<p>{e(c['names'][lang][1])}.</p><p>{t['cmd']}: <code>/throughline:throughline gate {c['id']}</code></p>")
+                                    f"<p>{e(c['names'][lang][1])}.</p>"
+                                    + (f'<p><a href="{c["folder"]}/review.html">{t["review_page"]}</a></p>'
+                                       if os.path.exists(os.path.join(p, c["folder"], "review.html")) else "")
+                                    + f"<p>{t['cmd']}: <code>/throughline:throughline gate {c['id']}</code></p>")
     elif m["next"] and ((m["next"]["id"] == "S3" and wb.get("explore_in", "decide-later") == "decide-later") or (
             m["next"]["id"] == "S7" and "decide-later" in (wb.get("stack", "decide-later"), ds.get("source", "decide-later")))):
         c = m["next"]

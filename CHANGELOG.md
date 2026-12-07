@@ -3,6 +3,19 @@
 All notable changes to Throughline. Versions follow SemVer. Skill changes also get a `skill-change` decision in
 `decisions/method-decisions.jsonl`.
 
+## [0.7.0] - 2026-12-07
+### Added
+- **Gate review.** Every stage agent ends by writing `review.md` for the human: in short, key points with sources,
+  numbers that matter, flags and limits, what the gate decides (options, evidence, recommendation) and where to look
+  first. In the conversation language; nothing the artifacts do not say.
+- `tl-gate-review <stage>` renders `<stage>/review.html`, a local page with the review, percentage bars, the stage's
+  files, open questions and decisions, and for S2 a requirement to insight matrix (supports, challenges with notes,
+  insight strength, requirements without evidence highlighted). STATUS.html links it while the gate waits.
+### Changed
+- The gate step presents the review in the chat, so the user can decide without opening files, instead of a short
+  summary with links. Found in the first real run: the S2 gate amounted to "details are in requirements.yaml,
+  approve?".
+
 ## [0.6.2] - 2026-12-07
 ### Fixed
 - S1 data prep lists the identifier columns and what they can establish before comparing rows. One row is one

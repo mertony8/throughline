@@ -33,6 +33,7 @@ it asks your manual baseline before any AI output, without example numbers. Open
 | 10 | Reach S7 with `workbench.stack: decide-later` | `next` shows a toolchain table (stack, structure, design tool, host) and waits for your choice; a process decision is logged |
 | 11 | `tl-config set design_system.source new` | `stages.S4b-visual-language` turns on; STATUS.html lists S4b; `next` after S4 runs `visual-language`, writes token files and `contrast-*.txt` from `tl-contrast` |
 | 12 | Draft S10 with a link missing, then `tl-approve` it | Refused until `[LINK NEEDED: ...]` is filled |
+| 13 | `gate S2` | The stage folder has `review.md`; `02-synthesis/review.html` opens with the summary and the requirement to insight matrix (requirements without support highlighted); the chat shows the summary, numbers and decisions, not only file links; STATUS.html links the review page |
 
 ## Report back
 - Which checks failed, with the exact error text.
