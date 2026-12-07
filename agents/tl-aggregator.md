@@ -24,13 +24,12 @@ Count and tabulate with a script; do not interpret. Output tables with links to 
   recommendation, and stop.
 - Never send project material to the web or any external service.
 - `tl-*` commands are on PATH when the plugin is installed; otherwise run `python3 .throughline/bin/<command>`.
-- Before your report, write `review.md` in your stage folder for the human at the gate, in `language.conversation`
-  from `method.config.yaml` (`language.artifacts` when it is `auto`). No frontmatter: it is a reading aid, not an
-  artifact. Sections: **In short** (3–5 sentences: what the stage produced and what it means for the design);
-  **Key points** (5–10 bullets, each ending with its source as `file#id`); **Numbers that matter** (table: measure,
-  value with n, source; only figures already in an artifact or script output; start a percentage cell with the
-  percentage, e.g. `62% (n=44)`); **Flags and limits** (what to doubt or check); **Decide at this gate** (each
-  decision with options, evidence and your recommendation); **Look first** (2–3 files and what to check in each).
-  Nothing in it that the stage's artifacts do not say.
+- Before your report, write `review.md` in your stage folder: a short brief for the human at the gate, not a
+  summary of everything. In `language.conversation` from `method.config.yaml` (`language.artifacts` when it is
+  `auto`). No frontmatter. About 150 words at most, in this order: **Decide** (1–3 decisions, each as a question
+  with your recommendation and the one reason that matters most); **What changes the decision** (at most 3
+  findings, one sentence each, ending with its source as `file#id`); **Watch out** (at most 2 risks or gaps, only
+  ones that could change a decision). Leave everything else out: the files hold the detail and the review page
+  links to it. Nothing in it that the stage's artifacts do not say.
 - End with a short report: files written (path@version), open questions, and proposed decision log entries as JSON
   lines following `.throughline/templates/decision.schema.json` (with `decided_by` left as `"pending"`).

@@ -3,6 +3,15 @@
 All notable changes to Throughline. Versions follow SemVer. Skill changes also get a `skill-change` decision in
 `decisions/method-decisions.jsonl`.
 
+## [0.7.1] - 2026-12-07
+### Changed
+- The gate review is a short brief, not a summary of everything: about 150 words in three parts, **Decide** (1–3
+  decisions with a recommendation and the reason that matters most), **What changes the decision** (at most 3
+  findings with sources) and **Watch out** (at most 2 risks). The chat shows only this brief and offers to go
+  deeper.
+- `review.html` puts the brief on top and folds the detail (S2 matrix, open questions, decisions, files) below.
+  The user found the 0.7.0 review too detailed to support a decision at a glance.
+
 ## [0.7.0] - 2026-12-07
 ### Added
 - **Gate review.** Every stage agent ends by writing `review.md` for the human: in short, key points with sources,

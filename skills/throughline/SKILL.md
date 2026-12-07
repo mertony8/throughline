@@ -171,13 +171,12 @@ document skill or converter that is available (say so if none is, and hand over 
 count against `handoff.page_budget`. Remind the user to open every link in a private window before submitting.
 
 ## `gate <stage>`
-1. Run `tl-gate-review <stage>`. It builds `<stage-dir>/review.html` from the agent's `review.md`, the stage's files,
-   open questions and decisions, and for S2 a requirement to insight matrix. If `review.md` is missing (a stage run
-   before 0.7.0), write it in the main session from the stage's artifacts with the same sections, then run the
-   script. In the chat, present the review so the user can decide without opening a file: the short summary, the
-   key points with sources, the numbers, the flags, and each decision with its options and evidence. Never reduce
-   it to "the details are in the file, approve?". Give the path to `review.html` and suggest opening it beside the
-   chat; it stays local (it holds client material) and is never published. Show the open questions.
+1. Run `tl-gate-review <stage>`. It builds `<stage-dir>/review.html`: the agent's short `review.md` on top, the
+   detail (S2 requirement to insight matrix, files, open questions, decisions) folded below. If `review.md` is
+   missing (a stage run before 0.7.0), write it in the main session from the stage's artifacts by the same rule
+   (about 150 words: Decide, What changes the decision, Watch out), then run the script. In the chat, show the
+   brief as it is and nothing more: no tables, no file-by-file summary. Offer to go deeper on any point, and give
+   the path to `review.html` for the detail; it stays local (it holds client material) and is never published.
 2. Ask the human the gate question from the stage skill, using AskUserQuestion, with the AI recommendation as the
    first option labelled "(Recommended)". The human may override.
 3. For each decision, run `tl-log-decision` with: type, title, options, chosen, rationale (the human's words),

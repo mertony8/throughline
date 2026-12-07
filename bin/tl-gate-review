@@ -15,12 +15,12 @@ T = {
            "questions": "Open questions", "decisions": "Decisions logged for this stage", "trace": "Requirements and evidence",
            "trace_help": "+ supports · − challenges (hover for the note) · ± both. A requirement without support has no research evidence; that is a gap to know about, not a reason to drop it.",
            "no_support": "no evidence", "none": "None", "missing": "The stage agent did not write review.md, so only the files are shown.",
-           "cmd": "Decide in the chat", "updated": "Updated", "strength": "strength"},
+           "cmd": "Decide in the chat", "updated": "Updated", "strength": "strength", "detail": "Detail"},
     "tr": {"review": "Kapı incelemesi", "decide": "Bu kapıda neye karar veriyorsun", "files": "Bu aşamanın dosyaları",
            "questions": "Açık sorular", "decisions": "Bu aşamada kaydedilen kararlar", "trace": "Gereksinimler ve kanıt",
            "trace_help": "+ destekliyor · − sorguluyor (not için üzerine gel) · ± ikisi de. Desteği olmayan gereksinimin araştırmada kanıtı yok; bilinmesi gereken bir boşluk, kaldırma gerekçesi değil.",
            "no_support": "kanıt yok", "none": "Yok", "missing": "Aşama ajanı review.md yazmamış; sadece dosyalar gösteriliyor.",
-           "cmd": "Kararı sohbette ver", "updated": "Güncellendi", "strength": "güç"},
+           "cmd": "Kararı sohbette ver", "updated": "Güncellendi", "strength": "güç", "detail": "Detay"},
 }
 EXTRA_CSS = """
 .pct{display:inline-flex;align-items:center;gap:.5rem}.pbar{display:inline-block;width:5rem;height:.5rem;
@@ -30,7 +30,7 @@ pre{overflow-x:auto;background:var(--offb);padding:.75rem;border-radius:.5rem}
 .mx td,.mx th{text-align:center;padding:.3rem .4rem}.mx td.rq,.mx th.rq{text-align:left;max-width:28rem}
 .sup{color:var(--done);font-weight:700}.chal{color:var(--rev);font-weight:700}.gap{background:var(--revb)}
 .s-strong{background:var(--doneb)}.s-moderate{background:var(--nextb)}.s-weak{background:var(--revb)}
-.review h2{margin-top:2rem}
+.review h2{margin-top:2rem}details{border-top:1px solid var(--line);padding:.6rem 0}summary{cursor:pointer;font-weight:600}
 """
 
 if len(sys.argv) != 2:
@@ -173,12 +173,13 @@ def trace_matrix():
                     f"{''.join(cells)}<td>{len(r['sup'])}</td><td>{len(r['chal'])}</td></tr>")
     legend = "".join(f"<li><strong>{c}</strong> {e(titles[c])} <span class='meta'>({e(strength.get(c, '?'))})</span></li>"
                      for c in cols if c in titles)
-    return (f"<h2>{t['trace']}</h2><p class='meta'>{t['trace_help']}</p><div class='tw'><table class='mx'><thead><tr>"
+    return (f"<p class='meta'>{t['trace_help']}</p><div class='tw'><table class='mx'><thead><tr>"
             f"<th class='rq'>R</th>{head}<th>+</th><th>−</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>"
             + (f"<ul>{legend}</ul>" if legend else ""))
 
 
 matrix = trace_matrix() if folder == "02-synthesis" else ""
+fold = lambda label, inner: f"<details><summary>{e(label)}</summary>{inner}</details>"
 title = (cfg.get("project") or {}).get("title") or "Throughline"
 doc = f"""<!DOCTYPE html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{sid} · {t['review']} · {e(str(title))}</title><style>{CSS}{EXTRA_CSS}</style></head><body><main>
@@ -187,10 +188,11 @@ doc = f"""<!DOCTYPE html><html lang="{lang}"><head><meta charset="utf-8"><meta n
 <section class="card now"><p class="meta">{t['decide']}</p><h2>{e(names[lang][1])}</h2>
 <p>{t['cmd']}: <code>/throughline:throughline gate {sid}</code></p></section>
 <div class="review">{review_html}</div>
-{matrix}
-<h2>{t['questions']}</h2><ul>{q_html}</ul>
-<h2>{t['decisions']}</h2>{d_html}
-<h2>{t['files']}</h2><ul>{files}</ul>
+<h2>{t['detail']}</h2>
+{fold(t['trace'], matrix) if matrix else ''}
+{fold(f"{t['questions']} ({len(qs)})", f"<ul>{q_html}</ul>")}
+{fold(f"{t['decisions']} ({len(decs)})", d_html)}
+{fold(f"{t['files']} ({len(arts)})", f"<ul>{files}</ul>")}
 </main></body></html>"""
 out = os.path.join(sdir, "review.html")
 open(out, "w", encoding="utf-8").write(doc)
