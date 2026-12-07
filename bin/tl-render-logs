@@ -2,11 +2,11 @@
 """Render logs/decisions.jsonl and logs/runs.jsonl into DECISIONS.md and RUNS.md (project root)."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _tl_common import PRICES, read_jsonl, require_project
+from _tl_common import PRICES, read_jsonl, read_runs, require_project, run_cost
 
 p = require_project()
 dec = read_jsonl(os.path.join(p, "logs", "decisions.jsonl"))
-runs = read_jsonl(os.path.join(p, "logs", "runs.jsonl"))
+runs = read_runs(p)
 cell = lambda s: str(s if s is not None else "").replace("|", "\\|").replace("\n", " ")
 L = ["# Decisions", "", "| ID | Stage | Type | Decision | Chosen | Rationale | Proposed / decided | AI overridden |",
      "|---|---|---|---|---|---|---|---|"]
@@ -22,17 +22,30 @@ if errs:
                  f"Fix: {cell(e.get('fix'))}. Prevention: {cell(e.get('prevention'))}")
 open(os.path.join(p, "DECISIONS.md"), "w").write("\n".join(L) + "\n")
 
-R = ["# Runs", "", "Token counts from the Agent tool hook cover the subagent's last request only (Claude Code limitation);",
-     "use /usage or OpenTelemetry for authoritative totals.", "",
-     "| Time (UTC) | Agent | Model | Effort | Duration (s) | Tool uses | Total tokens | Est. cost of logged tokens (USD) |",
+R = ["# Runs", "", "One line per subagent run, read from the subagent's own transcript: active duration (pauses over 30 minutes",
+     "inside one run left out) and all tokens by model. Cost is an estimate at list prices (cache reads 0.1x, cache",
+     "writes 1.25x the input price). The main session's own tokens are not included.", "",
+     "| End (UTC) | Agent | Model | Effort | Duration | Tool uses | Tokens (in / out / cache read / cache write) | Est. cost (USD) |",
      "|---|---|---|---|---|---|---|---|"]
+tot_cost, tot_dur = 0.0, 0
 for r in runs:
     model = r.get("resolved_model") or r.get("requested_model") or ""
-    u = r.get("usage_last_request") or {}
-    pin, pout = PRICES.get(model, (None, None))
-    cost = "" if pin is None else f"{(u.get('input_tokens', 0) * pin + u.get('output_tokens', 0) * pout) / 1e6:.4f}"
-    dur = r.get("duration_ms")
-    R.append(f"| {r.get('ts','')} | {cell(r.get('agent'))} | {model} | {cell(r.get('effort'))} | "
-             f"{'' if dur is None else round(dur / 1000)} | {cell(r.get('tool_uses'))} | {cell(r.get('total_tokens'))} | {cost} |")
+    mu = r.get("models_used") if isinstance(r.get("models_used"), dict) else {}
+    if mu and all(isinstance(v, dict) for v in mu.values()):
+        tok = " + ".join(f"{m}: {u.get('input',0):,} / {u.get('output',0):,} / {u.get('cache_read',0):,} / {u.get('cache_write',0):,}"
+                         for m, u in mu.items())
+        cost = run_cost(r)
+    else:  # lines from the old hook: last request only
+        u = r.get("usage_last_request") or {}
+        pin, pout = PRICES.get(model, (None, None))
+        tok = f"last request only: {u.get('input_tokens', 0):,} / {u.get('output_tokens', 0):,}"
+        cost = None if pin is None else round((u.get('input_tokens', 0) * pin + u.get('output_tokens', 0) * pout) / 1e6, 4)
+    dur = r.get("duration_ms") or 0
+    tot_dur += dur
+    tot_cost += cost or 0
+    m_, s_ = divmod(round(dur / 1000), 60)
+    R.append(f"| {r.get('ts','')} | {cell(r.get('agent'))} | {model} | {cell(r.get('effort'))} | {m_}m {s_:02d}s | "
+             f"{cell(r.get('tool_uses'))} | {cell(tok)} | {'' if cost is None else f'{cost:.2f}'} |")
+R += ["", f"Total: {len(runs)} runs, {round(tot_dur / 60000)} min of subagent time, about USD {tot_cost:.2f}."]
 open(os.path.join(p, "RUNS.md"), "w").write("\n".join(R) + "\n")
 print(f"DECISIONS.md ({len(dec)} decisions, {len(errs)} ai-error), RUNS.md ({len(runs)} runs)")

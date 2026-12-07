@@ -25,7 +25,7 @@ it asks your manual baseline before any AI output, without example numbers. Open
 | 2 | Ask Claude to run `tl-status` | It runs: the plugin `bin/` is on PATH |
 | 3 | `/throughline:throughline status` | The orchestrator skill loads and prints the stage table |
 | 4 | `/throughline:throughline next` | S0 `intake` runs **in a subagent** (not in the main chat) and writes `00-intake/intake.md`, `PROJECT.md`, `inputs/redacted/` |
-| 5 | Open `logs/runs.jsonl` | A line with `agent: tl-intake` and `resolved_model: claude-sonnet-5-5` |
+| 5 | Open `logs/runs.jsonl` | A line with `agent: throughline:tl-intake`, `resolved_model: claude-sonnet-5-5`, a `duration_ms` and `models_used` with input, output and cache tokens |
 | 6 | `inputs/redacted/research_notes.md` | Staff names replaced by `[PERSON-n]` |
 | 7 | `/throughline:throughline gate S0`, approve | A decision line in `logs/decisions.jsonl`; frontmatter shows `status: approved` |
 | 8 | `/throughline:throughline next` (S1) | `cleaning-log.md` opens with the identifier columns; identical answer rows and contradictory answers are flagged with the check behind each, nothing is removed, and no row is called the same person |
@@ -34,6 +34,8 @@ it asks your manual baseline before any AI output, without example numbers. Open
 | 11 | `tl-config set design_system.source new` | `stages.S4b-visual-language` turns on; STATUS.html lists S4b; `next` after S4 runs `visual-language`, writes token files and `contrast-*.txt` from `tl-contrast` |
 | 12 | Draft S10 with a link missing, then `tl-approve` it | Refused until `[LINK NEEDED: ...]` is filled |
 | 13 | Finish S2, then `gate S2` | `02-synthesis/review.json` exists; `review.html` shows decision cards with the recommended option, glance tiles (a figure not found in its source is marked), watch-outs, and folded sections (insight cards by strength, the requirement matrix, documents); the chat shows only the brief; STATUS.html links each stage's review; giving input instead of approving produces a new version with `changes` filled |
+
+| 14 | Send a message, stop for over 30 minutes, send another; then `tl-time` | `logs/activity.jsonl` has timestamps and stages but no message text; `logs/TIME.md` lists the pause as a break, and the active total is less than the calendar span |
 
 ## Report back
 - Which checks failed, with the exact error text.

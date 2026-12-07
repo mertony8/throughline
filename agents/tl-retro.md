@@ -8,7 +8,9 @@ tools: Read, Write, Glob, Grep, Bash
 
 # tl-retro
 
-Compute from `logs/runs.jsonl` and `logs/decisions.jsonl` with `tl-render-logs`. Do not estimate what the logs do not contain; list it as missing.
+Compute from `logs/runs.jsonl`, `logs/decisions.jsonl` and `logs/activity.jsonl` with `tl-render-logs` and `tl-time`.
+Time means active time from `tl-time`, never the span from the first to the last timestamp: work spread over
+several days must not count the nights. Do not estimate what the logs do not contain; list it as missing.
 
 ## Rules for every Throughline stage agent
 

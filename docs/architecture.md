@@ -115,11 +115,15 @@ How Claude Code enforces it (checked against the Claude Code docs, 2026-12-06):
 - Subagents do not see the parent conversation: every stage skill must be self-contained and read its inputs from
   approved artifacts on disk. This matches the artifact-contract rule (§3).
 - `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` overrides all per-agent models; the README must warn users not to set it.
-- Token capture: a `PostToolUse` hook on the Agent tool receives `resolvedModel`, `modelsUsed`, `usage`,
-  `totalTokens` and duration for each finished subagent, and appends a line to `logs/runs.jsonl`. Caveat: per the
-  docs, `usage` there covers only the subagent's final API request; for authoritative per-model totals use
-  OpenTelemetry (`claude_code.token.usage`, `claude_code.cost.usage`, which carry model, agent and skill names
-  when `OTEL_LOG_TOOL_DETAILS=1`) or `/usage`.
+- Token and time capture: a `PostToolUse` hook on the Agent, Task and Skill tools (stages run as forked skills,
+  so a hook on the Agent tool alone never fires for them) reads each Throughline subagent's own transcript next to
+  the session transcript (`<session>/subagents/agent-<id>.jsonl` and `.meta.json`) and appends one line to
+  `logs/runs.jsonl`: start, end, active duration, tokens per model including cache reads and writes, tool uses.
+  Only timestamps, models and counts are read. `tl-log-run --backfill` does the same for earlier sessions.
+  For authoritative billing use OpenTelemetry (`claude_code.token.usage`, `claude_code.cost.usage`) or `/usage`.
+- Activity capture: `UserPromptSubmit` and `Stop` hooks append a timestamp and the current stage (never the text)
+  to `logs/activity.jsonl`. `tl-time` puts runs, activity and decisions on one timeline and counts active time,
+  leaving out gaps over 30 minutes as breaks.
 
 ## 5. Central logs
 
@@ -136,8 +140,13 @@ Two append-only JSONL files in the project workspace, plus rendered Markdown vie
  "reversible":true,"supersedes":null}
 ```
 
-**`logs/runs.jsonl`** — one line per stage or subagent run: stage, skill@version, model, effort, input/output tokens,
-duration, output artifact@version. Appended automatically by a hook, so it never depends on the model remembering.
+**`logs/runs.jsonl`** — one line per subagent run: agent, model, effort, tokens per model, active duration, tool
+uses. Appended automatically by a hook, so it never depends on the model remembering. A run that grew after it was
+logged (a resumed agent) gets a new line with the same `agent_id`; readers keep the last one.
+
+**`logs/activity.jsonl`** — a timestamp per human message and per main-session reply, with the stage. No text.
+
+**`logs/TIME.md`** — active time per stage from `tl-time`.
 
 Rendered views: `DECISIONS.md` (table) and `RUNS.md` (cost/time per stage) are generated from the JSONL.
 

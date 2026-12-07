@@ -34,6 +34,32 @@ def require_project():
     return p
 
 
+def read_runs(p):
+    """logs/runs.jsonl with one entry per subagent: a run logged again after it grew replaces the earlier line."""
+    out, seen = [], {}
+    for r in read_jsonl(os.path.join(p, "logs", "runs.jsonl")):
+        k = r.get("agent_id")
+        if k and k in seen:
+            out[seen[k]] = r
+        else:
+            if k:
+                seen[k] = len(out)
+            out.append(r)
+    return out
+
+
+def run_cost(r):
+    """Estimated USD at list prices: cache reads at 0.1x and cache writes at 1.25x the input price. None if unknown."""
+    total, known = 0.0, False
+    for m, u in (r.get("models_used") or {}).items():
+        if m in PRICES and isinstance(u, dict):
+            pin, pout = PRICES[m]
+            total += (u.get("input", 0) * pin + u.get("output", 0) * pout + u.get("cache_read", 0) * pin * 0.1
+                      + u.get("cache_write", 0) * pin * 1.25) / 1e6
+            known = True
+    return round(total, 4) if known else None
+
+
 def read_jsonl(path):
     if not os.path.exists(path):
         return []

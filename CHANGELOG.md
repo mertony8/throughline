@@ -3,6 +3,24 @@
 All notable changes to Throughline. Versions follow SemVer. Skill changes also get a `skill-change` decision in
 `decisions/method-decisions.jsonl`.
 
+## [0.9.0] - 2026-12-07
+### Fixed
+- **Run logging never fired for stages.** Stages run as forked skills (the Skill tool), and the hook listened to
+  the Agent tool only, so `logs/runs.jsonl` stayed empty. The hook now also matches Skill and reads each Throughline
+  subagent's own transcript: start, end, active duration and all tokens per model (input, output, cache read,
+  cache write), not just the last request. Only timestamps, models and counts are read. `tl-log-run --backfill`
+  recovers runs from earlier sessions of a project.
+### Added
+- **Active time instead of calendar time.** `UserPromptSubmit` and `Stop` hooks log a timestamp and the current
+  stage (never the message) to `logs/activity.jsonl`. `tl-time` puts runs, activity and decisions on one timeline,
+  leaves out gaps over 30 minutes as breaks (a night between two sittings does not count) and reports per stage the
+  active time, split into AI runs and human and main session; it writes `logs/TIME.md` and lists what the logs
+  cannot see.
+- `tl-clock in` / `tl-clock out`: optional manual marks that also count reading time; `tl-time` shows both figures.
+### Changed
+- S11 retro uses active time from `tl-time`, never the span from first to last timestamp, and says the baseline is
+  an estimate while the active time is measured. `RUNS.md` shows full token counts and an estimated cost per run.
+
 ## [0.8.1] - 2026-12-07
 ### Changed
 - STATUS.html is the one screen for the whole run: each stage row shows the review headline, the decisions taken

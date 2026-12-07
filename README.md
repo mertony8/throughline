@@ -99,7 +99,10 @@ for other tools are planned after the first full case run.
 | `tl-trace-check` | Requirement → state → copy → prototype coverage |
 | `tl-render-logs` | `DECISIONS.md` and `RUNS.md` from the logs |
 | `tl-check-public` | Block client terms from this public repo before publishing |
-| `tl-log-run` | Hook: one line per finished subagent in `logs/runs.jsonl` |
+| `tl-log-run` | Hook: one line per Throughline subagent run in `logs/runs.jsonl` (time and all tokens by model, from the subagent's transcript); `--backfill` for earlier sessions |
+| `tl-log-activity` | Hook: a timestamp per human message and per main-session reply in `logs/activity.jsonl` (never the text) |
+| `tl-time` | Active time per stage (AI runs vs human and main session), breaks over 30 min left out; writes `logs/TIME.md` |
+| `tl-clock` | Optional manual `in` / `out` marks for the time count |
 
 ## Data handling
 

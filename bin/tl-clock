@@ -1,0 +1,22 @@
+#!/usr/bin/env python3
+"""Manual start and stop marks for the time count: `tl-clock in` when you sit down, `tl-clock out` when you stop.
+Optional: tl-time works from the logs alone; the clock covers reading time the logs cannot see.
+`tl-clock` with no argument shows whether a sitting is open."""
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _tl_common import append_jsonl, now, read_jsonl, require_project
+
+p = require_project()
+path = os.path.join(p, "logs", "clock.jsonl")
+marks = read_jsonl(path)
+is_open = bool(marks) and marks[-1].get("event") == "in"
+arg = sys.argv[1] if len(sys.argv) > 1 else ""
+if arg not in ("in", "out"):
+    print(f"Sitting open since {marks[-1]['ts']}" if is_open else "No sitting open.")
+    sys.exit(0)
+if arg == "in" and is_open:
+    sys.exit(f"Already clocked in at {marks[-1]['ts']}. Run `tl-clock out` first.")
+if arg == "out" and not is_open:
+    sys.exit("Not clocked in.")
+append_jsonl(path, {"ts": now(), "event": arg})
+print(f"Clocked {arg} at {now()}")

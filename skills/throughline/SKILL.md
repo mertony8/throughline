@@ -61,6 +61,9 @@ Keep each message short. Use AskUserQuestion wherever the answer is a choice. Do
 6. **Depth and output language.** Ask the profile, one line each, naming the stages it runs:
    `lite` (S0, S1, S2, S5, S6, S7, S10), `standard` (adds S3, S4, S9, S11), `full` (adds S8 synthetic pre-test).
    Say that time and token figures appear on the status page once stages have run; never quote invented numbers.
+   Time is active time: breaks of over 30 minutes (a night, a pause between days) are left out, so the work can
+   be spread over several sittings. Optional: `tl-clock in` / `tl-clock out` when they sit down and stop also
+   counts reading time the logs cannot see.
    Then ask the language for the outputs (default: the brief's language).
 6b. **Your baseline (before any AI output exists).** If S11 is on, ask how they would do this work without AI:
    rough hours per phase (Understand, Shape, Build and check, Hand off) and what they would normally cut for lack
@@ -114,7 +117,10 @@ synthetic user results are hypotheses to test with real users.
 
 ## `status`
 Run `tl-status`. It prints each stage with its state, artifacts and the pending gate, and rewrites
-`STATUS.html`. Show the text as is and give the path to the status page.
+`STATUS.html`. Show the text as is and give the path to the status page. When asked how long the work has taken,
+run `tl-time` and show its table; never compute time from the first and last timestamps.
+When the user says they are starting or stopping for the day and the manual clock is in use (`logs/clock.jsonl`
+exists), run `tl-clock in` or `tl-clock out`.
 
 ## `next` / `run <stage>`
 1. Check that every input the stage needs is `approved`. If not, say which gate is pending and stop.

@@ -1,6 +1,6 @@
 """Project status model + renderers (text and a self-contained STATUS.html). Standard library only."""
 import html, json, os, re
-from _tl_common import now, read_frontmatter, read_jsonl
+from _tl_common import now, read_frontmatter, read_jsonl, read_runs
 from _tl_md import inline
 
 # id, folder, has_gate, {lang: (name, what you decide at the gate)}
@@ -128,7 +128,7 @@ def model(p):
                 for q in re.findall(r"\[NEEDS CLARIFICATION:?\s*([^\]]*)\]", line):
                     questions.append((a["path"], q.strip()))
     decisions = read_jsonl(os.path.join(p, "logs", "decisions.jsonl"))
-    runs = read_jsonl(os.path.join(p, "logs", "runs.jsonl"))
+    runs = read_runs(p)
     return {"cfg": cfg, "rows": rows, "current": current, "next": nxt, "questions": questions,
             "decisions": decisions, "runs": runs}
 

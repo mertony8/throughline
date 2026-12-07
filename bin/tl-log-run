@@ -1,28 +1,109 @@
 #!/usr/bin/env python3
-"""PostToolUse hook for the Agent tool: append one line per finished subagent to <project>/logs/runs.jsonl.
-Reads the hook JSON from stdin. Silent and non-blocking outside a Throughline project."""
-import json, os, sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _tl_common import append_jsonl, find_project, now
+"""Log Throughline subagent runs to <project>/logs/runs.jsonl, one line per run.
 
-try:
-    ev = json.load(sys.stdin)
-except Exception:
+Stages run as forked skills (the Skill tool) or through the Agent tool. Neither tool's result carries reliable time
+or token figures, so this reads the subagent's own transcript that Claude Code keeps next to the session transcript
+(`<session>/subagents/agent-<id>.jsonl` and `.meta.json`): start and end time, active duration, tokens per model
+(input, output, cache read, cache write) and tool uses. Only timestamps, models and counts are read, never content.
+
+Hook mode (PostToolUse on Agent|Task|Skill, JSON on stdin): logs every Throughline subagent of the current session
+not logged yet, or grown since it was logged. Silent and non-blocking outside a Throughline project.
+`tl-log-run --backfill [--dir <transcripts dir>]`: does the same for every past session of this project, for
+projects that ran before this logging worked."""
+import datetime, glob, json, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _tl_common import append_jsonl, find_project, read_runs
+
+PAUSE = 30 * 60  # a gap inside one subagent transcript longer than this (a resumed agent) is not run time
+
+
+def ts(s):
+    try:
+        return datetime.datetime.fromisoformat(str(s).replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return None
+
+
+def summarize(path, session):
+    meta_path = path[:-len(".jsonl")] + ".meta.json"
+    try:
+        meta = json.load(open(meta_path))
+    except (OSError, ValueError):
+        meta = {}
+    agent = meta.get("agentType") or ""
+    if not agent.startswith("throughline:"):
+        return None
+    times, models, tools, effort = [], {}, 0, None
+    for line in open(path, errors="ignore"):
+        try:
+            o = json.loads(line)
+        except ValueError:
+            continue
+        t = ts(o.get("timestamp"))
+        if t:
+            times.append(t)
+        effort = effort or o.get("effort")
+        msg = o.get("message") if isinstance(o.get("message"), dict) else {}
+        if o.get("type") == "assistant" and isinstance(msg.get("usage"), dict):
+            u = msg["usage"]
+            d = models.setdefault(msg.get("model") or "?", {"input": 0, "output": 0, "cache_read": 0, "cache_write": 0})
+            d["input"] += u.get("input_tokens") or 0
+            d["output"] += u.get("output_tokens") or 0
+            d["cache_read"] += u.get("cache_read_input_tokens") or 0
+            d["cache_write"] += u.get("cache_creation_input_tokens") or 0
+            content = msg.get("content") if isinstance(msg.get("content"), list) else []
+            tools += sum(1 for b in content if isinstance(b, dict) and b.get("type") == "tool_use")
+    if not times:
+        return None
+    times.sort()
+    active = sum(g for g in ((b - a).total_seconds() for a, b in zip(times, times[1:])) if g <= PAUSE)
+    main = max(models, key=lambda m: models[m]["output"]) if models else None
+    agent_id = os.path.basename(path)[len("agent-"):-len(".jsonl")]
+    return {"ts": times[-1].isoformat(), "start": times[0].isoformat(), "session": session, "agent_id": agent_id,
+            "agent": agent, "requested_model": meta.get("model"), "resolved_model": main, "models_used": models,
+            "total_tokens": sum(sum(d.values()) for d in models.values()), "duration_ms": int(active * 1000),
+            "tool_uses": tools, "effort": effort if isinstance(effort, str) else None}
+
+
+def log_session(proj, session_dir, source):
+    logged = {r.get("agent_id"): r.get("ts") for r in read_runs(proj) if r.get("agent_id")}
+    new = []
+    for f in glob.glob(os.path.join(session_dir, "subagents", "agent-*.jsonl")):
+        r = summarize(f, os.path.basename(session_dir))
+        if r and logged.get(r["agent_id"]) != r["ts"]:
+            r["source"] = source
+            new.append(r)
+    for r in sorted(new, key=lambda r: r["ts"]):
+        append_jsonl(os.path.join(proj, "logs", "runs.jsonl"), r)
+    return len(new)
+
+
+def transcripts_dir(proj):
+    base = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.expanduser("~/.claude")
+    return os.path.join(base, "projects", re.sub(r"[^A-Za-z0-9]", "-", os.path.abspath(proj)))
+
+
+if __name__ == "__main__":
+    if "--backfill" in sys.argv:
+        proj = find_project()
+        if not proj:
+            sys.exit("Not inside a Throughline project (no method.config.yaml found).")
+        d = sys.argv[sys.argv.index("--dir") + 1] if "--dir" in sys.argv else transcripts_dir(proj)
+        sessions = [s for s in glob.glob(os.path.join(d, "*")) if os.path.isdir(os.path.join(s, "subagents"))]
+        n = sum(log_session(proj, s, "backfill") for s in sessions)
+        print(f"{n} run(s) added from {len(sessions)} session(s) in {d}")
+        if n:
+            from _tl_status import refresh
+            refresh(proj)
+    else:
+        try:
+            ev = json.load(sys.stdin)
+            proj = find_project(ev.get("cwd"))
+            tp = ev.get("transcript_path") or ""
+            if proj and tp.endswith(".jsonl") and not os.path.exists(os.path.join(proj, ".claude-plugin", "plugin.json")):
+                if log_session(proj, tp[:-len(".jsonl")], "hook"):
+                    from _tl_status import refresh
+                    refresh(proj)
+        except Exception:
+            pass
     sys.exit(0)
-proj = find_project(ev.get("cwd"))
-if not proj:
-    sys.exit(0)
-ti, tr = ev.get("tool_input") or {}, ev.get("tool_response") or {}
-if not isinstance(tr, dict):
-    tr = {}
-append_jsonl(os.path.join(proj, "logs", "runs.jsonl"), {
-    "ts": now(), "session": ev.get("session_id"),
-    "agent": ti.get("subagent_type") or ti.get("agent_type"), "description": ti.get("description"),
-    "requested_model": ti.get("model"), "resolved_model": tr.get("resolvedModel"),
-    "models_used": tr.get("modelsUsed"), "usage_last_request": tr.get("usage"),
-    "total_tokens": tr.get("totalTokens"), "duration_ms": tr.get("totalDurationMs") or ev.get("duration_ms"),
-    "tool_uses": tr.get("totalToolUseCount"), "status": tr.get("status"),
-    "effort": (ev.get("effort") or {}).get("level")})
-from _tl_status import refresh
-refresh(proj)
-sys.exit(0)
