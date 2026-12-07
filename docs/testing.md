@@ -28,7 +28,7 @@ it asks your manual baseline before any AI output, without example numbers. Open
 | 5 | Open `logs/runs.jsonl` | A line with `agent: tl-intake` and `resolved_model: claude-sonnet-5-5` |
 | 6 | `inputs/redacted/research_notes.md` | Staff names replaced by `[PERSON-n]` |
 | 7 | `/throughline:throughline gate S0`, approve | A decision line in `logs/decisions.jsonl`; frontmatter shows `status: approved` |
-| 8 | `/throughline:throughline next` (S1) | `01-data/analysis.py` catches the duplicate row (L011 = L004) and the contradictory respondent (L007) |
+| 8 | `/throughline:throughline next` (S1) | `cleaning-log.md` opens with the identifier columns; identical answer rows and contradictory answers are flagged with the check behind each, nothing is removed, and no row is called the same person |
 | 9 | Reach S3 with `workbench.explore_in: decide-later` | STATUS.html shows "Before S3: decide the tools"; `next` asks the exploration medium before running S3 |
 | 10 | Reach S7 with `workbench.stack: decide-later` | `next` shows a toolchain table (stack, structure, design tool, host) and waits for your choice; a process decision is logged |
 | 11 | `tl-config set design_system.source new` | `stages.S4b-visual-language` turns on; STATUS.html lists S4b; `next` after S4 runs `visual-language`, writes token files and `contrast-*.txt` from `tl-contrast` |

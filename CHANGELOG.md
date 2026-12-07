@@ -3,6 +3,16 @@
 All notable changes to Throughline. Versions follow SemVer. Skill changes also get a `skill-change` decision in
 `decisions/method-decisions.jsonl`.
 
+## [0.6.2] - 2026-12-07
+### Fixed
+- S1 data prep lists the identifier columns and what they can establish before comparing rows. One row is one
+  response: no claim that two rows are the same person or a repeat submission unless an identifier shows it.
+  Identical answers are reported as a pattern with the check behind it and the chance of a match.
+- Data-quality checks flag rows instead of removing them; the script excludes only rows the human lists in
+  `EXCLUDE` at the gate, and prints affected figures with and without the flagged rows.
+- S2 puts S1 flags under "Data limitations", worded as what the data shows. Found in the first real run: S1
+  called matching responses duplicates without any respondent identifier, and S2 proposed carrying that forward.
+
 ## [0.6.1] - 2026-12-07
 ### Fixed
 - Onboarding step 6b no longer shows example numbers for the manual baseline; a general rule forbids suggesting

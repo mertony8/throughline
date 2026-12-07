@@ -22,7 +22,8 @@ Approved `01-data/stats.md`, redacted qualitative notes, `PROJECT.md`.
 2. Cluster into insights `I-n`; each states the insight, evidence, strength (how many sources, which kinds) and counter-evidence.
 3. Write `requirements.yaml`: brief requirements as `R-n`, each linked to supporting and challenging insights.
 4. List user wishes outside the brief as scope candidates with evidence; do not decide them.
-5. Run the fidelity self-check: every quote appears verbatim in a source; every number appears in `stats.md`.
+5. Data-quality flags from S1 go under a short **Data limitations** note, worded as what the data shows ("two responses have identical answers"), never as a claim about people; no insight rests on an identity assumption.
+6. Run the fidelity self-check: every quote appears verbatim in a source; every number appears in `stats.md`.
 
 ## Outputs
 `02-synthesis/insights.md`, `02-synthesis/requirements.yaml`, `02-synthesis/scope-candidates.md`, each with the frontmatter from `.throughline/templates/artifact-frontmatter.md` and `status: draft`.
