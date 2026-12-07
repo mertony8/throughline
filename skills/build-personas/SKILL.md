@@ -29,5 +29,8 @@ Approved insights, redacted research notes, `01-data/clean.csv`, `method.config.
 ## Definition of done
 Every field sourced or empty; coverage statement present.
 
+## Review page
+In `review.json`, use: `cards` per persona tagged with its edge lens, sources from research; `decide`: approve the personas.
+
 ## Human gate (handled by the main session, not by you)
 Approve the persona set before any test run.

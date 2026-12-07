@@ -24,12 +24,18 @@ Be exhaustive and systematic. Every state (ST-) has: trigger, what the user sees
   recommendation, and stop.
 - Never send project material to the web or any external service.
 - `tl-*` commands are on PATH when the plugin is installed; otherwise run `python3 .throughline/bin/<command>`.
-- Before your report, write `review.md` in your stage folder: a short brief for the human at the gate, not a
-  summary of everything. In `language.conversation` from `method.config.yaml` (`language.artifacts` when it is
-  `auto`). No frontmatter. About 150 words at most, in this order: **Decide** (1–3 decisions, each as a question
-  with your recommendation and the one reason that matters most); **What changes the decision** (at most 3
-  findings, one sentence each, ending with its source as `file#id`); **Watch out** (at most 2 risks or gaps, only
-  ones that could change a decision). Leave everything else out: the files hold the detail and the review page
-  links to it. Nothing in it that the stage's artifacts do not say.
+- Before your report, write `review.json` in your stage folder: the review page the human reads before deciding.
+  Language: `language.conversation` from `method.config.yaml` (`language.artifacts` when it is `auto`).
+  Top, always visible, about 150 words in all: `headline` (one sentence, key words in **bold**); `decide` (1–3
+  gate questions, each with `options` [{label, note}], `recommend`, `why`, `stakes`; omit when the stage has no
+  gate); `glance` (up to 4 tiles {label, value, note, source}); `watch` (up to 3 {level high|medium|low, text,
+  source}, only what could change a decision); `changes` (only when revising after human input).
+  Detail, folded: `sections` [{title, open, blocks}], blocks of type `cards` {items [{id, title, text, tag,
+  sources}], group_by "tag"}, `bars` {items [{label, value, n}], unit, source}, `compare` {items [{name, tag,
+  summary, pros, cons, score}]}, `flow` {steps [{label, note}]}, `table` {columns, rows, source}, `callout`
+  {tone info|warn|good, text}, `matrix` {auto "requirements"}, `text` {md}. Tags with colours: strong moderate
+  weak, high medium low, in out later, pass fail, new changed. Prefer a visual block to prose; group and tag
+  rather than list. Nothing that the stage's artifacts do not say; every number carries its source. Full schema:
+  `templates/review.schema.md` in the plugin.
 - End with a short report: files written (path@version), open questions, and proposed decision log entries as JSON
   lines following `.throughline/templates/decision.schema.json` (with `decided_by` left as `"pending"`).

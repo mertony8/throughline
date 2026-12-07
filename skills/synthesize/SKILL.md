@@ -31,5 +31,8 @@ Approved `01-data/stats.md`, redacted qualitative notes, `PROJECT.md`.
 ## Definition of done
 Every insight cited; fidelity check passes; scope candidates listed with evidence.
 
+## Review page
+In `review.json`, use: `cards` grouped by strength for insights; `matrix` {auto: requirements}; `cards` tagged in/out/later for scope candidates; `decide`: one question per scope candidate.
+
 ## Human gate (handled by the main session, not by you)
 **Scope decision**: in / out / later for each candidate, recorded as `scope` decisions.

@@ -36,5 +36,8 @@ onboarding, before any AI output), the approved artifacts of the stages that ran
 ## Definition of done
 All figures from the logs; gaps listed; every walkthrough item points to a real file or log entry.
 
+## Review page
+In `review.json`, use: `bars` of time per stage against the baseline; `table` of AI errors caught; no gate.
+
 ## Human gate (handled by the main session, not by you)
 None.

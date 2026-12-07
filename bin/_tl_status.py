@@ -39,7 +39,7 @@ UI = {
            "stages": "Stages", "gate": "Your decision", "outputs": "Outputs", "decisions": "Recent decisions",
            "questions": "Open questions", "runs": "Agent runs", "none": "None yet", "updated": "Updated",
            "profile": "Profile", "all_done": "All enabled stages are done.", "cmd": "Type",
-           "ai_errors": "AI errors caught", "of": "of", "review_page": "Open the review page"},
+           "ai_errors": "AI errors caught", "of": "of", "review_page": "Review"},
     "tr": {"preflight": "{sid} öncesi: araçlara karar ver", "pf_S3": "Yönler nasıl keşfedilsin (metin, kod eskizi, tasarım aracı)?",
            "pf_S7": "Prototip araç setini kabul et ya da değiştir: tasarım sistemi, teknoloji, tasarımın nerede duracağı, önizleme linki.", "ds": "Tasarım sistemi", "wb": "Tasarım aracı",
            "title": "Proje durumu", "now": "Şu an", "waiting": "Kararını bekliyor", "next": "Sıradaki",
@@ -47,7 +47,7 @@ UI = {
            "stages": "Aşamalar", "gate": "Senin kararın", "outputs": "Çıktılar", "decisions": "Son kararlar",
            "questions": "Açık sorular", "runs": "Agent çalışmaları", "none": "Henüz yok", "updated": "Güncellendi",
            "profile": "Profil", "all_done": "Açık olan tüm aşamalar tamamlandı.", "cmd": "Yaz",
-           "ai_errors": "Yakalanan AI hataları", "of": "/", "review_page": "İnceleme sayfasını aç"},
+           "ai_errors": "Yakalanan AI hataları", "of": "/", "review_page": "İnceleme"},
 }
 
 
@@ -208,7 +208,9 @@ def render_html(p):
     for r in m["rows"]:
         files = "".join(f'<li><a href="{e(a["path"])}">{e(a["path"])}</a> · v{e(str(a["version"]))} · {e(a["status"])}</li>'
                         for a in r["artifacts"])
-        items.append(f'<li class="{r["state"]}"><span class="sid">{r["id"]}</span><span class="name">{e(r["names"][lang][0])}</span>'
+        rv = os.path.join(r["folder"], "review.html")
+        rv_link = (f' · <a href="{rv}">{t["review_page"]}</a>' if os.path.exists(os.path.join(p, rv)) else "")
+        items.append(f'<li class="{r["state"]}"><span class="sid">{r["id"]}</span><span class="name">{e(r["names"][lang][0])}{rv_link}</span>'
                      f'<span class="pill">{t[r["state"]]}</span><span class="gate">{t["gate"]}: {e(r["names"][lang][1])}</span>'
                      + (f'<ul class="files">{files}</ul>' if files else "") + "</li>")
     dec_rows = "".join(f"<tr><td>{e(d['id'])}</td><td>{e(str(d.get('stage','')))}</td><td>{e(d.get('type',''))}</td>"

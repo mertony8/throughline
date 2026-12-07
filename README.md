@@ -90,7 +90,7 @@ for other tools are planned after the first full case run.
 | `tl-init` | Create a project workspace (onboarding runs it for you) |
 | `tl-config` | Read or set one value in `method.config.yaml` |
 | `tl-contrast` | WCAG contrast ratios for a token file or a colour pair |
-| `tl-gate-review` | The gate review page `<stage>/review.html`: the short brief on top, detail folded below (S2 requirement to insight matrix, files, questions, decisions) |
+| `tl-gate-review` | The review page `<stage>/review.html` from the agent's `review.json`: decisions with the recommended option, glance tiles (checked against their source), watch-outs, then folded visual detail (cards, bars, compare, flow, S2 matrix) and every document rendered for reading; prints a short brief for the chat |
 | `tl-scan-names` | Suggest redaction candidates (names, emails, phones) from `inputs/` |
 | `tl-redact` | Deterministic redaction of listed terms into `inputs/redacted/` |
 | `tl-log-decision` | Append a decision (incl. `ai-error`) to `logs/decisions.jsonl` |

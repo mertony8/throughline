@@ -3,6 +3,21 @@
 All notable changes to Throughline. Versions follow SemVer. Skill changes also get a `skill-change` decision in
 `decisions/method-decisions.jsonl`.
 
+## [0.8.0] - 2026-12-07
+### Added
+- **Visual review page per stage.** Stage agents write `review.json` (schema in `templates/review.schema.md`)
+  instead of `review.md`. `tl-gate-review` renders it into `<stage>/review.html`: a headline, decision cards with
+  the recommended option, up to four glance tiles, colour-coded watch-outs and what changed; then folded detail
+  built from visual blocks (cards grouped by tag, bars, side-by-side compare, flow, tables, callouts, the S2
+  requirement matrix) and every document of the stage rendered for reading, so nobody has to read raw Markdown.
+- Glance tiles are checked against the cited file; a figure not found there is marked.
+- Each stage skill says which blocks suit its review.
+- STATUS.html links every stage's review page; STATUS stays the progress tracker.
+### Changed
+- The review page is built after every stage run, not only at the gate; the chat shows the short brief the script
+  prints and the page link.
+- Gates iterate: input instead of a decision leads to a new version with `changes` filled and a rebuilt page.
+
 ## [0.7.1] - 2026-12-07
 ### Changed
 - The gate review is a short brief, not a summary of everything: about 150 words in three parts, **Decide** (1–3

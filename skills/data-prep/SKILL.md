@@ -48,5 +48,8 @@ Redacted data exports, the question key, `PROJECT.md`.
 ## Definition of done
 Script runs from a clean checkout; every number in `stats.md` is printed by the script; identifiers are listed before any row comparison; nothing is excluded without a human decision; every flag shows the check behind it.
 
+## Review page
+In `review.json`, use: `glance`: responses, flagged rows; `bars` for the distributions the brief needs; `table` of flags with the check behind each; `decide`: keep or exclude each flag.
+
 ## Human gate (handled by the main session, not by you)
 Human reads the script and the cleaning log and decides each flag: keep, or exclude with a reason (filled into `EXCLUDE`, then the script is re-run). Any AI shortcut found (e.g. a figure stated without the script, or a claim about respondents' identity the data cannot support) is logged as `ai-error`.

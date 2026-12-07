@@ -39,5 +39,8 @@ Approved states, edge cases, copy deck, `PROJECT.md`, the `design_system` sectio
 ## Definition of done
 Builds and runs; trace check passes; no off-system styling without a decision.
 
+## Review page
+In `review.json`, use: `glance`: states reachable, trace check result; `cards` per main screen or state; `decide`: what to change before review.
+
 ## Human gate (handled by the main session, not by you)
 Visual and interaction review.

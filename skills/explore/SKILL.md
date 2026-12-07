@@ -31,5 +31,8 @@ Approved insights and requirements, `PROJECT.md`, `method.config.yaml` (number o
 ## Definition of done
 N directions with distinct bets, all requirements addressed or explicitly traded off.
 
+## Review page
+In `review.json`, use: `compare` with one item per direction (summary, for, against); `flow` for each direction's main path if it helps. No gate.
+
 ## Human gate (handled by the main session, not by you)
 None here; selection happens at S4.

@@ -30,5 +30,8 @@ Raw inputs in `inputs/` (brief, research notes, data exports), `method.config.ya
 ## Definition of done
 Every input classified; every brief requirement listed; every out-of-scope item has a reason; open questions listed.
 
+## Review page
+In `review.json`, use: `glance`: inputs and what was redacted; `cards` grouped by tag for data rules and scope boundaries; `decide`: approve the data rules.
+
 ## Human gate (handled by the main session, not by you)
 Approve data rules and PROJECT.md. Record a `data-governance` decision.

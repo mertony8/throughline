@@ -43,6 +43,9 @@ off, the approved synthesis and `inputs/brief.md`), approved insights.
 Each language has a token file, a passing contrast report from the script, and a sample screen; the languages
 differ visibly; every choice cites the brief, an insight or the direction.
 
+## Review page
+In `review.json`, use: `compare` per visual language with a pass/fail tag from the contrast check; `table` of failing pairs; `decide`: which language.
+
 ## Human gate (handled by the main session, not by you)
 **Choose the visual language.** The human opens the sample screens and picks one (or asks for a mix). Record a
 `design` decision; then `tl-config set design_system.tokens 04b-visual/tokens-<x>.json` and

@@ -29,5 +29,8 @@ One approved persona card, `08-usertest/tasks.md`, the preview URL.
 ## Definition of done
 All tasks attempted; every step logged; debrief answered without generic praise.
 
+## Review page
+In `review.json`, use: `bars` of task success per persona; `cards` grouped by severity for findings; `callout` that results are hypotheses; `decide`: which findings to act on.
+
 ## Human gate (handled by the main session, not by you)
 None per run; the aggregate report goes to the human with the S9 findings.

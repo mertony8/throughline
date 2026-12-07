@@ -128,7 +128,8 @@ Run `tl-status`. It prints each stage with its state, artifacts and the pending 
 3. If `method.config.yaml` has a model override for the stage, spawn the stage agent through the Agent tool with
    that model alias instead, and record a `model-routing` decision.
 4. For S8 runs, launch one `synthetic-test` per persona × run in parallel, then the `throughline:tl-aggregator` agent.
-5. Relay the subagent's report: files written, open questions, proposed decisions. Then go to the gate.
+5. Run `tl-gate-review <stage>` and relay the brief it prints (headline, decisions, glance, watch-outs), with the
+   path to `<stage-dir>/review.html`. Do not paste file contents. Then go to the gate.
 
 ## Pre-flight gates (the user decides the tools before the work starts)
 
@@ -171,12 +172,14 @@ document skill or converter that is available (say so if none is, and hand over 
 count against `handoff.page_budget`. Remind the user to open every link in a private window before submitting.
 
 ## `gate <stage>`
-1. Run `tl-gate-review <stage>`. It builds `<stage-dir>/review.html`: the agent's short `review.md` on top, the
-   detail (S2 requirement to insight matrix, files, open questions, decisions) folded below. If `review.md` is
-   missing (a stage run before 0.7.0), write it in the main session from the stage's artifacts by the same rule
-   (about 150 words: Decide, What changes the decision, Watch out), then run the script. In the chat, show the
-   brief as it is and nothing more: no tables, no file-by-file summary. Offer to go deeper on any point, and give
-   the path to `review.html` for the detail; it stays local (it holds client material) and is never published.
+1. Make sure `<stage-dir>/review.html` is current: run `tl-gate-review <stage>`. If the stage has no
+   `review.json` (run before 0.8.0), write it in the main session from the stage's artifacts following
+   `templates/review.schema.md`, then run the script. In the chat show only the brief the script prints and the
+   path to the page: the page is where the user reads, scans the visuals and opens the detail. It stays local (it
+   holds client material) and is never published. Offer to go deeper on any point.
+   **Iterate before approving.** When the user gives input instead of a decision, re-run the stage (or edit the
+   artifact) with that input, write the next version, fill `changes` in `review.json`, rebuild the page and ask
+   again. Log what the input changed as a decision.
 2. Ask the human the gate question from the stage skill, using AskUserQuestion, with the AI recommendation as the
    first option labelled "(Recommended)". The human may override.
 3. For each decision, run `tl-log-decision` with: type, title, options, chosen, rationale (the human's words),

@@ -29,5 +29,8 @@ The selected concept, requirements, insights, `PROJECT.md` constraints.
 ## Definition of done
 Every R- maps to at least one ST-; every EC- maps to a state; trace check passes.
 
+## Review page
+In `review.json`, use: `flow` for each main flow; `cards` grouped by flow for states; `cards` tagged high/medium/low for edge cases; `decide`: prune or add.
+
 ## Human gate (handled by the main session, not by you)
 Prune or add states/edge cases; record `design` decisions for non-obvious ones.

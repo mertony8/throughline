@@ -29,5 +29,8 @@ Approved concepts, insights, requirements, persona cards if S8 personas exist.
 ## Definition of done
 Each score has a reason and evidence; recommendation stated; the scorer is a different model from the generator.
 
+## Review page
+In `review.json`, use: `compare` with scores; `bars` of rubric scores per direction; `decide`: which direction to build.
+
 ## Human gate (handled by the main session, not by you)
 **Choose the direction**. Record a `selection` decision, including `ai_overridden` when the human picks differently.

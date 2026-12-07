@@ -1,56 +1,127 @@
 #!/usr/bin/env python3
-"""Build the gate review page for one stage: <stage-dir>/review.html, self-contained and local.
-It shows the stage agent's review.md (summary, key points, numbers, flags, what the gate decides), the stage's
-artifacts with their status, open questions, this stage's logged decisions and, for S2, the requirement to insight
-trace as a matrix. The page only re-presents files on disk; it computes nothing new.
+"""Build the review page for one stage: <stage-folder>/review.html, self-contained and local.
+Top (always visible): headline, the decisions with the recommended option, up to 4 glance tiles, watch-outs and
+what changed. Below, folded: the agent's detail sections (cards, bars, compare, flow, table, callout, matrix),
+open questions, logged decisions and every document of the stage rendered for reading.
+Input: <stage-folder>/review.json (see templates/review.schema.md); falls back to review.md.
+Prints a plain-text brief of the top for the chat. The page only re-presents files on disk.
 Usage: tl-gate-review <stage>   e.g. tl-gate-review S2   (or 02-synthesis)"""
-import html, os, re, sys
+import html, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _tl_common import now, read_frontmatter, read_jsonl, require_project
+from _tl_common import now, read_jsonl, require_project
 from _tl_status import CSS, STAGES, artifacts, read_config, refresh, ui_lang
 from _tl_md import inline, render
 
 T = {
-    "en": {"review": "Gate review", "decide": "What you decide at this gate", "files": "Files in this stage",
-           "questions": "Open questions", "decisions": "Decisions logged for this stage", "trace": "Requirements and evidence",
-           "trace_help": "+ supports · − challenges (hover for the note) · ± both. A requirement without support has no research evidence; that is a gap to know about, not a reason to drop it.",
-           "no_support": "no evidence", "none": "None", "missing": "The stage agent did not write review.md, so only the files are shown.",
-           "cmd": "Decide in the chat", "updated": "Updated", "strength": "strength", "detail": "Detail"},
-    "tr": {"review": "Kapı incelemesi", "decide": "Bu kapıda neye karar veriyorsun", "files": "Bu aşamanın dosyaları",
-           "questions": "Açık sorular", "decisions": "Bu aşamada kaydedilen kararlar", "trace": "Gereksinimler ve kanıt",
-           "trace_help": "+ destekliyor · − sorguluyor (not için üzerine gel) · ± ikisi de. Desteği olmayan gereksinimin araştırmada kanıtı yok; bilinmesi gereken bir boşluk, kaldırma gerekçesi değil.",
-           "no_support": "kanıt yok", "none": "Yok", "missing": "Aşama ajanı review.md yazmamış; sadece dosyalar gösteriliyor.",
-           "cmd": "Kararı sohbette ver", "updated": "Güncellendi", "strength": "güç", "detail": "Detay"},
+    "en": {"review": "Review", "decide": "Decide", "rec": "Recommended", "why": "Why", "stakes": "If you choose otherwise",
+           "glance": "At a glance", "watch": "Watch out", "changes": "What changed", "detail": "Detail",
+           "docs": "Full documents", "questions": "Open questions", "decisions": "Decisions logged for this stage",
+           "trace": "Requirements and evidence", "check_src": "not found in source",
+           "trace_help": "+ supports · − challenges (hover for the note) · ± both. A requirement without support has no research evidence: a gap to know, not a reason to drop it.",
+           "no_support": "no evidence", "none": "None", "missing": "No review.json for this stage yet; only the documents are shown.",
+           "cmd": "Decide in the chat", "no_gate": "No gate: this stage feeds the next one.", "updated": "Updated",
+           "high": "high", "medium": "medium", "low": "low", "pros": "For", "cons": "Against", "score": "Score",
+           "invalid": "review.json could not be read"},
+    "tr": {"review": "İnceleme", "decide": "Karar ver", "rec": "Önerilen", "why": "Neden", "stakes": "Başka seçersen",
+           "glance": "Bir bakışta", "watch": "Dikkat", "changes": "Ne değişti", "detail": "Detay",
+           "docs": "Belgelerin tamamı", "questions": "Açık sorular", "decisions": "Bu aşamada kaydedilen kararlar",
+           "trace": "Gereksinimler ve kanıt", "check_src": "kaynakta bulunamadı",
+           "trace_help": "+ destekliyor · − sorguluyor (not için üzerine gel) · ± ikisi de. Desteği olmayan gereksinimin araştırmada kanıtı yok: bilinmesi gereken bir boşluk, kaldırma gerekçesi değil.",
+           "no_support": "kanıt yok", "none": "Yok", "missing": "Bu aşama için henüz review.json yok; sadece belgeler gösteriliyor.",
+           "cmd": "Kararı sohbette ver", "no_gate": "Onay yok: bu aşama bir sonrakini besler.", "updated": "Güncellendi",
+           "high": "yüksek", "medium": "orta", "low": "düşük", "pros": "Lehine", "cons": "Aleyhine", "score": "Puan",
+           "invalid": "review.json okunamadı"},
 }
+TAG_CLASS = {"strong": "g", "pass": "g", "in": "g", "good": "g", "moderate": "b", "medium": "a", "later": "b",
+             "new": "b", "changed": "b", "info": "b", "weak": "a", "warn": "a", "high": "r", "fail": "r", "out": "n",
+             "low": "n"}
 EXTRA_CSS = """
-.pct{display:inline-flex;align-items:center;gap:.5rem}.pbar{display:inline-block;width:5rem;height:.5rem;
-background:var(--line);border-radius:1rem;overflow:hidden}.pbar span{display:block;height:100%;background:var(--next)}
-.tw{overflow-x:auto}blockquote{border-left:3px solid var(--line);margin:0;padding:.25rem 1rem;color:var(--muted)}
-pre{overflow-x:auto;background:var(--offb);padding:.75rem;border-radius:.5rem}
-.mx td,.mx th{text-align:center;padding:.3rem .4rem}.mx td.rq,.mx th.rq{text-align:left;max-width:28rem}
-.sup{color:var(--done);font-weight:700}.chal{color:var(--rev);font-weight:700}.gap{background:var(--revb)}
-.s-strong{background:var(--doneb)}.s-moderate{background:var(--nextb)}.s-weak{background:var(--revb)}
-.review h2{margin-top:2rem}details{border-top:1px solid var(--line);padding:.6rem 0}summary{cursor:pointer;font-weight:600}
+.rv a{color:inherit}.hl{font-size:19px;line-height:1.45;margin:6px 0 22px}
+.grid{display:grid;gap:12px}.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.dec{border-left:6px solid var(--rev)}.dec h3{margin:0 0 10px;font-size:16px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;padding:0;list-style:none}
+.opts li{border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:14px}
+.opts li.rec{border:2px solid var(--done);background:var(--doneb)}.opts small{display:block;color:var(--muted)}
+.rec-b{font-size:11px;font-weight:700;color:var(--done);text-transform:uppercase;letter-spacing:.04em}
+.kv{margin:4px 0;font-size:14px}.kv b{color:var(--muted);font-weight:600}
+.tile .v{font-size:28px;font-weight:700;line-height:1.1}.tile .l{font-weight:600}.tile .n{color:var(--muted);font-size:13px}
+.flag{font-size:11px;color:var(--rev);font-weight:600}
+.watch{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.watch li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:flex;gap:10px;align-items:baseline}
+.chip{font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap;text-transform:uppercase;letter-spacing:.03em;
+background:var(--offb);color:var(--off)}
+.chip.g{background:var(--doneb);color:var(--done)}.chip.b{background:var(--nextb);color:var(--next)}
+.chip.a{background:var(--revb);color:var(--rev)}.chip.r{background:#fee2e2;color:#991b1b}
+@media (prefers-color-scheme:dark){.chip.r{background:#7f1d1d;color:#fecaca}}
+.src{color:var(--muted);font-size:12px}.src code{font-size:11px}
+details.sec{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 18px;margin:10px 0}
+details.sec>summary{cursor:pointer;font-weight:650;font-size:15px}details.sec[open]>summary{margin-bottom:12px}
+.cardi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.cardi .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.cardi h4{margin:0;font-size:14px}
+.cardi p{margin:6px 0;font-size:14px}.grp{margin:14px 0 6px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.bars{display:grid;gap:7px}.brow{display:grid;grid-template-columns:minmax(120px,38%) 1fr 72px;gap:10px;align-items:center;font-size:14px}
+.btrack{height:12px;background:var(--line);border-radius:6px;overflow:hidden}.btrack span{display:block;height:100%;background:var(--next)}
+.bval{text-align:right;font-variant-numeric:tabular-nums}.bval small{color:var(--muted)}
+.cmp h4{margin:0 0 4px}.cmp ul{margin:4px 0;padding-left:18px;font-size:14px}.cmp .score{font-size:22px;font-weight:700}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}.step{background:var(--card);border:1px solid var(--line);
+border-radius:10px;padding:8px 12px;font-size:14px;max-width:220px}.step small{display:block;color:var(--muted)}
+.arrow{align-self:center;color:var(--muted)}
+.callout{border-radius:10px;padding:12px 16px;border-left:5px solid var(--next);background:var(--nextb)}
+.callout.warn{border-color:var(--rev);background:var(--revb)}.callout.good{border-color:var(--done);background:var(--doneb)}
+.tw{overflow-x:auto}.mx td,.mx th{text-align:center;padding:.3rem .4rem}.mx td.rq,.mx th.rq{text-align:left;max-width:28rem}
+.sup{color:var(--done);font-weight:700}.chal{color:var(--rev);font-weight:700}tr.gap{background:var(--revb)}
+th.s-strong{background:var(--doneb)}th.s-moderate{background:var(--nextb)}th.s-weak{background:var(--revb)}
+.doc{border-top:1px solid var(--line);padding-top:8px}.doc pre{white-space:pre-wrap;font-size:12px}
+.pct{display:inline-flex;align-items:center;gap:.5rem}.pbar{display:inline-block;width:5rem;height:.5rem;background:var(--line);
+border-radius:1rem;overflow:hidden}.pbar span{display:block;height:100%;background:var(--next)}
+pre{overflow-x:auto;background:var(--offb);padding:.75rem;border-radius:.5rem}blockquote{border-left:3px solid var(--line);margin:0;padding:.25rem 1rem;color:var(--muted)}
 """
 
 if len(sys.argv) != 2:
     sys.exit(__doc__)
 p = require_project()
-arg = sys.argv[1]
-stage = next((s for s in STAGES if arg in (s[0], s[1])), None)
+stage = next((s for s in STAGES if sys.argv[1] in (s[0], s[1])), None)
 if not stage:
-    sys.exit(f"Unknown stage {arg}. Use an id like S2 or a folder like 02-synthesis.")
-sid, folder, _, names = stage
+    sys.exit(f"Unknown stage {sys.argv[1]}. Use an id like S2 or a folder like 02-synthesis.")
+sid, folder, has_gate, names = stage
 cfg = read_config(p)
 lang = ui_lang(cfg)
 t, e = T[lang], html.escape
 sdir = os.path.join(p, folder)
 os.makedirs(sdir, exist_ok=True)
+S = lambda v: "" if v is None else str(v)
+tx = lambda v: inline(S(v))  # text field: escaped, with **bold** and `code`
+plain = lambda v: re.sub(r"\*\*|`", "", S(v))  # text field for the chat brief
 
 
 def body(path):
-    text = open(path, encoding="utf-8").read()
+    text = open(path, encoding="utf-8", errors="ignore").read()
     return re.sub(r"^---\n.*?\n---\n", "", text, count=1, flags=re.S)
+
+
+def chip(tag):
+    if not tag:
+        return ""
+    key = S(tag).lower()
+    lang_attr = "" if key in t else ' lang="en"'  # untranslated tags keep English casing rules
+    return f'<span class="chip {TAG_CLASS.get(key, "")}"{lang_attr}>{e(t.get(key, S(tag)))}</span>'
+
+
+def src(s):
+    return f'<div class="src">↳ <code>{e(S(s))}</code></div>' if s else ""
+
+
+def in_source(value, source):
+    """True when the number(s) in value appear in the cited file. Missing file or source: False."""
+    if not source:
+        return False
+    path = os.path.join(p, S(source).split("#")[0].split("@")[0])
+    if not os.path.isfile(path):
+        return False
+    text = open(path, encoding="utf-8", errors="ignore").read()
+    nums = re.findall(r"\d+(?:[.,]\d+)?", S(value))
+    return bool(nums) and all(re.search(r"(?<![\d.])" + re.escape(n) + r"(?![\d])", text) for n in nums)
 
 
 def open_questions(path):
@@ -60,9 +131,9 @@ def open_questions(path):
             break
         if re.match(r"^open_questions:", line):
             inside = True
-            inline_list = line.split(":", 1)[1].strip()
-            if inline_list not in ("", "[]"):
-                out.append(inline_list)
+            rest = line.split(":", 1)[1].strip()
+            if rest not in ("", "[]"):
+                out.append(rest)
             continue
         if inside:
             m = re.match(r"^\s+-\s+(.*)", line)
@@ -73,29 +144,7 @@ def open_questions(path):
     return out
 
 
-# 1. The agent's own review
-rv = os.path.join(sdir, "review.md")
-review_html = render(body(rv)) if os.path.exists(rv) else f"<p class='meta'>{t['missing']}</p>"
-
-# 2. Files, open questions, decisions
-arts = [a for a in artifacts(p, folder) if a["status"] != "superseded"]
-files = "".join(f'<li><a href="../{e(a["path"])}">{e(a["path"])}</a> · v{e(str(a["version"]))} · {e(a["status"])}</li>'
-                for a in arts) or f"<li>{t['none']}</li>"
-qs = []
-for a in arts:
-    qs += [(a["path"], q) for q in open_questions(os.path.join(p, a["path"]))]
-q_html = "".join(f"<li>{inline(q)} <span class='meta'>({e(f)})</span></li>" for f, q in qs) or f"<li>{t['none']}</li>"
-decs = [d for d in read_jsonl(os.path.join(p, "logs", "decisions.jsonl"))
-        if str(d.get("stage", "")) == sid or str(d.get("stage", "")).startswith(sid + "-")]
-d_rows = "".join(f"<tr><td>{e(d['id'])}</td><td>{e(d.get('type',''))}</td><td>{e(d.get('title',''))}</td>"
-                 f"<td>{e(str(d.get('chosen','')))}</td><td>{e(str(d.get('decided_by','')))}</td></tr>" for d in decs)
-d_html = (f"<div class='tw'><table><thead><tr><th>ID</th><th>Type</th><th>Title</th><th>Chosen</th><th>By</th></tr></thead>"
-          f"<tbody>{d_rows}</tbody></table></div>") if decs else f"<p class='meta'>{t['none']}</p>"
-
-
-# 3. S2: requirement to insight matrix
 def strip_comment(line):
-    """Drop a YAML comment (# after whitespace, outside quotes) so ids in comments are not counted."""
     q = None
     for i, ch in enumerate(line):
         if ch in "\"'" and q in (None, ch):
@@ -105,8 +154,8 @@ def strip_comment(line):
     return line
 
 
-def trace_matrix():
-    req_path = os.path.join(sdir, "requirements.yaml")
+def requirements_matrix():
+    req_path = os.path.join(p, "02-synthesis", "requirements.yaml")
     if not os.path.exists(req_path):
         return ""
     reqs, cur, key, field_indent, last_chal = [], None, None, None, None
@@ -137,8 +186,8 @@ def trace_matrix():
                 cur["chal"][last_chal] = nm.group(1).strip().strip('"')
     if not reqs:
         return ""
-    ins_path = os.path.join(sdir, "insights.md")
     titles, strength = {}, {}
+    ins_path = os.path.join(p, "02-synthesis", "insights.md")
     if os.path.exists(ins_path):
         last = None
         for line in body(ins_path).splitlines():
@@ -151,52 +200,179 @@ def trace_matrix():
             if s and last and last not in strength:
                 strength[last] = s.group(1).lower()
     cols = sorted({i for r in reqs for i in (r["sup"] | set(r["chal"]))} | set(titles), key=lambda x: int(x[2:]))
-    head = "".join(f'<th class="s-{e(strength.get(c, ""))}" title="{e(titles.get(c, ""))} ({t["strength"]}: {e(strength.get(c, "?"))})">{c}</th>'
+    head = "".join(f'<th class="s-{e(strength.get(c, ""))}" title="{e(titles.get(c, ""))} ({e(strength.get(c, "?"))})">{c}</th>'
                    for c in cols)
     rows = []
     for r in reqs:
         cells = []
         for c in cols:
-            s, ch = c in r["sup"], c in r["chal"]
-            if s and ch:
-                cells.append(f'<td title="{e(r["chal"][c])}"><span class="sup">±</span></td>')
-            elif s:
-                cells.append('<td><span class="sup">+</span></td>')
-            elif ch:
-                cells.append(f'<td title="{e(r["chal"][c])}"><span class="chal">−</span></td>')
-            else:
-                cells.append("<td></td>")
-        gap = "" if r["sup"] else f' class="gap" title="{t["no_support"]}"'
+            s_, ch = c in r["sup"], c in r["chal"]
+            note = e(r["chal"].get(c, ""))
+            cells.append(f'<td title="{note}"><span class="sup">±</span></td>' if s_ and ch else
+                         '<td><span class="sup">+</span></td>' if s_ else
+                         f'<td title="{note}"><span class="chal">−</span></td>' if ch else "<td></td>")
         txt = r["text"] if len(r["text"]) <= 110 else r["text"][:107] + "…"
-        note = "" if r["sup"] else f" <span class='meta'>· {t['no_support']}</span>"
-        rows.append(f'<tr{gap}><td class="rq"><strong>{r["id"]}</strong> <span class="meta">{e(r["kind"])}</span><br>{e(txt)}{note}</td>'
+        gap = "" if r["sup"] else " class=\"gap\""
+        flag = "" if r["sup"] else f" {chip(t['no_support'])}"
+        rows.append(f'<tr{gap}><td class="rq"><strong>{r["id"]}</strong> <span class="src">{e(r["kind"])}</span>{flag}<br>{e(txt)}</td>'
                     f"{''.join(cells)}<td>{len(r['sup'])}</td><td>{len(r['chal'])}</td></tr>")
-    legend = "".join(f"<li><strong>{c}</strong> {e(titles[c])} <span class='meta'>({e(strength.get(c, '?'))})</span></li>"
-                     for c in cols if c in titles)
-    return (f"<p class='meta'>{t['trace_help']}</p><div class='tw'><table class='mx'><thead><tr>"
-            f"<th class='rq'>R</th>{head}<th>+</th><th>−</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>"
-            + (f"<ul>{legend}</ul>" if legend else ""))
+    return (f"<p class='src'>{t['trace_help']}</p><div class='tw'><table class='mx'><thead><tr><th class='rq'>R</th>{head}"
+            f"<th>+</th><th>−</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>")
 
 
-matrix = trace_matrix() if folder == "02-synthesis" else ""
-fold = lambda label, inner: f"<details><summary>{e(label)}</summary>{inner}</details>"
+def block(b):
+    k = b.get("type")
+    title = f"<h4>{tx(b['title'])}</h4>" if b.get("title") else ""
+    if k == "cards":
+        def card(i):
+            srcs = ", ".join(S(x) for x in (i.get("sources") or []))
+            return (f'<div class="cardi"><div class="top"><h4>{e(S(i.get("id")))} {tx(i.get("title"))}</h4>{chip(i.get("tag"))}</div>'
+                    f'{"<p>" + tx(i.get("text")) + "</p>" if i.get("text") else ""}{src(srcs)}</div>')
+        items = b.get("items") or []
+        if b.get("group_by") == "tag":
+            groups = {}
+            for i in items:
+                groups.setdefault(S(i.get("tag")) or "—", []).append(i)
+            return title + "".join(f'<div class="grp">{chip(g)} {len(v)}</div><div class="grid g2">{"".join(card(i) for i in v)}</div>'
+                                   for g, v in groups.items())
+        return title + f'<div class="grid g2">{"".join(card(i) for i in items)}</div>'
+    if k == "bars":
+        unit, items = S(b.get("unit", "%")), b.get("items") or []
+        try:
+            top = max(float(i.get("value") or 0) for i in items) if items else 1
+        except (TypeError, ValueError):
+            top = 1
+        scale = 100.0 if unit == "%" else (top or 1)
+        rows = []
+        for i in items:
+            try:
+                v = float(i.get("value") or 0)
+            except (TypeError, ValueError):
+                v = 0
+            n = f" <small>n={e(S(i['n']))}</small>" if i.get("n") not in (None, "") else ""
+            rows.append(f'<div class="brow"><span>{tx(i.get("label"))}</span><span class="btrack"><span style="width:{max(0, min(100, 100 * v / scale)):.0f}%"></span></span>'
+                        f'<span class="bval">{e(S(i.get("value")))}{e(unit) if unit == "%" else ""}{n}</span></div>')
+        return title + f'<div class="bars">{"".join(rows)}</div>' + src(b.get("source"))
+    if k == "compare":
+        cols = []
+        for i in b.get("items") or []:
+            score = f'<div class="score">{e(S(i["score"]))}</div>' if i.get("score") not in (None, "") else ""
+            pros = "".join(f"<li>{tx(x)}</li>" for x in i.get("pros") or [])
+            cons = "".join(f"<li>{tx(x)}</li>" for x in i.get("cons") or [])
+            cols.append(f'<div class="cardi cmp"><div class="top"><h4>{tx(i.get("name"))}</h4>{chip(i.get("tag"))}</div>{score}'
+                        f'<p>{tx(i.get("summary"))}</p>' + (f"<b>{t['pros']}</b><ul>{pros}</ul>" if pros else "")
+                        + (f"<b>{t['cons']}</b><ul>{cons}</ul>" if cons else "") + "</div>")
+        return title + f'<div class="grid g2">{"".join(cols)}</div>'
+    if k == "flow":
+        steps = [f'<div class="step">{tx(s.get("label"))}{"<small>" + tx(s.get("note")) + "</small>" if s.get("note") else ""}</div>'
+                 for s in b.get("steps") or []]
+        return title + '<div class="flow">' + '<span class="arrow">→</span>'.join(steps) + "</div>"
+    if k == "table":
+        th = "".join(f"<th>{tx(c)}</th>" for c in b.get("columns") or [])
+        tb = "".join("<tr>" + "".join(f"<td>{tx(c)}</td>" for c in r) + "</tr>" for r in b.get("rows") or [])
+        return title + f'<div class="tw"><table><thead><tr>{th}</tr></thead><tbody>{tb}</tbody></table></div>' + src(b.get("source"))
+    if k == "callout":
+        return title + f'<div class="callout {e(S(b.get("tone", "info")))}">{tx(b.get("text"))}</div>'
+    if k == "matrix" and b.get("auto") == "requirements":
+        return title + requirements_matrix()
+    if k == "text":
+        return title + render(S(b.get("md")))
+    return f"<pre>{e(json.dumps(b, ensure_ascii=False, indent=2))}</pre>"
+
+
+# ---- read the review data
+rj, rm = os.path.join(sdir, "review.json"), os.path.join(sdir, "review.md")
+data, problem = {}, ""
+if os.path.exists(rj):
+    try:
+        data = json.load(open(rj, encoding="utf-8"))
+    except ValueError as err:
+        problem = f"{t['invalid']}: {err}"
+
+top, brief = [], []
+if data.get("headline"):
+    top.append(f'<p class="hl">{tx(data["headline"])}</p>')
+    brief.append(plain(data["headline"]))
+if data.get("decide"):
+    cards = []
+    brief.append(f"\n## {t['decide']}")
+    for d in data["decide"]:
+        rec = S(d.get("recommend"))
+        opts = "".join(
+            f'<li class="{"rec" if S(o.get("label")) == rec else ""}">'
+            + (f'<span class="rec-b">{t["rec"]}</span> ' if S(o.get("label")) == rec else "")
+            + f'<strong>{tx(o.get("label"))}</strong>{"<small>" + tx(o.get("note")) + "</small>" if o.get("note") else ""}</li>'
+            for o in d.get("options") or [])
+        cards.append(f'<div class="card dec"><h3>{tx(d.get("question"))}</h3><ul class="opts">{opts}</ul>'
+                     + (f'<p class="kv"><b>{t["why"]}:</b> {tx(d.get("why"))}</p>' if d.get("why") else "")
+                     + (f'<p class="kv"><b>{t["stakes"]}:</b> {tx(d.get("stakes"))}</p>' if d.get("stakes") else "") + "</div>")
+        labels = " / ".join(S(o.get("label")) for o in d.get("options") or [])
+        brief.append(f"- {plain(d.get('question'))} [{labels}] → {t['rec']}: {rec}. {plain(d.get('why'))}")
+    top.append(f"<h2>{t['decide']}</h2><div class='grid'>{''.join(cards)}</div>")
+if data.get("glance"):
+    tiles = []
+    for g in data["glance"][:4]:
+        ok = in_source(g.get("value"), g.get("source"))
+        tiles.append(f'<div class="card tile"><div class="l">{tx(g.get("label"))}</div><div class="v">{e(S(g.get("value")))}</div>'
+                     f'<div class="n">{tx(g.get("note"))}</div>{src(g.get("source"))}'
+                     + ("" if ok else f'<div class="flag">⚠ {t["check_src"]}</div>') + "</div>")
+    top.append(f"<h2>{t['glance']}</h2><div class='grid g4'>{''.join(tiles)}</div>")
+    brief.append(f"\n## {t['glance']}: " + " · ".join(f"{plain(g.get('label'))} {S(g.get('value'))}" for g in data["glance"][:4]))
+if data.get("watch"):
+    items = "".join(f'<li>{chip(w.get("level"))}<span>{tx(w.get("text"))}{src(w.get("source"))}</span></li>' for w in data["watch"][:3])
+    top.append(f"<h2>{t['watch']}</h2><ul class='watch'>{items}</ul>")
+    brief.append(f"\n## {t['watch']}")
+    brief += [f"- [{S(w.get('level'))}] {plain(w.get('text'))}" for w in data["watch"][:3]]
+if data.get("changes"):
+    top.append(f"<h2>{t['changes']}</h2><ul>{''.join(f'<li>{tx(c)}</li>' for c in data['changes'])}</ul>")
+    brief.append(f"\n## {t['changes']}")
+    brief += [f"- {plain(c)}" for c in data["changes"]]
+if not data:
+    top.append(f"<p class='meta'>{e(problem) if problem else ''}</p>")
+    if os.path.exists(rm):
+        top.append(render(body(rm)))
+    elif not problem:
+        top.append(f"<p class='meta'>{t['missing']}</p>")
+
+# ---- detail, folded
+fold = lambda label, inner, opened=False: f'<details class="sec"{" open" if opened else ""}><summary>{label}</summary>{inner}</details>'
+detail = [fold(tx(s.get("title")), "".join(block(b) for b in s.get("blocks") or []), bool(s.get("open")))
+          for s in data.get("sections") or []]
+if folder == "02-synthesis" and not any(b.get("type") == "matrix" for s in data.get("sections") or [] for b in s.get("blocks") or []):
+    mx = requirements_matrix()
+    if mx:
+        detail.append(fold(t["trace"], mx))
+arts = [a for a in artifacts(p, folder) if a["status"] != "superseded"]
+qs = [(a["path"], q) for a in arts for q in open_questions(os.path.join(p, a["path"]))]
+if qs:
+    detail.append(fold(f"{t['questions']} ({len(qs)})", "<ul>" + "".join(f"<li>{inline(q)} <span class='src'>{e(f)}</span></li>" for f, q in qs) + "</ul>"))
+decs = [d for d in read_jsonl(os.path.join(p, "logs", "decisions.jsonl"))
+        if S(d.get("stage")) == sid or S(d.get("stage")).startswith(sid + "-")]
+if decs:
+    rows = "".join(f"<tr><td>{e(d['id'])}</td><td>{chip(d.get('type'))}</td><td>{e(S(d.get('title')))}</td><td>{e(S(d.get('chosen')))}</td></tr>" for d in decs)
+    detail.append(fold(f"{t['decisions']} ({len(decs)})", f"<div class='tw'><table><tbody>{rows}</tbody></table></div>"))
+docs = []
+for a in arts:
+    path = os.path.join(p, a["path"])
+    inner = render(body(path)) if a["path"].endswith(".md") else f"<pre>{e(body(path))}</pre>"
+    docs.append(fold(f'{e(a["path"])} <span class="src">v{e(S(a["version"]))} · {e(a["status"])}</span>', f'<div class="doc">{inner}</div>'))
+if docs:
+    detail.append(f"<h2>{t['docs']}</h2>" + "".join(docs))
+
 title = (cfg.get("project") or {}).get("title") or "Throughline"
+gate_line = (f"<p class='meta'>{e(names[lang][1])} · {t['cmd']}: <code>/throughline:throughline gate {sid}</code></p>"
+             if has_gate else f"<p class='meta'>{t['no_gate']}</p>")
 doc = f"""<!DOCTYPE html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{sid} · {t['review']} · {e(str(title))}</title><style>{CSS}{EXTRA_CSS}</style></head><body><main>
-<p class="meta">Throughline · <a href="../STATUS.html">STATUS</a> · {t['updated']}: {now()}</p>
-<h1>{sid} · {e(names[lang][0])}</h1>
-<section class="card now"><p class="meta">{t['decide']}</p><h2>{e(names[lang][1])}</h2>
-<p>{t['cmd']}: <code>/throughline:throughline gate {sid}</code></p></section>
-<div class="review">{review_html}</div>
-<h2>{t['detail']}</h2>
-{fold(t['trace'], matrix) if matrix else ''}
-{fold(f"{t['questions']} ({len(qs)})", f"<ul>{q_html}</ul>")}
-{fold(f"{t['decisions']} ({len(decs)})", d_html)}
-{fold(f"{t['files']} ({len(arts)})", f"<ul>{files}</ul>")}
+<title>{sid} · {t['review']} · {e(S(title))}</title><style>{CSS}{EXTRA_CSS}</style></head><body><main class="rv">
+<p class="meta"><a href="../STATUS.html">STATUS</a> · {e(S(title))} · {e(S(data.get("covers", "")))} · {t['updated']}: {now()}</p>
+<h1>{sid} · {e(names[lang][0])}</h1>{gate_line}
+{''.join(top)}
+{"<h2>" + t['detail'] + "</h2>" + "".join(detail) if detail else ""}
 </main></body></html>"""
 out = os.path.join(sdir, "review.html")
 open(out, "w", encoding="utf-8").write(doc)
 refresh(p)
 print(out)
-print(f"review.md: {'yes' if os.path.exists(rv) else 'MISSING'} · files: {len(arts)} · open questions: {len(qs)} · decisions: {len(decs)}"
-      + (" · trace matrix: yes" if matrix else ""))
+if problem:
+    print(problem)
+print("\n".join(brief) if brief else ("(review.md shown)" if os.path.exists(rm) else "(no review.json)"))

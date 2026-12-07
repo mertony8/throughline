@@ -39,5 +39,8 @@ Approved S5-S9 artifacts, decision log, `PROJECT.md`, the `handoff` section of `
 ## Definition of done
 Every statement traceable to an approved artifact or a log; links first; fits the page budget.
 
+## Review page
+In `review.json`, use: `glance`: pages against the budget, links filled; `callout` for anything missing; `decide`: sign-off.
+
 ## Human gate (handled by the main session, not by you)
 Final read and sign-off.

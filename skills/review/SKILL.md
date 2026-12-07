@@ -29,5 +29,8 @@ Prototype, trace.json, approved S2-S6 artifacts, S8 aggregate if present.
 ## Definition of done
 Checks ran and are reported verbatim; every finding has evidence and severity.
 
+## Review page
+In `review.json`, use: `glance`: findings by severity, trace gaps; `cards` grouped by severity; `decide`: accept, fix or defer.
+
 ## Human gate (handled by the main session, not by you)
 Accept / fix / defer each finding (decision per P0/P1). Fix loops capped by `max_auto_fix_loops`.

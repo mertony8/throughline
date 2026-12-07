@@ -27,5 +27,8 @@ Approved `states.yaml`, `edge-cases.md`, insights, `PROJECT.md`.
 ## Definition of done
 Every state has copy; no string claims what the system cannot know; trace check passes.
 
+## Review page
+In `review.json`, use: `table` state to key copy; `callout` for tone; `cards` for messages that carry risk (errors, uncertainty); `decide`: approve tone.
+
 ## Human gate (handled by the main session, not by you)
 Tone and accuracy sign-off.
