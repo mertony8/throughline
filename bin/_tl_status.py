@@ -257,10 +257,10 @@ border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 9px;font-s
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow)}
 .journey{margin-top:20px}.journey-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px}
 .journey-head h2{margin:0}.pct{font-size:13px;color:var(--muted)}.pct b{color:var(--ink);font-size:15px}
-.phases{display:flex;gap:10px;overflow-x:auto;padding:10px 2px 4px}.phase{flex:auto;min-width:fit-content}
+.phases{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px}.phase{flex:auto;min-width:fit-content}
 .phase h3{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px;padding:0 4px;
 border-bottom:2px solid var(--line);padding-bottom:6px}.phase.on h3{border-bottom-color:var(--accent);color:var(--accent)}
-.steps{display:flex}.step{flex:1;min-width:74px;display:flex;flex-direction:column;align-items:center;gap:5px;text-decoration:none;
+.steps{display:flex}.step{flex:1;min-width:62px;display:flex;flex-direction:column;align-items:center;gap:5px;text-decoration:none;
 color:inherit;position:relative;padding:0 2px}.step::before{content:"";position:absolute;top:21px;right:50%;width:100%;height:3px;
 background:var(--line);z-index:0}.step:first-child::before{display:none}.step.done::before,.step.review::before{background:var(--done)}
 .dot{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:2px solid var(--line);
@@ -346,7 +346,8 @@ def render_html(p):
             steps.append(f'<a class="step {r["state"]}" href="#{r["id"]}" title="{r["id"]} · {e(r["names"][lang][0])}: {t[r["state"]]}" '
                          f'aria-label="{r["id"]} {e(r["names"][lang][0])}: {t[r["state"]]}"><span class="dot">{icon(r["id"])}'
                          + (f'<span class="badge">{badge}</span>' if badge else "")
-                         + f'</span><span class="slabel">{e(t["short"][r["id"]])}</span><span class="sstate">{r["id"]} · {t[r["state"]]}</span></a>')
+                         + f'</span><span class="slabel">{e(t["short"][r["id"]])}</span><span class="sstate">{r["id"]}'
+                         + (f' · {t[r["state"]]}' if r["state"] in ("review", "next") else "") + "</span></a>")
         phase_html.append(f'<div class="phase{" on" if on else ""}"><h3>{e(name)}</h3><div class="steps">{"".join(steps)}</div></div>')
 
     # Now card.
@@ -390,7 +391,8 @@ def render_html(p):
         ("check", t["dec_tile"], str(len(m["decisions"])),
          f"{over} {t['overridden']}" if over else "", "good"),
         ("alert", t["ai_errors"], str(errs), "", "warn" if errs else ""),
-        ("help", t["questions"], str(len(open_q)), f"+{len(m['questions']) - len(open_q)} {t['in_approved']}", "warn" if open_q else ""),
+        ("help", t["questions"], str(len(open_q)),
+         f"+{len(m['questions']) - len(open_q)} {t['in_approved']}" if len(m["questions"]) > len(open_q) else "", "warn" if open_q else ""),
     ]
     tile_html = "".join(f'<div class="card tile {cls}"><span class="ic">{icon(ic)}</span><div><div class="l">{e(lbl)}</div>'
                         f'<div class="v">{e(val)}</div>' + (f'<div class="s">{e(sub)}</div>' if sub else "") + "</div></div>"

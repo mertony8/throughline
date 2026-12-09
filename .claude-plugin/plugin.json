@@ -1,9 +1,10 @@
 {
   "name": "throughline",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "description": "An evidence-traced, agent-assisted product design workflow: from brief and raw research to a validated, clickable prototype and engineering handoff, with human gates, a central decision log and per-stage model routing.",
   "author": {
-    "name": "TBD"
+    "name": "mertony8",
+    "url": "https://github.com/mertony8"
   },
   "keywords": [
     "product-design",
@@ -14,5 +15,7 @@
     "synthetic-users",
     "agents"
   ],
-  "license": "MIT"
+  "license": "MIT",
+  "homepage": "https://github.com/mertony8/throughline",
+  "repository": "https://github.com/mertony8/throughline"
 }

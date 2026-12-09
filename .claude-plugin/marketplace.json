@@ -1,11 +1,15 @@
 {
   "name": "throughline",
-  "owner": { "name": "TBD" },
+  "owner": {
+    "name": "mertony8",
+    "url": "https://github.com/mertony8"
+  },
   "plugins": [
     {
       "name": "throughline",
       "source": "./",
       "description": "Evidence-traced, agent-assisted product design workflow."
     }
-  ]
+  ],
+  "description": "Throughline: an evidence-traced, agent-assisted product design workflow for Claude Code."
 }

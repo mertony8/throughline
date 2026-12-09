@@ -1,31 +1,50 @@
 # Throughline
 
-**An evidence-traced, agent-assisted product design workflow.**
-From a brief and raw research to a validated, clickable prototype and engineering handoff, with human gates,
-a central decision log and per-stage model routing. Packaged as a Claude Code plugin.
+**An evidence-traced, agent-assisted product design workflow for Claude Code.**
+From a brief and raw research to a checked, clickable prototype and engineering notes. AI agents do the stage
+work, each on its own model; you decide at every gate; every decision, override and AI mistake is logged.
 
-> Status: v0.1.0 skeleton. Stage skills are refined during their first real run; every change is logged.
+![version 0.10.1](https://img.shields.io/badge/version-0.10.1-4f46e5) ![MIT licence](https://img.shields.io/badge/licence-MIT-15803d) ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-14161a)
+
+![The Throughline workflow: brief and research go through four phases of stages, each run by its own agent and model, with a decision gate after most stages, to a clickable prototype and engineering notes. A decision log, a trace chain and a status page run underneath.](docs/images/throughline-flow.svg)
 
 ## Why
 
 AI makes each design step faster, but one-off prompts leave no trail: you cannot tell which evidence a screen came
-from, which option the AI proposed versus what the designer decided, or whether an output was ever checked.
+from, which option the AI proposed and which the designer chose, or whether an output was ever checked.
 Throughline turns the design process into stages with contracts, gates and logs:
 
-- **Traceability.** Insight `I-` → requirement `R-` → decision `D-` → state `ST-` → copy `C-` → screen. A script
-  checks the chain.
-- **Human gates.** AI proposes; the designer decides at named gates. Every decision is logged, including when the
-  designer overrides the AI and when an AI output was wrong.
-- **Your tools, your call.** Before exploration and before the prototype, a pre-flight gate asks where design work
-  happens (text, code sketches, Figma, Claude Design) and proposes a prototype stack and preview host for you to
-  accept or change. Nothing is published without your yes.
-- **Any design system.** Build on a public system (Material 3, HIG, Fluent…), your team's own system (Figma
-  library, code package or token files), or a new visual language created in optional stage S4b, with the
-  process and cost of each option explained before you choose.
-- **Right model, right effort.** Each stage runs on its own subagent with a declared model and effort. The routing is
-  measured with bake-offs, not assumed.
-- **Validation built in.** Numbers come from scripts, not model prose. Generators never grade their own work.
-  Synthetic users are grounded in real research and reported as a pre-test, never as user evidence.
+- **You decide, the AI proposes.** Each stage ends at a gate with a short visual review page: the decisions to
+  make, the AI's recommendation and why, and what could change it. Approve, change or send it back. When you
+  overrule the AI, or catch it being wrong, that goes in the log.
+- **Traceability.** Insight `I-` → requirement `R-` → state `ST-` → copy `C-` → screen. A script, not the model,
+  checks the chain, down to which requirements each prototype state covers.
+- **Right model, right effort.** Each stage runs on its own subagent with a declared model and effort (Fable for
+  divergent exploration, Opus for specs and prototypes, Sonnet for synthesis and copy, Haiku for tallying).
+- **Numbers come from scripts.** Survey analysis, contrast checks, trace checks, time and cost are computed, not
+  written by a model. Generators never grade their own work.
+- **Measured, not claimed.** Active time per stage (breaks left out), tokens and estimated cost per agent run, and
+  every AI error caught, so you can compare the workflow with how you would work without it.
+- **Your tools, your design system.** Before exploring and before prototyping you choose where design work happens
+  (text, code sketches, Figma, Claude Design) and the stack. Build on a public design system, your team's own,
+  or a new visual language from optional stage S4b. Nothing is published without your yes.
+- **Honest about synthetic users.** The optional pre-test uses personas grounded in your research and reports
+  its findings as hypotheses to test with real people, never as user evidence.
+
+## What you see
+
+**STATUS.html** sits in the project folder and updates itself after every stage and decision: where the project
+is, what is waiting for you, what each stage concluded and what it cost. Light and dark, one click.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/status-dark.png">
+  <img alt="STATUS.html for a demo project: a journey strip of twelve stage dots grouped into four phases, the prototype stage waiting for a decision, tiles for active time, agent runs and cost, decisions, AI errors and open questions, then one row per stage with its summary and decisions." src="docs/images/status-light.png">
+</picture>
+
+<sub>Demo project with made-up data.</sub>
+
+Each stage also writes `review.html`: the decision cards with the recommended option, up to four key figures
+(each checked against the file it cites), what to watch out for, and the full outputs folded underneath.
 
 ## Stages
 
@@ -48,40 +67,41 @@ Throughline turns the design process into stages with contracts, gates and logs:
 Profiles (`lite`, `standard`, `full`) and per-stage toggles in `method.config.yaml` decide what runs.
 Details: [docs/architecture.md](docs/architecture.md).
 
-## Quick start (5 minutes)
+## Quick start
 
-Throughline is a **Claude Code plugin**: a bundle of stage skills, stage agents (each pinned to a model), a logging
-hook and small commands. It needs Claude Code (terminal, desktop app or IDE extension); it does not run as an
-uploaded skill on claude.ai.
+Throughline is a **Claude Code plugin**: stage skills, stage agents (each pinned to a model), logging hooks and small
+Python commands (standard library only). It needs Claude Code (terminal, desktop app or IDE extension) and
+Python 3.9+. It does not run as a plugin on claude.ai.
 
-1. Install it once:
+1. Install it once, in Claude Code:
    ```
-   /plugin marketplace add <owner>/throughline
+   /plugin marketplace add mertony8/throughline
    /plugin install throughline@throughline
    ```
-2. Open Claude Code in an empty folder for your project and type `/throughline:throughline`
-   (plugin skills are namespaced), or simply say "start a Throughline project".
-3. Answer about five questions: what you are designing, your brief (or none: it helps you draft one), what
-   research you have, whether any of it is confidential, how deep to go, and which design system to use.
-   It replies in the language you write in.
-4. It explains the journey (phases, where you decide, what you get), sets the project up and asks to start S0.
-   Keep **STATUS.html** (in the project folder) open beside the chat: it shows every stage, what is waiting for
-   you, open questions and decisions, and updates itself. From then on:
+2. Open Claude Code in an empty folder for your project and type `/throughline:throughline`, or say
+   "start a Throughline project".
+3. Answer a few questions, one at a time: what you are designing and for which platform, your brief (or none: it
+   helps you draft one), what research you have, whether any of it is confidential (names are redacted before any
+   stage reads them), how deep to go, and which design system to use. It replies in the language you write in.
+4. Open **STATUS.html** beside the chat and work stage by stage:
 
 | You type | What happens |
 |---|---|
 | `/throughline:throughline next` | Runs the next stage on its own subagent and model |
-| `/throughline:throughline gate S2` | Shows the stage output and asks you to decide; the decision is logged |
+| `/throughline:throughline gate S2` | Builds the review page and asks you to decide; the decision is logged |
 | `/throughline:throughline status` | Where the project stands |
 | `/throughline:throughline bake-off S2 sonnet opus` | Runs a stage on two models and compares them blind |
 | `/throughline:throughline help` | Short explanation |
 
+**Updating.** `claude plugin update throughline@throughline` (or **Manage plugins** in the desktop app), then open a
+**new session**: a running session keeps the version it started with. `claude plugin list` shows the version in
+use; STATUS.html shows it in its footer and warns when a stage ran without its own agent.
+
 Do not set `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`: it overrides the per-stage models.
 
-**Other tools (Cursor, Copilot, Codex…).** The method's core is plain files: stage skills in the open Agent Skills
-format, templates and Python commands (copied into each project as `python3 .throughline/bin/tl-*`). Claude Code is
-the supported runtime today; per-stage model routing and automatic run logging are Claude Code features. Adapters
-for other tools are planned after the first full case run.
+**Other tools (Cursor, Copilot, Codex…).** The core is plain files: skills in the open Agent Skills format,
+templates and Python commands (also copied into each project as `python3 .throughline/bin/tl-*`). Per-stage model
+routing and automatic logging are Claude Code features today.
 
 ## Commands (on PATH when the plugin is enabled)
 
@@ -108,6 +128,16 @@ for other tools are planned after the first full case run.
 
 Client material stays in a private project workspace. The plugin repo never contains it. Redaction happens before
 any stage reads an input. `tl-check-public` fails if a forbidden term (kept in a gitignored list) appears here.
+
+## Status and feedback
+
+Version 0.10. Throughline has been used end to end on one full product design case with real research material
+(confidential, so not included here); every fix it led to is in the [changelog](CHANGELOG.md) and in the method's
+own decision log. Stage skills are
+still being refined, so expect rough edges.
+
+Feedback is very welcome: open an [issue](https://github.com/mertony8/throughline/issues) for a bug, a confusing
+step or an idea, and say which stage and version you were on. Never paste client material into an issue.
 
 ## Credits
 

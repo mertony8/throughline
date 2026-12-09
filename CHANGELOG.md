@@ -3,6 +3,14 @@
 All notable changes to Throughline. Versions follow SemVer. Skill changes also get a `skill-change` decision in
 `decisions/method-decisions.jsonl`.
 
+## [0.10.1] - 2026-12-09
+### Changed
+- README rewritten for the current version: workflow diagram (`docs/images/throughline-flow.svg`, light and dark),
+  STATUS.html screenshots from a made-up demo project, what gets measured, how to update, and how to give feedback.
+- Plugin and marketplace manifests name the author and homepage; plugin icon added.
+- STATUS.html journey fits twelve stages at laptop width: dots show the stage id, and the state only for the stage
+  waiting for you or next; the open-questions tile hides "+0".
+
 ## [0.10.0] - 2026-12-09
 ### Added
 - **STATUS.html redesign.** A journey strip of stage dots grouped by phase (Understand, Shape, Build and check, Hand
