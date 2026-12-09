@@ -35,9 +35,14 @@ def require_project():
 
 
 def read_runs(p):
-    """logs/runs.jsonl with one entry per subagent: a run logged again after it grew replaces the earlier line."""
+    """logs/runs.jsonl with one entry per subagent: a run logged again after it grew replaces the earlier line.
+    Lines from hooks before 0.9 (no agent_id: launch records, last-request tokens) are dropped once transcript-based
+    lines exist, because the backfill covers the same runs completely."""
     out, seen = [], {}
-    for r in read_jsonl(os.path.join(p, "logs", "runs.jsonl")):
+    lines = read_jsonl(os.path.join(p, "logs", "runs.jsonl"))
+    if any(r.get("agent_id") for r in lines):
+        lines = [r for r in lines if r.get("agent_id")]
+    for r in lines:
         k = r.get("agent_id")
         if k and k in seen:
             out[seen[k]] = r

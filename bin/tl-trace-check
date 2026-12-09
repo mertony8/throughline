@@ -3,9 +3,9 @@
   R- defined in 02-synthesis/requirements.yaml  -> each referenced by at least one state in 05-spec/states.yaml
   EC- defined in 05-spec/edge-cases.md          -> each mentions at least one ST-
   ST- defined in 05-spec/states.yaml            -> each referenced in 06-copy/copy-deck.yaml
-  ST- defined in 05-spec/states.yaml            -> each present in 07-prototype/trace.json
+  ST- defined in 05-spec/states.yaml            -> each present in 07-prototype/trace.json, with the same r_ids
 Usage: tl-trace-check [--stage spec|copy|prototype|all]   (exit code 1 when a gap is found)"""
-import argparse, os, re, sys
+import argparse, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _tl_common import require_project
 
@@ -27,6 +27,26 @@ def defined(rel, prefix):
         return None
     pat = re.compile(r"(?m)^\s*(?:-\s*)?(?:id:\s*|#+\s*)?(" + prefix + r"-\d+)\b")
     return sorted(set(pat.findall(t)), key=lambda x: int(x.split("-")[1]))
+
+
+def state_rids(t):
+    """{ST-n: set of R- ids} from the r_ids field of each state block in states.yaml."""
+    out = {}
+    for block in re.split(r"(?m)^(?=\s*-\s*id:\s*ST-\d+)", t):
+        m = re.match(r"\s*-\s*id:\s*(ST-\d+)", block)
+        r = re.search(r"(?m)^(\s*)r_ids:\s*(\[[^\]]*\])?", block) if m else None
+        if not r:
+            continue
+        if r.group(2):
+            ids = set(ID("R").findall(r.group(2)))
+        else:
+            ids, ind = set(), len(r.group(1))
+            for line in block[r.end():].splitlines()[1:]:
+                if line.strip() and (len(line) - len(line.lstrip()) <= ind and not line.lstrip().startswith("-")):
+                    break
+                ids |= set(ID("R").findall(line))
+        out[m.group(1)] = ids
+    return out
 
 
 gaps, notes = [], []
@@ -61,6 +81,22 @@ if a.stage in ("prototype", "all"):
     else:
         used = set(ID("ST").findall(tr))
         gaps += [f"{s} is not reachable in the prototype (trace.json)" for s in states if s not in used]
+        try:
+            data = json.loads(tr)
+            items = data.get("states", []) if isinstance(data, dict) else data
+        except ValueError:
+            items = []
+            notes.append("prototype: trace.json is not valid JSON, r_ids not compared")
+        spec = state_rids(states_txt or "")
+        with_r = [x for x in items if isinstance(x, dict) and "r_ids" in x]
+        if items and not with_r:
+            notes.append("prototype: trace.json states carry no r_ids, so requirement links were not compared")
+        for x in with_r:
+            sid, got = x.get("id"), set(ID("R").findall(json.dumps(x.get("r_ids"))))
+            if sid in spec and got != spec[sid]:
+                miss, extra = sorted(spec[sid] - got), sorted(got - spec[sid])
+                gaps.append(f"{sid} r_ids differ from states.yaml" + (f"; missing {', '.join(miss)}" if miss else "")
+                            + (f"; extra {', '.join(extra)}" if extra else ""))
 for n in notes:
     print("note:", n)
 for g in gaps:

@@ -38,6 +38,9 @@ Keep each message short. Use AskUserQuestion wherever the answer is a choice. Do
    - They can stop at any time and continue later with `/throughline:throughline`.
    Then ask: "Ready to set up?"
 2. **What are you designing?** One sentence, free text. Keep it as the project title; derive a short slug id.
+   Then ask the platform (multi-select): mobile app, web app, website, desktop app, tablet, wearable, other. Save it
+   with `tl-config set project.platform <values, comma-separated>` (ids: mobile-app, web-app, website, desktop,
+   tablet, wearable, responsive, other); STATUS.html shows it as icons.
    If the folder is not empty and has no config, ask whether to set the project up here or in a new subfolder.
 3. **Brief.** Ask: paste it, give a file path, or "I don't have one".
    - Paste / path: save as `inputs/brief.md` (copy files, never move the user's originals).
@@ -116,7 +119,7 @@ commands (`/throughline start | status | next | gate <stage> | bake-off`), where
 synthetic user results are hypotheses to test with real users.
 
 ## `status`
-Run `tl-status`. It prints each stage with its state, artifacts and the pending gate, and rewrites
+Run `tl-log-run --backfill` (recovers runs and activity the hooks missed), then `tl-status`. It prints each stage with its state, artifacts and the pending gate, and rewrites
 `STATUS.html`. Show the text as is and give the path to the status page. When asked how long the work has taken,
 run `tl-time` and show its table; never compute time from the first and last timestamps.
 When the user says they are starting or stopping for the day and the manual clock is in use (`logs/clock.jsonl`
@@ -133,6 +136,10 @@ exists), run `tl-clock in` or `tl-clock out`.
    `throughline:handoff`, `throughline:retro`). Each runs in its own subagent (`throughline:tl-*`).
 3. If `method.config.yaml` has a model override for the stage, spawn the stage agent through the Agent tool with
    that model alias instead, and record a `model-routing` decision.
+   Never do a stage's work in the main session. After the skill returns, run `tl-log-run --backfill` and
+   `tl-status`: if the stage shows "No agent run logged", it ran without its subagent (wrong model, no time or
+   token record, usually an outdated plugin version loaded in this session; the version is in the STATUS footer).
+   Say so, ask the user to update the plugin and open a new session, and re-run the stage there.
 4. For S8 runs, launch one `synthetic-test` per persona × run in parallel, then the `throughline:tl-aggregator` agent.
 5. Run `tl-gate-review <stage>` and relay the brief it prints (headline, decisions, glance, watch-outs), with the
    path to `<stage-dir>/review.html`. Do not paste file contents. Then go to the gate.
@@ -178,7 +185,7 @@ document skill or converter that is available (say so if none is, and hand over 
 count against `handoff.page_budget`. Remind the user to open every link in a private window before submitting.
 
 ## `gate <stage>`
-1. Make sure `<stage-dir>/review.html` is current: run `tl-gate-review <stage>`. If the stage has no
+1. Run `tl-log-run --backfill`, then make sure `<stage-dir>/review.html` is current: run `tl-gate-review <stage>`. If the stage has no
    `review.json` (run before 0.8.0), write it in the main session from the stage's artifacts following
    `templates/review.schema.md`, then run the script. In the chat show only the brief the script prints and the
    path to the page: the page is where the user reads, scans the visuals and opens the detail. It stays local (it
@@ -189,7 +196,9 @@ count against `handoff.page_budget`. Remind the user to open every link in a pri
 2. Ask the human the gate question from the stage skill, using AskUserQuestion, with the AI recommendation as the
    first option labelled "(Recommended)". The human may override.
 3. For each decision, run `tl-log-decision` with: type, title, options, chosen, rationale (the human's words),
-   evidence, `proposed_by` (ai:<model>), `decided_by` human, `ai_overridden`.
+   evidence, `proposed_by` (ai:<model>, or human when the human brought the option), `decided_by` human,
+   `--ai-recommended` (what the AI recommended, word for word) and `--ai-overridden` only when the human chose
+   something other than that recommendation. A human-proposed option is never an override.
 4. If the human found an AI output wrong or unsuitable, also log it with `--type ai-error` and the four `ai_error`
    fields (what was wrong, how detected, fix, prevention).
 5. Mark approved artifacts with `tl-approve <path> --by human`. Never approve on the human's behalf.

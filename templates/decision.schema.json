@@ -15,7 +15,8 @@
     "evidence": { "type": "array", "items": { "type": "string" }, "description": "artifact paths with anchors or trace ids" },
     "proposed_by": { "type": "string", "description": "human | ai:<model-id>" },
     "decided_by": { "type": "string", "description": "human | ai (ai only for reversible, low-impact process choices)" },
-    "ai_overridden": { "type": "boolean", "description": "true when the human chose differently from the AI proposal" },
+    "ai_recommended": { "type": ["string", "null"], "description": "what the AI recommended at the gate, word for word" },
+    "ai_overridden": { "type": "boolean", "description": "true only when the human chose differently from an AI proposal (never on a human proposal)" },
     "ai_error": {
       "type": ["object", "null"],
       "properties": {

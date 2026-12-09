@@ -1,150 +1,46 @@
 #!/usr/bin/env python3
 """Active working time per stage, from the logs. Writes logs/TIME.md and prints it (or JSON with --json).
 
-Sources: logs/runs.jsonl (subagent runs: end time and duration), logs/activity.jsonl (each human message and each
-reply of the main session, with the stage), logs/decisions.jsonl (gate decisions) and logs/clock.jsonl (optional
-manual start and stop marks from tl-clock). All timestamps go on one timeline. A gap longer than --break-minutes
-(default 30) between two events is a break: it is not counted, and it is listed. Everything else is active time.
-
-Per stage: active time, of which subagent run time (the AI working on its own) and the rest (the human reading,
-deciding and iterating with the main session, plus the main session's own work). The logs cannot see time spent
-before the first event of a sitting or after the last one; the manual clock, when used, covers that."""
-import argparse, datetime, json, os, re, sys
+Sources: logs/runs.jsonl (subagent runs), logs/activity.jsonl (human messages, main-session replies and work minutes,
+from the hooks and from `tl-log-run --backfill`), logs/decisions.jsonl and logs/clock.jsonl (optional manual marks).
+A gap longer than --break-minutes (default 30) between two events is a break, unless an agent run covers it.
+Per stage: active time, of which AI runs (wall-clock time while at least one subagent ran) and the rest (the human
+reading, deciding and iterating, plus the main session's own work). The calculation is in _tl_time.py."""
+import argparse, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _tl_common import read_jsonl, read_runs, require_project
-
-AGENT_STAGE = {"tl-intake": "S0", "tl-data-prep": "S1", "tl-synthesis": "S2", "tl-explorer": "S3",
-               "tl-visual": "S4b", "tl-spec": "S5", "tl-copywriter": "S6", "tl-prototyper": "S7",
-               "tl-persona-builder": "S8", "tl-persona-tester": "S8", "tl-reviewer": "S9", "tl-handoff": "S10",
-               "tl-retro": "S11"}  # tl-critic and tl-aggregator serve several stages: they take the stage around them
-ORDER = ["S0", "S1", "S2", "S3", "S4", "S4b", "S5", "S6", "S7", "S8", "S9", "S10", "S11"]
-
-
-def ts(s):
-    try:
-        d = datetime.datetime.fromisoformat(str(s).replace("Z", "+00:00"))
-        return d if d.tzinfo else d.replace(tzinfo=datetime.timezone.utc)
-    except (TypeError, ValueError):
-        return None
-
-
-def stage_of(s):
-    m = re.match(r"^(S\d+b?)", str(s or ""))
-    return m.group(1) if m and m.group(1) in ORDER else None
-
-
-def hm(sec):
-    m = int(round(sec / 60))
-    return f"{m // 60}h {m % 60:02d}m" if m >= 60 else f"{m}m"
-
+from _tl_common import require_project
+from _tl_time import compute, hm
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--break-minutes", type=float, default=30)
 ap.add_argument("--json", action="store_true")
 a = ap.parse_args()
 p = require_project()
-L = lambda f: read_jsonl(os.path.join(p, "logs", f))
-gap_max = a.break_minutes * 60
-
-events, ai = [], {}  # events: (time, stage or None, kind)
-for r in read_runs(p):
-    end = ts(r.get("ts"))
-    if not end:
-        continue
-    agent = (r.get("agent") or "").split(":")[-1]
-    st = AGENT_STAGE.get(agent)
-    dur = (r.get("duration_ms") or 0) / 1000
-    start = end - datetime.timedelta(seconds=dur)  # active run time ending at the last record
-    events += [(start, st, "run-start"), (end, st, "run-end")]
-    ai.setdefault(st, []).append((start, end))
-for e in L("activity.jsonl"):
-    t = ts(e.get("ts"))
-    if t:
-        events.append((t, stage_of(e.get("stage")), e.get("event", "activity")))
-for d in L("decisions.jsonl"):
-    t = ts(d.get("ts"))
-    if t:
-        events.append((t, stage_of(d.get("stage")), "decision"))
-clock = [(ts(c.get("ts")), c.get("event")) for c in L("clock.jsonl") if ts(c.get("ts"))]
-for t, kind in clock:
-    events.append((t, None, "clock-" + str(kind)))
-events.sort(key=lambda x: x[0])
-
-# Untagged events (shared agents such as the critic, clock marks) take the stage of the next tagged event: a shared
-# agent works towards the decision that follows it. A clock-out takes the stage before it. Fallback: the other side.
-before, after, last = [None] * len(events), [None] * len(events), None
-for i, (_, st, _) in enumerate(events):
-    before[i], last = last, st or last
-last = None
-for i in range(len(events) - 1, -1, -1):
-    after[i], last = last, events[i][1] or last
-for i, (t, st, k) in enumerate(events):
-    if not st:
-        events[i] = (t, (before[i] or after[i]) if k == "clock-out" else (after[i] or before[i]), k)
-for st in list(ai):  # runs of shared agents: attribute through their (now tagged) end event
-    if st is None:
-        for s, e in ai.pop(None):
-            tag = next((x[1] for x in events if x[0] == e and x[2] == "run-end"), None)
-            ai.setdefault(tag, []).append((s, e))
-
-active, breaks, sittings = {}, [], []
-if events:
-    sit_start = events[0][0]
-    for (t0, s0, _), (t1, s1, _) in zip(events, events[1:]):
-        g = (t1 - t0).total_seconds()
-        if g > gap_max:
-            breaks.append((t0, t1, g))
-            sittings.append((sit_start, t0))
-            sit_start = t1
-        else:
-            active[s1 or s0] = active.get(s1 or s0, 0) + g  # a gap belongs to the stage of the event that ends it
-    sittings.append((sit_start, events[-1][0]))
-
-rows = []
-for st in ORDER + [None]:
-    act = active.get(st, 0)
-    run = sum((e - s).total_seconds() for s, e in ai.get(st, []))
-    if act or run:
-        act = max(act, run)
-        rows.append({"stage": st or "unassigned", "active_s": round(act), "ai_runs_s": round(run),
-                     "human_and_main_s": round(act - run), "runs": len(ai.get(st, []))})
-tot = {k: sum(r[k] for r in rows) for k in ("active_s", "ai_runs_s", "human_and_main_s")}
-span = (events[-1][0] - events[0][0]).total_seconds() if events else 0
-
-clock_s, open_in = 0, None
-for t, kind in clock:
-    if kind == "in":
-        open_in = t
-    elif kind == "out" and open_in:
-        clock_s += (t - open_in).total_seconds()
-        open_in = None
-
-coverage = {"activity_log_from": next((e.get("ts") for e in L("activity.jsonl")), None),
-            "first_event": events[0][0].isoformat() if events else None}
-out = {"break_minutes": a.break_minutes, "stages": rows, "total": tot, "calendar_span_s": round(span),
-       "breaks": [{"from": f.isoformat(), "to": t.isoformat(), "s": round(g)} for f, t, g in breaks],
-       "sittings": len(sittings), "manual_clock_s": round(clock_s) if clock else None,
-       "manual_clock_open": bool(open_in), "coverage": coverage}
-
+out = compute(p, a.break_minutes)
 if a.json:
     print(json.dumps(out, indent=2))
     sys.exit(0)
 
+rows, tot = out["stages"], out["total"]
 R = ["# Time", "",
-     f"Active time from the logs. A gap over {a.break_minutes:g} minutes between two logged events counts as a break "
-     "and is left out. *AI runs* is subagent time; *human and main session* is the rest of the active time "
-     "(reading, deciding, iterating, and the main session's own replies).", "",
-     "| Stage | Active | AI runs | Human and main session | Runs |", "|---|---|---|---|---|"]
+     f"Active time from the logs. A gap over {a.break_minutes:g} minutes between two logged events is a break and is "
+     "left out, unless an agent run covers it. *AI runs* is the time at least one subagent was running; *agent time* "
+     "adds up parallel runs; *human and main session* is the rest of the active time (reading, deciding, iterating, "
+     "and the main session's own work).", "",
+     "| Stage | Active | AI runs | Agent time | Human and main session | Runs |", "|---|---|---|---|---|---|"]
 for r in rows:
-    R.append(f"| {r['stage']} | {hm(r['active_s'])} | {hm(r['ai_runs_s'])} | {hm(r['human_and_main_s'])} | {r['runs']} |")
-R.append(f"| **Total** | **{hm(tot['active_s'])}** | **{hm(tot['ai_runs_s'])}** | **{hm(tot['human_and_main_s'])}** | |")
-R += ["", f"Calendar span from first to last event: {hm(span)}, in {len(sittings)} sitting(s); "
-      f"{len(breaks)} break(s) left out."]
-if breaks:
+    R.append(f"| {r['stage']} | {hm(r['active_s'])} | {hm(r['ai_runs_s'])} | {hm(r['agent_time_s'])} | "
+             f"{hm(r['human_and_main_s'])} | {r['runs']} |")
+R.append(f"| **Total** | **{hm(tot['active_s'])}** | **{hm(tot['ai_runs_s'])}** | **{hm(tot['agent_time_s'])}** | "
+         f"**{hm(tot['human_and_main_s'])}** | |")
+R += ["", f"Calendar span from first to last event: {hm(out['calendar_span_s'])}, in {out['sittings']} sitting(s); "
+      f"{len(out['breaks'])} break(s) left out."]
+if out["breaks"]:
     R += ["", "| Break from (UTC) | to | Length |", "|---|---|---|"]
-    R += [f"| {f.isoformat()} | {t.isoformat()} | {hm(g)} |" for f, t, g in breaks]
-if clock:
-    R += ["", f"Manual clock (tl-clock in/out): {hm(clock_s)}" + (" (one sitting still open)" if open_in else "")
+    R += [f"| {b['from']} | {b['to']} | {hm(b['s'])} |" for b in out["breaks"]]
+if out["manual_clock_s"] is not None:
+    R += ["", f"Manual clock (tl-clock in/out): {hm(out['manual_clock_s'])}"
+          + (" (one sitting still open)" if out["manual_clock_open"] else "")
           + f". Logged active time: {hm(tot['active_s'])}. The difference is time the logs cannot see "
           "(before the first event or after the last event of a sitting) or a clock mark that was forgotten."]
 R += ["", "## What these figures cannot show",
@@ -152,9 +48,8 @@ R += ["", "## What these figures cannot show",
       "manual clock was used.",
       "- A break shorter than the threshold counts as active; a long stretch of thinking without any message counts "
       "as a break.",
-      "- Human messages and main-session replies are logged from "
-      + (coverage["activity_log_from"] or "never (no activity log yet)")
-      + "; before that, only subagent runs and decisions mark activity."]
+      "- Activity is logged from " + (out["coverage"]["activity_log_from"] or "never (no activity log yet)")
+      + "; run `tl-log-run --backfill` to recover it from the session transcripts."]
 text = "\n".join(R) + "\n"
 os.makedirs(os.path.join(p, "logs"), exist_ok=True)
 open(os.path.join(p, "logs", "TIME.md"), "w").write(text)

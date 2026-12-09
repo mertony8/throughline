@@ -8,11 +8,12 @@ or token figures, so this reads the subagent's own transcript that Claude Code k
 
 Hook mode (PostToolUse on Agent|Task|Skill, JSON on stdin): logs every Throughline subagent of the current session
 not logged yet, or grown since it was logged. Silent and non-blocking outside a Throughline project.
-`tl-log-run --backfill [--dir <transcripts dir>]`: does the same for every past session of this project, for
-projects that ran before this logging worked."""
+`tl-log-run --backfill [--dir <transcripts dir>]`: does the same for every past session of this project, and adds
+the main session's activity to logs/activity.jsonl (the minute of each human message and of each minute the main
+session worked; timestamps only), so time and cost figures do not depend on the hooks having been loaded."""
 import datetime, glob, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _tl_common import append_jsonl, find_project, read_runs
+from _tl_common import append_jsonl, find_project, read_jsonl, read_runs
 
 PAUSE = 30 * 60  # a gap inside one subagent transcript longer than this (a resumed agent) is not run time
 
@@ -78,6 +79,33 @@ def log_session(proj, session_dir, source):
     return len(new)
 
 
+def log_activity(proj, session_file):
+    """Minutes with main-session records -> activity events (prompt or work), skipping minutes already logged."""
+    path = os.path.join(proj, "logs", "activity.jsonl")
+    have = {str(e.get("ts", ""))[:16] for e in read_jsonl(path)}
+    minutes = {}
+    for line in open(session_file, errors="ignore"):
+        try:
+            o = json.loads(line)
+        except ValueError:
+            continue
+        t = ts(o.get("timestamp"))
+        if not t or o.get("isSidechain"):
+            continue
+        key = t.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M")
+        c = (o.get("message") or {}).get("content") if isinstance(o.get("message"), dict) else None
+        human = o.get("type") == "user" and not o.get("isMeta") and (
+            isinstance(c, str) or (isinstance(c, list) and any(isinstance(b, dict) and b.get("type") == "text" for b in c)))
+        minutes[key] = "prompt" if human or minutes.get(key) == "prompt" else "work"
+    n = 0
+    for key in sorted(minutes):
+        if key not in have:
+            append_jsonl(path, {"ts": key + ":00+00:00", "event": minutes[key], "session": os.path.basename(session_file)[:-6],
+                                "stage": None, "source": "backfill"})
+            n += 1
+    return n
+
+
 def transcripts_dir(proj):
     base = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.expanduser("~/.claude")
     return os.path.join(base, "projects", re.sub(r"[^A-Za-z0-9]", "-", os.path.abspath(proj)))
@@ -91,8 +119,9 @@ if __name__ == "__main__":
         d = sys.argv[sys.argv.index("--dir") + 1] if "--dir" in sys.argv else transcripts_dir(proj)
         sessions = [s for s in glob.glob(os.path.join(d, "*")) if os.path.isdir(os.path.join(s, "subagents"))]
         n = sum(log_session(proj, s, "backfill") for s in sessions)
-        print(f"{n} run(s) added from {len(sessions)} session(s) in {d}")
-        if n:
+        acts = sum(log_activity(proj, f) for f in glob.glob(os.path.join(d, "*.jsonl")))
+        print(f"{n} run(s) and {acts} activity minute(s) added from {d}")
+        if n or acts:
             from _tl_status import refresh
             refresh(proj)
     else:

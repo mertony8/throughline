@@ -19,6 +19,7 @@ ap.add_argument("--evidence", nargs="*", default=[])
 ap.add_argument("--proposed-by", required=True)
 ap.add_argument("--decided-by", required=True, choices=["human", "ai"])
 ap.add_argument("--ai-overridden", action="store_true")
+ap.add_argument("--ai-recommended", help="what the AI recommended, word for word")
 ap.add_argument("--irreversible", action="store_true")
 ap.add_argument("--revisit-when")
 ap.add_argument("--supersedes")
@@ -27,11 +28,15 @@ ap.add_argument("--log", help="log file (default: <project>/logs/decisions.jsonl
 a = ap.parse_args()
 if a.type == "ai-error" and not all([a.what_was_wrong, a.how_detected, a.fix]):
     sys.exit("ai-error decisions need --what-was-wrong, --how-detected and --fix.")
+if a.ai_overridden and not a.proposed_by.startswith("ai"):
+    sys.exit("--ai-overridden means the human chose differently from an AI proposal; this one was proposed by "
+             f"{a.proposed_by}. Drop the flag.")
 log = a.log or os.path.join(require_project(), "logs", "decisions.jsonl")
 n = len(read_jsonl(log)) + 1
 entry = {"id": f"D-{n:03d}", "ts": now(), "stage": a.stage, "type": a.type, "title": a.title,
          "options": a.options, "chosen": a.chosen, "rationale": a.rationale, "evidence": a.evidence,
-         "proposed_by": a.proposed_by, "decided_by": a.decided_by, "ai_overridden": a.ai_overridden,
+         "proposed_by": a.proposed_by, "decided_by": a.decided_by, "ai_recommended": a.ai_recommended,
+         "ai_overridden": a.ai_overridden,
          "ai_error": ({"what_was_wrong": a.what_was_wrong, "how_detected": a.how_detected, "fix": a.fix,
                        "prevention": a.prevention} if a.type == "ai-error" else None),
          "reversible": not a.irreversible, "revisit_when": a.revisit_when, "supersedes": a.supersedes}

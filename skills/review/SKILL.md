@@ -32,5 +32,12 @@ Checks ran and are reported verbatim; every finding has evidence and severity.
 ## Review page
 In `review.json`, use: `glance`: findings by severity, trace gaps; `cards` grouped by severity; `decide`: accept, fix or defer.
 
+## Re-review after a fix round
+When the gate sends findings back for fixing, the fix round ends with this stage again on the new version, not with
+the fixer's own change table: re-run `tl-trace-check` and the accessibility check, and mark each earlier finding
+`closed` (with the evidence that shows it), `still open` or `regressed`. Write it as the next version of
+`09-review/findings.md`. A finding is closed only by this re-review.
+
 ## Human gate (handled by the main session, not by you)
-Accept / fix / defer each finding (decision per P0/P1). Fix loops capped by `max_auto_fix_loops`.
+Accept / fix / defer each finding (decision per P0/P1). Fix loops capped by `max_auto_fix_loops`; every loop ends
+with the re-review above before the gate is asked again.

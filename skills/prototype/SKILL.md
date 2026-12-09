@@ -29,7 +29,9 @@ Approved states, edge cases, copy deck, `PROJECT.md`, the `design_system` sectio
      `04b-visual/visual-language.md`. No colour, size or spacing value outside the token file.
 2. Implement each state; add a state switcher for states that need data conditions.
 3. Load all visible strings from the copy deck by key.
-4. Write `07-prototype/trace.json` (state -> route/component); run `tl-trace-check --stage prototype`.
+4. Write `07-prototype/trace.json`: `{"states": [{"id": "ST-n", "route": ..., "component": ..., "r_ids": [...]}]}`, with
+   `r_ids` copied from the state's `r_ids` in `05-spec/states.yaml`; run `tl-trace-check --stage prototype` (it
+   compares the two sets per state).
 5. Run the app locally and record the preview command. Prepare, but do not run, the deploy command for the
    chosen host: publishing needs the user's explicit yes in the main session.
 

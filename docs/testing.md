@@ -37,6 +37,9 @@ it asks your manual baseline before any AI output, without example numbers. Open
 
 | 14 | Send a message, stop for over 30 minutes, send another; then `tl-time` | `logs/activity.jsonl` has timestamps and stages but no message text; `logs/TIME.md` lists the pause as a break, and the active total is less than the calendar span |
 
+| 15 | Open `STATUS.html`, press the sun/moon button | Stage dots grouped by phase with the current stage highlighted, platform chip with icon, tiles for active time, runs and cost, decisions, AI errors and open questions; the theme switches and stays after the 20-second refresh |
+| 16 | Run a stage after `claude plugin list` shows an older version | STATUS marks the stage "No agent run logged" and the orchestrator says to update the plugin and open a new session |
+
 ## Report back
 - Which checks failed, with the exact error text.
 - The contents of `logs/runs.jsonl`.

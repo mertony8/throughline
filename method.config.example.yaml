@@ -4,6 +4,7 @@
 project:
   id: example-project          # short slug, used in logs
   title: TBD                   # one line: what is being designed (shown on STATUS.html)
+  platform: TBD                # mobile-app, web-app, website, desktop, tablet, wearable, responsive, other (comma-separated)
   method_version: 0.1.0        # Throughline version this project is pinned to
 
 language:

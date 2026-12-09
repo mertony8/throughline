@@ -3,6 +3,35 @@
 All notable changes to Throughline. Versions follow SemVer. Skill changes also get a `skill-change` decision in
 `decisions/method-decisions.jsonl`.
 
+## [0.10.0] - 2026-12-09
+### Added
+- **STATUS.html redesign.** A journey strip of stage dots grouped by phase (Understand, Shape, Build and check, Hand
+  off), each with its own icon, a check or attention badge and its state; the current stage pulses and every dot
+  links to its row. The project's platform (new `project.platform`: mobile app, web app, website, desktop, tablet,
+  wearable, responsive, other) shows as icon chips next to the design system, stack and profile. Tiles show active
+  time, agent runs with estimated cost, decisions (and how many differ from the AI's proposal), AI errors caught
+  and open questions. A light/dark switch sits top right and remembers the choice. The plugin version is in the
+  footer. Onboarding asks the platform.
+- Each stage row warns "No agent run logged" when a finished stage has no subagent run: the stage ran in the main
+  session (wrong model, no time or token record).
+- `tl-log-run --backfill` also recovers main-session activity (the minute of each message and of each working
+  minute, timestamps only) from the session transcripts.
+- `tl-log-decision --ai-recommended`, and a refusal of `--ai-overridden` on a human-proposed option.
+### Fixed
+- Stages ran in the main session when the session loaded an outdated plugin version, so S6 v1, S7 on day two, the
+  S8 personas, S9 and S10 had no subagent, no routed model and no logs in the pilot project. The orchestrator
+  now checks after every stage and at every gate (after a backfill) and asks for an update and a new session.
+- `tl-time`: a long agent run with nothing else logged is active time, not a break; AI time is wall-clock time
+  while any agent ran (parallel runs are shown separately as agent time). The calculation moved to `_tl_time.py`.
+- Run log: lines from hooks before 0.9 (launch records, last-request tokens) are dropped once transcript-based lines
+  exist, so run counts and costs are not doubled.
+- A stage without a gate (S3) shows as done once a later stage has started. Open questions count only stages
+  that are not finished; questions left in finished stages are counted apart.
+- `tl-trace-check` compares the requirement ids of each state in `trace.json` with `states.yaml` (it only checked
+  that the state was present). The prototype skill defines the `trace.json` shape.
+### Changed
+- S9 review: a fix round ends with a re-review of the new version that closes, keeps or reopens each finding.
+
 ## [0.9.0] - 2026-12-07
 ### Fixed
 - **Run logging never fired for stages.** Stages run as forked skills (the Skill tool), and the hook listened to
