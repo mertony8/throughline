@@ -8,15 +8,19 @@ Per stage: active time, of which AI runs (wall-clock time while at least one sub
 reading, deciding and iterating, plus the main session's own work). The calculation is in _tl_time.py."""
 import argparse, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _tl_common import require_project
+from _tl_common import parse_ts, require_project
 from _tl_time import compute, hm
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--break-minutes", type=float, default=30)
 ap.add_argument("--json", action="store_true")
+ap.add_argument("--as-of", help="ISO time: only log entries up to it (printed, logs/TIME.md is not rewritten)")
 a = ap.parse_args()
 p = require_project()
-out = compute(p, a.break_minutes)
+until = parse_ts(a.as_of) if a.as_of else None
+if a.as_of and not until:
+    sys.exit(f"Not an ISO time: {a.as_of}")
+out = compute(p, a.break_minutes, until)
 if a.json:
     print(json.dumps(out, indent=2))
     sys.exit(0)
@@ -51,6 +55,7 @@ R += ["", "## What these figures cannot show",
       "- Activity is logged from " + (out["coverage"]["activity_log_from"] or "never (no activity log yet)")
       + "; run `tl-log-run --backfill` to recover it from the session transcripts."]
 text = "\n".join(R) + "\n"
-os.makedirs(os.path.join(p, "logs"), exist_ok=True)
-open(os.path.join(p, "logs", "TIME.md"), "w").write(text)
+if not until:
+    os.makedirs(os.path.join(p, "logs"), exist_ok=True)
+    open(os.path.join(p, "logs", "TIME.md"), "w").write(text)
 print(text)

@@ -5,6 +5,8 @@ project:
   id: example-project          # short slug, used in logs
   title: TBD                   # short name of what is being designed, ideally under 60 characters (STATUS.html heading)
   description: ""              # optional: one or two sentences on what it is and for whom (shown under the heading)
+  milestone: ""                # optional ISO time, e.g. when the work was submitted; STATUS shows active time up to it
+  milestone_label: ""          # optional name for it, e.g. Submitted
   platform: TBD                # mobile-app, web-app, website, desktop, tablet, wearable, responsive, other (comma-separated)
   method_version: 0.1.0        # Throughline version this project is pinned to
 

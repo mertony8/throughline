@@ -9,6 +9,7 @@ import hashlib, json, os, re, sys
 
 CODE = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".vue", ".svelte", ".css", ".scss", ".py", ".html"}
 SKIP_DIRS = {"node_modules", "dist", "build", ".git", ".throughline", "coverage", "__pycache__", ".next", ".vite", "generated"}
+GENERATED_PAGES = {"review.html", "STATUS.html"}
 MAX_COMMENT_SHARE = 0.10
 TRIVIAL = re.compile(r"^[\s{}()\[\];,<>/]*$")
 
@@ -17,7 +18,7 @@ def code_files(root):
     for d, dirs, files in os.walk(root):
         dirs[:] = sorted(x for x in dirs if x not in SKIP_DIRS)
         for f in sorted(files):
-            if os.path.splitext(f)[1] in CODE and not f.endswith((".min.js", ".min.css")):
+            if os.path.splitext(f)[1] in CODE and not f.endswith((".min.js", ".min.css")) and f not in GENERATED_PAGES:
                 yield os.path.join(d, f)
 
 

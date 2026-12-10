@@ -4,7 +4,7 @@
 From a brief and raw research to a checked, clickable prototype and engineering notes. AI agents do the stage
 work, each on its own model; you decide at every gate; every decision, override and AI mistake is logged.
 
-![version 0.12.0](https://img.shields.io/badge/version-0.12.0-4f46e5) ![MIT licence](https://img.shields.io/badge/licence-MIT-15803d) ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-14161a)
+![version 0.13.0](https://img.shields.io/badge/version-0.13.0-4f46e5) ![MIT licence](https://img.shields.io/badge/licence-MIT-15803d) ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-14161a)
 
 ![The Throughline workflow: brief and research go through four phases of stages, each run by its own agent and model, with a decision gate after most stages, to a clickable prototype and engineering notes. A decision log, a trace chain and a status page run underneath.](docs/images/throughline-flow.svg)
 
@@ -121,13 +121,13 @@ routing and automatic logging are Claude Code features today.
 | `tl-redact` | Deterministic redaction of listed terms into `inputs/redacted/` |
 | `tl-log-decision` | Append a decision (incl. `ai-error`) to `logs/decisions.jsonl` |
 | `tl-approve` | Mark an artifact approved at a human gate |
-| `tl-status` | Stage states, pending gate, decisions; rewrites `STATUS.html` |
+| `tl-status` | Stage states, pending gate, decisions; rewrites `STATUS.html`. `--as-of <time> --label <name>` writes a fixed snapshot of the logs up to that time (for example as submitted) |
 | `tl-trace-check` | Requirement → state → copy → prototype coverage |
 | `tl-render-logs` | `DECISIONS.md` and `RUNS.md` from the logs |
 | `tl-check-public` | Block client terms from this public repo before publishing |
 | `tl-log-run` | Hook: one line per Throughline subagent run in `logs/runs.jsonl` (time and all tokens by model, from the subagent's transcript); `--backfill` recovers runs and main-session activity from the session transcripts when the hooks were not loaded |
 | `tl-log-activity` | Hook: a timestamp per human message and per main-session reply in `logs/activity.jsonl` (never the text) |
-| `tl-time` | Active time per stage (AI runs vs human and main session), breaks over 30 min left out; writes `logs/TIME.md` |
+| `tl-time` | Active time per stage (AI runs vs human and main session), breaks over 30 min left out; writes `logs/TIME.md`; `--as-of <time>` prints the figures up to that time |
 | `tl-clock` | Optional manual `in` / `out` marks for the time count |
 | `tl-code-check` | Lines, comment share and duplicated blocks in the code a stage wrote (S1, S7, S9 use it) |
 | `tl-heuristic-check` | Coverage of Nielsen's ten heuristics (HE-1 to HE-10) in the S9 findings |

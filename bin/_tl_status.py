@@ -1,6 +1,6 @@
 """Project status model + renderers (text and a self-contained STATUS.html). Standard library only."""
 import html, json, os, re
-from _tl_common import PLUGIN_ROOT, now, read_frontmatter, read_jsonl, read_runs, run_cost
+from _tl_common import PLUGIN_ROOT, now, parse_ts, read_frontmatter, read_jsonl, read_runs, run_cost
 from _tl_md import inline
 
 # id, folder, has_gate, {lang: (name, what you decide at the gate)}
@@ -43,7 +43,7 @@ UI = {
            "ai_errors": "AI errors caught", "of": "of", "review_page": "Review", "open_review": "Open the review",
            "journey": "Journey", "active": "Active time", "runs_cost": "Agent runs", "est": "est.", "overridden": "overridden",
            "open_now": "open now", "in_approved": "in finished stages", "no_run": "No agent run logged: did this stage run in the main session?",
-           "theme": "Switch light or dark", "dec_tile": "Decisions", "stack": "Stack", "platform": "Platform", "stages_done": "stages done",
+           "theme": "Switch light or dark", "dec_tile": "Decisions", "stack": "Stack", "platform": "Platform", "stages_done": "stages done", "as_of": "Snapshot", "logs_until": "Logs up to",
            "phases": ["Understand", "Shape", "Build and check", "Hand off"],
            "short": {"S0": "Intake", "S1": "Data", "S2": "Synthesis", "S3": "Explore", "S4": "Choose", "S4b": "Visual",
                      "S5": "Flows", "S6": "Copy", "S7": "Prototype", "S8": "Pre-test", "S9": "Review", "S10": "Handoff", "S11": "Retro"},
@@ -59,7 +59,7 @@ UI = {
            "ai_errors": "Yakalanan AI hataları", "of": "/", "review_page": "İnceleme", "open_review": "İncelemeyi aç",
            "journey": "Yolculuk", "active": "Aktif süre", "runs_cost": "Agent çalışmaları", "est": "tahmini", "overridden": "AI'den farklı",
            "open_now": "şu an açık", "in_approved": "biten aşamalarda", "no_run": "Agent çalışması kaydı yok: bu aşama ana oturumda mı çalıştı?",
-           "theme": "Açık ya da koyu tema", "dec_tile": "Kararlar", "stack": "Teknoloji", "platform": "Platform", "stages_done": "aşama tamam",
+           "theme": "Açık ya da koyu tema", "dec_tile": "Kararlar", "stack": "Teknoloji", "platform": "Platform", "stages_done": "aşama tamam", "as_of": "Anlık görüntü", "logs_until": "Kayıtlar şu ana kadar",
            "phases": ["Anla", "Şekillendir", "Kur ve kontrol et", "Teslim et"],
            "short": {"S0": "Başlangıç", "S1": "Veri", "S2": "Sentez", "S3": "Keşif", "S4": "Seçim", "S4b": "Görsel dil",
                      "S5": "Akışlar", "S6": "Metinler", "S7": "Prototip", "S8": "Ön test", "S9": "İnceleme", "S10": "Teslim", "S11": "Retro"},
@@ -133,7 +133,7 @@ def plugin_version():
         return "?"
 
 
-def model(p):
+def model(p, until=None):
     cfg = read_config(p)
     rows = []
     for sid, folder, has_gate, names in STAGES:
@@ -162,8 +162,8 @@ def model(p):
             for line in open(os.path.join(p, a["path"]), errors="ignore"):
                 for q in re.findall(r"\[NEEDS CLARIFICATION:?\s*([^\]]*)\]", line):
                     questions.append((a["path"], q.strip(), r["id"], r["state"] not in ("done", "off")))
-    decisions = read_jsonl(os.path.join(p, "logs", "decisions.jsonl"))
-    runs = read_runs(p)
+    decisions = read_jsonl(os.path.join(p, "logs", "decisions.jsonl"), until)
+    runs = read_runs(p, until)
     logged = {(x.get("agent") or "").split(":")[-1] for x in runs}
     tracked = any(x.get("agent_id") for x in runs)
     for r in rows:
@@ -313,8 +313,14 @@ THEME_JS = ("<script>(function(){var k='tl-theme',r=document.documentElement;try
             "var n=d==='dark'?'light':'dark';r.dataset.theme=n;try{localStorage.setItem(k,n)}catch(e){}}})();</script>")
 
 
-def render_html(p):
-    m = model(p)
+def snapshot_name(label):
+    slug = re.sub(r"[^a-z0-9]+", "-", str(label).lower()).strip("-") or "snapshot"
+    return f"STATUS-{slug}.html"
+
+
+def render_html(p, until=None, label=None):
+    """STATUS.html; with `until`, a fixed snapshot of the logs up to that time in STATUS-<label>.html."""
+    m = model(p, until)
     lang = ui_lang(m["cfg"])
     t, e = UI[lang], html.escape
     cfg = m["cfg"]
@@ -378,9 +384,12 @@ def render_html(p):
     # Tiles.
     try:
         from _tl_time import compute, hm
-        tm = compute(p)
+        tm = compute(p, until=until)
         active = hm(tm["total"]["active_s"]) if tm["total"]["active_s"] else "–"
-        ai_part = hm(tm["total"]["ai_runs_s"])
+        ai_part = f"AI: {hm(tm['total']['ai_runs_s'])}"
+        mark = parse_ts(proj.get("milestone"))
+        if mark and not until:
+            ai_part += f" · {proj.get('milestone_label') or mark.date()}: {hm(compute(p, until=mark)['total']['active_s'])}"
     except Exception:
         active, ai_part = "–", "–"
     costs = [run_cost(r) for r in m["runs"]]
@@ -389,7 +398,7 @@ def render_html(p):
     over = sum(1 for d in m["decisions"] if d.get("ai_overridden"))
     open_q = [q for q in m["questions"] if q[3]]
     tiles = [
-        ("clock", t["active"], active, f"AI: {ai_part}", ""),
+        ("clock", t["active"], active, ai_part, ""),
         ("bot", t["runs_cost"], str(len(m["runs"])), f"≈ USD {cost:.0f} {t['est']}" if cost else "", ""),
         ("check", t["dec_tile"], str(len(m["decisions"])),
          f"{over} {t['overridden']}" if over else "", "good"),
@@ -453,9 +462,13 @@ def render_html(p):
                        f"<td>{v[3]:.2f}</td></tr>" for k, v in agg.items())
     table = lambda head, rows: (f"<table><thead><tr>{''.join(f'<th>{h}</th>' for h in head)}</tr></thead><tbody>{rows}</tbody></table>"
                                 if rows else f"<p class='meta'>{t['none']}</p>")
+    stamp = until.strftime("%Y-%m-%d %H:%M UTC") if until else ""
+    kicker = f" · {t['as_of']}: {e(label or stamp)}" if until else ""
+    refresh_tag = "" if until else '<meta http-equiv="refresh" content="20">'
+    foot = f"{t['logs_until']}: {stamp}" if until else f"{t['updated']}: {now()}"
     doc = f"""<!DOCTYPE html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="refresh" content="20"><title>{e(title)} · {t['title']}</title>{THEME_JS}<style>{CSS}</style></head><body><main>
-<div class="top"><div><div class="kicker"><span class="logo">{icon("S5")}</span>Throughline · {t['title']}</div>
+{refresh_tag}<title>{e(title)} · {t['title']}</title>{THEME_JS}<style>{CSS}</style></head><body><main>
+<div class="top"><div><div class="kicker"><span class="logo">{icon("S5")}</span>Throughline · {t['title']}{kicker}</div>
 <h1>{e(title)}</h1>{lede}<div class="chips">{''.join(chips)}</div></div>
 <button class="theme" type="button" onclick="tlTheme()" title="{t['theme']}" aria-label="{t['theme']}"><span class="sun">{icon("sun")}</span><span class="moon">{icon("moon")}</span></button></div>
 <section class="card journey" aria-labelledby="jh"><div class="journey-head"><h2 id="jh">{t['journey']}</h2>
@@ -467,9 +480,9 @@ def render_html(p):
 <details class="sec"{' open' if open_q else ''}><summary>{t['questions']} ({len(open_q)} {t['open_now']})</summary>{table(['?', 'Stage', 'File'], q_rows)}</details>
 <details class="sec"><summary>{t['decisions']}</summary>{table(['ID', 'Stage', 'Type', 'Title', 'Chosen'], dec_rows)}</details>
 <details class="sec"><summary>{t['runs']}</summary>{table(['Agent', 'Model', 'Runs', 'Tokens', 'Time', 'USD (est.)'], run_rows)}</details>
-<footer><span>Throughline {e(plugin_version())}</span><span>{t['updated']}: {now()}</span></footer>
+<footer><span>Throughline {e(plugin_version())}</span><span>{foot}</span></footer>
 </main></body></html>"""
-    path = os.path.join(p, "STATUS.html")
+    path = os.path.join(p, snapshot_name(label or stamp) if until else "STATUS.html")
     open(path, "w", encoding="utf-8").write(doc)
     return path
 

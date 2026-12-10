@@ -42,6 +42,7 @@ it asks your manual baseline before any AI output, without example numbers. Open
 | 17 | `tl-config set project.description "One sentence on what it is"`, then `tl-status` | STATUS shows the sentence under the heading in smaller grey text; without it, no empty line |
 | 18 | `tl-code-check` on a folder with a copied component and a commented-out block | Exit 1; the duplicated block with both locations and the comment share are reported |
 | 19 | Run S9, then `tl-heuristic-check 09-review/findings.md`; delete one coverage row and run it again | First run: 10/10 and OK, every row with F- ids or ST- ids; second run: exit 1 naming the missing heuristic |
+| 20 | `tl-config set project.milestone <time>` and `project.milestone_label Submitted`; then `tl-status --as-of <time> --label Submitted` | STATUS.html's time tile adds "Submitted: …"; `STATUS-submitted.html` shows only runs, time, cost and decisions logged up to that time, says "Snapshot: Submitted" and does not auto-refresh |
 
 ## Report back
 - Which checks failed, with the exact error text.

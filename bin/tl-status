@@ -1,11 +1,27 @@
 #!/usr/bin/env python3
 """Show where the project stands (stages, gates, decisions) and rewrite STATUS.html.
-STATUS.html is also refreshed automatically after every stage run, approval, decision and config change."""
-import os, sys
+STATUS.html is also refreshed automatically after every stage run, approval, decision and config change.
+
+  tl-status                                            text summary and STATUS.html
+  tl-status --as-of 2026-12-09T17:10Z --label Submitted
+      a fixed snapshot of the logs up to that time (time, runs, cost, decisions) in STATUS-submitted.html;
+      stage files are read as they are now
+"""
+import argparse, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _tl_common import require_project
+from _tl_common import parse_ts, require_project
 from _tl_status import render_html, render_text
 
+ap = argparse.ArgumentParser()
+ap.add_argument("--as-of", help="ISO time (UTC if no offset): only log entries up to it")
+ap.add_argument("--label", help="name of the snapshot, shown on the page and used in the file name")
+a = ap.parse_args()
+until = parse_ts(a.as_of) if a.as_of else None
+if a.as_of and not until:
+    sys.exit(f"Not an ISO time: {a.as_of}")
 p = require_project()
-print(render_text(p))
-print("\nSTATUS.html: " + render_html(p))
+if until:
+    print("Snapshot: " + render_html(p, until=until, label=a.label))
+else:
+    print(render_text(p))
+    print("\nSTATUS.html: " + render_html(p))

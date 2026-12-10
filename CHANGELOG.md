@@ -3,6 +3,16 @@
 All notable changes to Throughline. Versions follow SemVer. Skill changes also get a `skill-change` decision in
 `decisions/method-decisions.jsonl`.
 
+## [0.13.0] - 2026-12-11
+### Added
+- Snapshots: `tl-status --as-of <time> --label <name>` writes `STATUS-<name>.html` from the logs up to that time
+  (active time, runs, cost, decisions), labelled as a snapshot and without auto-refresh, so the status as submitted
+  stays available after later rework. `tl-time --as-of <time>` prints the same figures.
+- Optional `project.milestone` and `project.milestone_label`: STATUS.html's time tile also shows active time up to the
+  milestone.
+### Fixed
+- `tl-code-check` skips generated `review.html` and `STATUS.html` pages, which it counted as duplicated code.
+
 ## [0.12.0] - 2026-12-10
 ### Added
 - `templates/heuristics.md`: Nielsen's ten usability heuristics as HE-1 to HE-10, with what to look at in a

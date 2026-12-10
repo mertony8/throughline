@@ -34,12 +34,12 @@ def require_project():
     return p
 
 
-def read_runs(p):
+def read_runs(p, until=None):
     """logs/runs.jsonl with one entry per subagent: a run logged again after it grew replaces the earlier line.
     Lines from hooks before 0.9 (no agent_id: launch records, last-request tokens) are dropped once transcript-based
     lines exist, because the backfill covers the same runs completely."""
     out, seen = [], {}
-    lines = read_jsonl(os.path.join(p, "logs", "runs.jsonl"))
+    lines = read_jsonl(os.path.join(p, "logs", "runs.jsonl"), until)
     if any(r.get("agent_id") for r in lines):
         lines = [r for r in lines if r.get("agent_id")]
     for r in lines:
@@ -65,11 +65,23 @@ def run_cost(r):
     return round(total, 4) if known else None
 
 
-def read_jsonl(path):
+def parse_ts(s):
+    try:
+        d = datetime.datetime.fromisoformat(str(s).replace("Z", "+00:00"))
+        return d if d.tzinfo else d.replace(tzinfo=datetime.timezone.utc)
+    except (TypeError, ValueError):
+        return None
+
+
+def read_jsonl(path, until=None):
+    """All lines of a JSONL log; with `until` (a datetime), only entries whose ts is at or before it."""
     if not os.path.exists(path):
         return []
     with open(path) as f:
-        return [json.loads(l) for l in f if l.strip()]
+        rows = [json.loads(l) for l in f if l.strip()]
+    if until is None:
+        return rows
+    return [r for r in rows if (parse_ts(r.get("ts")) or until) <= until]
 
 
 def append_jsonl(path, obj):

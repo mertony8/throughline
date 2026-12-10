@@ -5,21 +5,13 @@ work minutes), decisions and manual clock marks. A gap between two events counts
 break threshold or when an agent run covers it (a long run with nothing else logged is work, not a break). Every
 other gap is a break, left out and listed."""
 import datetime, os, re
-from _tl_common import read_jsonl, read_runs
+from _tl_common import parse_ts as ts, read_jsonl, read_runs
 
 AGENT_STAGE = {"tl-intake": "S0", "tl-data-prep": "S1", "tl-synthesis": "S2", "tl-explorer": "S3",
                "tl-visual": "S4b", "tl-spec": "S5", "tl-copywriter": "S6", "tl-prototyper": "S7",
                "tl-persona-builder": "S8", "tl-persona-tester": "S8", "tl-reviewer": "S9", "tl-handoff": "S10",
                "tl-retro": "S11"}  # tl-critic and tl-aggregator serve several stages: they take the stage around them
 ORDER = ["S0", "S1", "S2", "S3", "S4", "S4b", "S5", "S6", "S7", "S8", "S9", "S10", "S11"]
-
-
-def ts(s):
-    try:
-        d = datetime.datetime.fromisoformat(str(s).replace("Z", "+00:00"))
-        return d if d.tzinfo else d.replace(tzinfo=datetime.timezone.utc)
-    except (TypeError, ValueError):
-        return None
 
 
 def stage_of(s):
@@ -46,11 +38,11 @@ def union(intervals):
     return total
 
 
-def compute(p, break_minutes=30):
-    L = lambda f: read_jsonl(os.path.join(p, "logs", f))
+def compute(p, break_minutes=30, until=None):
+    L = lambda f: read_jsonl(os.path.join(p, "logs", f), until)
     gap_max = break_minutes * 60
     events, runs = [], []  # events: [time, stage or None, kind]; runs: [start, end, stage or None]
-    for r in read_runs(p):
+    for r in read_runs(p, until):
         end = ts(r.get("ts"))
         if not end:
             continue
