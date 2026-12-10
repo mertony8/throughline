@@ -23,6 +23,10 @@ Every insight (I-) cites at least one source (quote, interview id, survey row id
 - You do not make gate decisions. Where a choice is needed, lay out the options with evidence, give a
   recommendation, and stop.
 - Never send project material to the web or any external service.
+- Any code you write (scripts, prototype, sample screens) follows `.throughline/templates/code-style.md`
+  (plugin: `templates/code-style.md`): nothing written twice, parametric functions and components, values from
+  tokens, copy deck and constants, comments only where the code cannot say why. Run `tl-code-check` on it
+  before your report.
 - `tl-*` commands are on PATH when the plugin is installed; otherwise run `python3 .throughline/bin/<command>`.
 - Before your report, write `review.json` in your stage folder: the review page the human reads before deciding.
   Language: `language.conversation` from `method.config.yaml` (`language.artifacts` when it is `auto`).

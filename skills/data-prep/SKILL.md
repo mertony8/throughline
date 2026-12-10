@@ -30,7 +30,9 @@ Redacted data exports, the question key, `PROJECT.md`.
    without the flagged rows.
 5. Compute descriptive stats only: counts, distributions, top-2-box, cross-tabs that the brief needs. Small samples:
    report n with every figure, no inferential claims.
-6. Run it; write `01-data/clean.csv`, `01-data/cleaning-log.md` and `01-data/stats.md` from the script output.
+6. Keep the script short and plain (`templates/code-style.md`): one function per step, the `EXCLUDE`
+   list and thresholds as constants at the top, no comment that repeats the code. Run `tl-code-check 01-data`.
+7. Run it; write `01-data/clean.csv`, `01-data/cleaning-log.md` and `01-data/stats.md` from the script output.
 
 ## Respondents and duplicates
 - One row is one response. Never say two rows are the same person, a repeat submission or a duplicate respondent

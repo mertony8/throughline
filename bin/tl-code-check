@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""Measure the code a stage wrote: lines, comment share and duplicated blocks.
+
+  tl-code-check 07-prototype            text summary, exit 1 when something is flagged
+  tl-code-check 07-prototype --json     the same as JSON
+  tl-code-check 07-prototype --window 8 a duplicated block is at least 8 matching lines (default 6)
+"""
+import hashlib, json, os, re, sys
+
+CODE = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".vue", ".svelte", ".css", ".scss", ".py", ".html"}
+SKIP_DIRS = {"node_modules", "dist", "build", ".git", ".throughline", "coverage", "__pycache__", ".next", ".vite", "generated"}
+MAX_COMMENT_SHARE = 0.10
+TRIVIAL = re.compile(r"^[\s{}()\[\];,<>/]*$")
+
+
+def code_files(root):
+    for d, dirs, files in os.walk(root):
+        dirs[:] = sorted(x for x in dirs if x not in SKIP_DIRS)
+        for f in sorted(files):
+            if os.path.splitext(f)[1] in CODE and not f.endswith((".min.js", ".min.css")):
+                yield os.path.join(d, f)
+
+
+BLOCKS = {"/*": "*/", "<!--": "-->"}
+
+
+def comment_flags(lines, ext):
+    if ext == ".py":
+        return [l.strip().startswith("#") and not (n == 0 and l.startswith("#!")) for n, l in enumerate(lines)]
+    open_block, flags = None, []
+    for raw in lines:
+        s = raw.strip()
+        opener = next((o for o in BLOCKS if s.startswith(o)), None)
+        if open_block:
+            flags.append(True)
+            open_block = None if BLOCKS[open_block] in s else open_block
+        elif opener:
+            flags.append(True)
+            open_block = None if BLOCKS[opener] in s[len(opener):] else opener
+        else:
+            flags.append(s.startswith("//"))
+    return flags
+
+
+def windows(path, lines, flags, size):
+    kept = [(n + 1, re.sub(r"\s+", " ", l.strip())) for n, l in enumerate(lines)
+            if l.strip() and not flags[n] and not TRIVIAL.match(l)]
+    for i in range(len(kept) - size + 1):
+        chunk = kept[i:i + size]
+        key = hashlib.sha1("\n".join(t for _, t in chunk).encode()).hexdigest()
+        yield key, (path, i, chunk[0][0], chunk[-1][0])
+
+
+def duplicated_blocks(spots):
+    by_key = {}
+    for key, loc in spots:
+        by_key.setdefault(key, []).append(loc)
+    dup = {(loc[0], loc[1]): (key, loc) for key, locs in by_key.items() if len(locs) > 1 for loc in locs}
+    blocks, seen = [], set()
+    for (path, i), (key, loc) in sorted(dup.items()):
+        if (path, i) in seen:
+            continue
+        j = i
+        while (path, j + 1) in dup:
+            j += 1
+        other = next(l for l in by_key[key] if l != loc)
+        seen.update((path, k) for k in range(i, j + 1))
+        seen.update((other[0], k) for k in range(other[1], other[1] + j - i + 1))
+        blocks.append({"at": f"{path}:{loc[2]}-{dup[(path, j)][1][3]}", "also_at": f"{other[0]}:{other[2]}"})
+    return blocks
+
+
+def measure(root, size):
+    totals, spots, files = {"code": 0, "comment": 0}, [], 0
+    for path in code_files(root):
+        lines = open(path, encoding="utf-8", errors="replace").read().split("\n")
+        flags = comment_flags(lines, os.path.splitext(path)[1])
+        rel = os.path.relpath(path, root)
+        nonblank = [f for l, f in zip(lines, flags) if l.strip()]
+        totals["code"] += len(nonblank)
+        totals["comment"] += sum(nonblank)
+        spots.extend(windows(rel, lines, flags, size))
+        files += 1
+    blocks = duplicated_blocks(spots)
+    share = totals["comment"] / totals["code"] if totals["code"] else 0.0
+    return {"folder": root, "files": files, "lines": totals["code"], "comment_lines": totals["comment"],
+            "comment_share": round(share, 3), "duplicated_blocks": blocks, "window": size,
+            "flags": [f for f, bad in (("comments", share > MAX_COMMENT_SHARE), ("duplicates", bool(blocks))) if bad]}
+
+
+def report(r):
+    print(f"{r['files']} files, {r['lines']} non-blank lines, {r['comment_lines']} comment lines "
+          f"({r['comment_share']:.0%}; flagged above {MAX_COMMENT_SHARE:.0%}).")
+    print(f"{len(r['duplicated_blocks'])} duplicated block(s) of {r['window']}+ matching lines.")
+    for b in r["duplicated_blocks"][:30]:
+        print(f"  {b['at']}  also at {b['also_at']}")
+    print("OK" if not r["flags"] else "Flagged: " + ", ".join(r["flags"]))
+
+
+args = [a for a in sys.argv[1:] if not a.startswith("--")]
+if not args or not os.path.isdir(args[0]):
+    sys.exit(__doc__)
+size = int(sys.argv[sys.argv.index("--window") + 1]) if "--window" in sys.argv else 6
+args = [a for a in args if a != str(size)]
+result = measure(args[0], size)
+print(json.dumps(result, indent=2)) if "--json" in sys.argv else report(result)
+sys.exit(1 if result["flags"] else 0)

@@ -21,7 +21,10 @@ Prototype, trace.json, approved S2-S6 artifacts, S8 aggregate if present.
 1. Run `tl-trace-check` (all stages) and report as is.
 2. Run the automated accessibility check against the preview and report as is.
 3. Heuristic review per state; cross-reference S8 findings.
-4. Write findings F-n with evidence, severity P0-P3, affected ids, proposed fix.
+4. Code quality: run `tl-code-check 07-prototype` and report its numbers as is. Each duplicated block, a comment
+   share over 10%, literal colours or strings that bypass the tokens or the copy deck, and commented-out code is
+   a finding (usually P2-P3; P1 when it makes a state or string drift from the spec).
+5. Write findings F-n with evidence, severity P0-P3, affected ids, proposed fix.
 
 ## Outputs
 `09-review/findings.md`, each with the frontmatter from `.throughline/templates/artifact-frontmatter.md` and `status: draft`.

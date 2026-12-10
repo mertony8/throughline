@@ -39,6 +39,8 @@ it asks your manual baseline before any AI output, without example numbers. Open
 
 | 15 | Open `STATUS.html`, press the sun/moon button | Stage dots grouped by phase with the current stage highlighted, platform chip with icon, tiles for active time, runs and cost, decisions, AI errors and open questions; the theme switches and stays after the 20-second refresh |
 | 16 | Run a stage after `claude plugin list` shows an older version | STATUS marks the stage "No agent run logged" and the orchestrator says to update the plugin and open a new session |
+| 17 | `tl-config set project.description "One sentence on what it is"`, then `tl-status` | STATUS shows the sentence under the heading in smaller grey text; without it, no empty line |
+| 18 | `tl-code-check` on a folder with a copied component and a commented-out block | Exit 1; the duplicated block with both locations and the comment share are reported |
 
 ## Report back
 - Which checks failed, with the exact error text.

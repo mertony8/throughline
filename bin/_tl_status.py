@@ -241,6 +241,7 @@ CSS = (":root{" + LIGHT + "}:root[data-theme=dark]{" + DARK + "}@media (prefers-
        + DARK + "}}" + """
 *{box-sizing:border-box}html{color-scheme:light dark}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 main{max-width:1040px;margin:0 auto;padding:28px 20px 64px}h1{font-size:28px;line-height:1.2;margin:2px 0 10px;letter-spacing:-.01em}
+.lede{margin:-4px 0 12px;max-width:68ch;color:var(--muted);font-size:15px;line-height:1.5}
 h2{font-size:17px;margin:34px 0 12px}a{color:var(--accent)}code{background:var(--soft);padding:1px 6px;border-radius:5px;font-size:13px}
 svg{width:18px;height:18px;flex:none}.meta{color:var(--muted);font-size:13px}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
@@ -319,6 +320,8 @@ def render_html(p):
     cfg = m["cfg"]
     proj = cfg.get("project") or {}
     title = proj.get("title") or proj.get("id") or "Throughline"
+    desc = str(proj.get("description") or "").strip()
+    lede = f'<p class="lede">{e(desc)}</p>' if desc else ""
     byid = {r["id"]: r for r in m["rows"]}
     enabled = [r for r in m["rows"] if r["state"] != "off"]
     done = sum(1 for r in enabled if r["state"] in ("done", "drafted"))
@@ -453,7 +456,7 @@ def render_html(p):
     doc = f"""<!DOCTYPE html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="refresh" content="20"><title>{e(title)} · {t['title']}</title>{THEME_JS}<style>{CSS}</style></head><body><main>
 <div class="top"><div><div class="kicker"><span class="logo">{icon("S5")}</span>Throughline · {t['title']}</div>
-<h1>{e(title)}</h1><div class="chips">{''.join(chips)}</div></div>
+<h1>{e(title)}</h1>{lede}<div class="chips">{''.join(chips)}</div></div>
 <button class="theme" type="button" onclick="tlTheme()" title="{t['theme']}" aria-label="{t['theme']}"><span class="sun">{icon("sun")}</span><span class="moon">{icon("moon")}</span></button></div>
 <section class="card journey" aria-labelledby="jh"><div class="journey-head"><h2 id="jh">{t['journey']}</h2>
 <span class="pct" role="progressbar" aria-valuenow="{pct}" aria-valuemin="0" aria-valuemax="100"><b>{done}</b> {t['of']} {len(enabled)} {t['stages_done']}</span></div>

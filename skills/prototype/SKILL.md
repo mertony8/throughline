@@ -32,14 +32,18 @@ Approved states, edge cases, copy deck, `PROJECT.md`, the `design_system` sectio
 4. Write `07-prototype/trace.json`: `{"states": [{"id": "ST-n", "route": ..., "component": ..., "r_ids": [...]}]}`, with
    `r_ids` copied from the state's `r_ids` in `05-spec/states.yaml`; run `tl-trace-check --stage prototype` (it
    compares the two sets per state).
-5. Run the app locally and record the preview command. Prepare, but do not run, the deploy command for the
+5. Build it the way `templates/code-style.md` says: shared components with parameters, states rendered from
+   data, tokens and copy keys instead of literal values, no comment that repeats the code. Run
+   `tl-code-check 07-prototype`, remove the duplicated blocks it reports, and put its numbers in a `glance` tile.
+6. Run the app locally and record the preview command. Prepare, but do not run, the deploy command for the
    chosen host: publishing needs the user's explicit yes in the main session.
 
 ## Outputs
 `07-prototype/` app source, `trace.json`, preview URL, each with the frontmatter from `.throughline/templates/artifact-frontmatter.md` and `status: draft`.
 
 ## Definition of done
-Builds and runs; trace check passes; no off-system styling without a decision.
+Builds and runs; trace check passes; no off-system styling without a decision; `tl-code-check` reports no
+duplicated block, or the report says why each one stays.
 
 ## Review page
 In `review.json`, use: `glance`: states reachable, trace check result; `cards` per main screen or state; `decide`: what to change before review.

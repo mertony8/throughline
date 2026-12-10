@@ -37,7 +37,10 @@ Keep each message short. Use AskUserQuestion wherever the answer is a choice. Do
      after every stage and decision. They can open it any time to see where the project is and what is waiting.
    - They can stop at any time and continue later with `/throughline:throughline`.
    Then ask: "Ready to set up?"
-2. **What are you designing?** One sentence, free text. Keep it as the project title; derive a short slug id.
+2. **What are you designing?** Free text. Turn the answer into a short title (a name, ideally under 60
+   characters, e.g. "Trip planner for weekend riders") and, when the answer says more, a one- or two-sentence
+   description of what it is and for whom; show both and let the human edit them. The description is optional:
+   skip it if they have nothing to add. Derive a short slug id from the title.
    Then ask the platform (multi-select): mobile app, web app, website, desktop app, tablet, wearable, other. Save it
    with `tl-config set project.platform <values, comma-separated>` (ids: mobile-app, web-app, website, desktop,
    tablet, wearable, responsive, other); STATUS.html shows it as icons.
@@ -100,6 +103,7 @@ Keep each message short. Use AskUserQuestion wherever the answer is a choice. Do
    connector settings or `/mcp`) and continue with "decide later". Stack and hosting are not asked here; they
    are proposed at the S7 pre-flight gate.
 8. **Set up.** Run `tl-init` (if not yet), then `tl-config set` for: `project.id`, `project.title`,
+   `project.description` (if given),
    `language.conversation` (the code from step 0), `language.artifacts`, `profile` (this also switches the
    stages), `design_system.source` (public, team, new or decide-later; `new` switches S4b on),
    `design_system.name`, `design_system.location`, `workbench.design_tool`, `handoff.format`,

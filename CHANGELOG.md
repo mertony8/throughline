@@ -3,6 +3,19 @@
 All notable changes to Throughline. Versions follow SemVer. Skill changes also get a `skill-change` decision in
 `decisions/method-decisions.jsonl`.
 
+## [0.11.0] - 2026-12-10
+### Added
+- Optional `project.description`: one or two sentences shown under the STATUS.html heading in smaller text, so the
+  title can stay short. Onboarding proposes a short title and a description from the user's answer.
+- `templates/code-style.md`: one code style for every stage that writes code. Nothing written twice (parametric
+  functions and components, data-driven states), values from tokens, copy deck and constants, comments only where
+  the code cannot say why.
+- `tl-code-check <folder>`: files, non-blank lines, comment share (flagged above 10%) and duplicated blocks of six
+  or more matching lines; skips dependencies, builds and generated files.
+### Changed
+- Every stage agent follows the code style; S1 and S7 run `tl-code-check` before reporting, S7's definition of done
+  includes it, and S9 reports code quality findings from it.
+
 ## [0.10.1] - 2026-12-09
 ### Changed
 - README rewritten for the current version: workflow diagram (`docs/images/throughline-flow.svg`, light and dark),

@@ -4,7 +4,7 @@
 From a brief and raw research to a checked, clickable prototype and engineering notes. AI agents do the stage
 work, each on its own model; you decide at every gate; every decision, override and AI mistake is logged.
 
-![version 0.10.1](https://img.shields.io/badge/version-0.10.1-4f46e5) ![MIT licence](https://img.shields.io/badge/licence-MIT-15803d) ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-14161a)
+![version 0.11.0](https://img.shields.io/badge/version-0.11.0-4f46e5) ![MIT licence](https://img.shields.io/badge/licence-MIT-15803d) ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-14161a)
 
 ![The Throughline workflow: brief and research go through four phases of stages, each run by its own agent and model, with a decision gate after most stages, to a clickable prototype and engineering notes. A decision log, a trace chain and a status page run underneath.](docs/images/throughline-flow.svg)
 
@@ -28,6 +28,9 @@ Throughline turns the design process into stages with contracts, gates and logs:
 - **Your tools, your design system.** Before exploring and before prototyping you choose where design work happens
   (text, code sketches, Figma, Claude Design) and the stack. Build on a public design system, your team's own,
   or a new visual language from optional stage S4b. Nothing is published without your yes.
+- **Clean generated code.** Prototypes and scripts follow one code style: nothing written twice, parametric
+  components and functions, values from tokens and the copy deck, comments only where the code cannot say why.
+  `tl-code-check` measures it and S9 reviews it.
 - **Honest about synthetic users.** The optional pre-test uses personas grounded in your research and reports
   its findings as hypotheses to test with real people, never as user evidence.
 
@@ -123,6 +126,7 @@ routing and automatic logging are Claude Code features today.
 | `tl-log-activity` | Hook: a timestamp per human message and per main-session reply in `logs/activity.jsonl` (never the text) |
 | `tl-time` | Active time per stage (AI runs vs human and main session), breaks over 30 min left out; writes `logs/TIME.md` |
 | `tl-clock` | Optional manual `in` / `out` marks for the time count |
+| `tl-code-check` | Lines, comment share and duplicated blocks in the code a stage wrote (S1, S7, S9 use it) |
 
 ## Data handling
 
