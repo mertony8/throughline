@@ -20,14 +20,18 @@ The selected concept, requirements, insights, `PROJECT.md` constraints.
 ## Steps
 1. Write `flows.md` (entry points, main path, alternative paths).
 2. Write `states.yaml`: every state ST-n with trigger, content, actions, transitions, data needed, R- ids.
-3. Write `edge-cases.md`: EC-n with trigger, expected behaviour, mapped state.
+3. Write `edge-cases.md`: EC-n with trigger, expected behaviour, mapped state. For each error or failure, the
+   expected behaviour says how the user learns what happened and how they recover (HE-9 in
+   `.throughline/templates/heuristics.md`); risky actions say how the error is prevented or undone (HE-5).
+   Every state in `states.yaml` has a way back or out (HE-3).
 4. Run `tl-trace-check --stage spec` and fix any requirement without a state.
 
 ## Outputs
 `05-spec/flows.md`, `05-spec/states.yaml`, `05-spec/edge-cases.md`, each with the frontmatter from `.throughline/templates/artifact-frontmatter.md` and `status: draft`.
 
 ## Definition of done
-Every R- maps to at least one ST-; every EC- maps to a state; trace check passes.
+Every R- maps to at least one ST-; every EC- maps to a state; every error state has a recovery action; trace check
+passes.
 
 ## Review page
 In `review.json`, use: `flow` for each main flow; `cards` grouped by flow for states; `cards` tagged high/medium/low for edge cases; `decide`: prune or add.

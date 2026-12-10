@@ -41,6 +41,7 @@ it asks your manual baseline before any AI output, without example numbers. Open
 | 16 | Run a stage after `claude plugin list` shows an older version | STATUS marks the stage "No agent run logged" and the orchestrator says to update the plugin and open a new session |
 | 17 | `tl-config set project.description "One sentence on what it is"`, then `tl-status` | STATUS shows the sentence under the heading in smaller grey text; without it, no empty line |
 | 18 | `tl-code-check` on a folder with a copied component and a commented-out block | Exit 1; the duplicated block with both locations and the comment share are reported |
+| 19 | Run S9, then `tl-heuristic-check 09-review/findings.md`; delete one coverage row and run it again | First run: 10/10 and OK, every row with F- ids or ST- ids; second run: exit 1 naming the missing heuristic |
 
 ## Report back
 - Which checks failed, with the exact error text.

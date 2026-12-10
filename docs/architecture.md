@@ -40,7 +40,7 @@ Design principles:
 | S6 | Content | Copy deck tied to states | `06-copy/copy-deck.yaml` | Tone and accuracy sign-off |
 | S7 | Prototype | Coded clickable prototype on a public design system | `07-prototype/` (+ preview URL) | Visual and interaction review |
 | S8 | Synthetic usability test | Task-based runs of grounded personas against the prototype | `08-usertest/report.md`, run transcripts | Decide which findings to act on |
-| S9 | Review & QA | Requirements trace check, accessibility (automated + agent), heuristic review | `09-review/findings.md` | Accept / fix / defer each finding |
+| S9 | Review & QA | Requirements trace check, accessibility (automated + agent), review against Nielsen's ten heuristics with a coverage table (`tl-heuristic-check`) | `09-review/findings.md` | Accept / fix / defer each finding |
 | S10 | Handoff | Engineering notes (states, edge cases, copy, interactions) | `10-handoff/engineering-notes.md` → PDF | Final read |
 | S11 | Retrospective | Time, tokens, cost, defects caught per gate, vs manual baseline | `11-retro/metrics.md` | — |
 

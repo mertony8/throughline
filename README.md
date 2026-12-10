@@ -4,7 +4,7 @@
 From a brief and raw research to a checked, clickable prototype and engineering notes. AI agents do the stage
 work, each on its own model; you decide at every gate; every decision, override and AI mistake is logged.
 
-![version 0.11.0](https://img.shields.io/badge/version-0.11.0-4f46e5) ![MIT licence](https://img.shields.io/badge/licence-MIT-15803d) ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-14161a)
+![version 0.12.0](https://img.shields.io/badge/version-0.12.0-4f46e5) ![MIT licence](https://img.shields.io/badge/licence-MIT-15803d) ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-14161a)
 
 ![The Throughline workflow: brief and research go through four phases of stages, each run by its own agent and model, with a decision gate after most stages, to a clickable prototype and engineering notes. A decision log, a trace chain and a status page run underneath.](docs/images/throughline-flow.svg)
 
@@ -31,6 +31,9 @@ Throughline turns the design process into stages with contracts, gates and logs:
 - **Clean generated code.** Prototypes and scripts follow one code style: nothing written twice, parametric
   components and functions, values from tokens and the copy deck, comments only where the code cannot say why.
   `tl-code-check` measures it and S9 reviews it.
+- **All ten heuristics, with evidence.** S9 reviews the prototype against Nielsen's ten usability heuristics and
+  writes a coverage table: each heuristic lists its findings or the states checked when there were none.
+  `tl-heuristic-check` fails while any is missing. S5 and S6 already design for error prevention, recovery and help.
 - **Honest about synthetic users.** The optional pre-test uses personas grounded in your research and reports
   its findings as hypotheses to test with real people, never as user evidence.
 
@@ -63,7 +66,7 @@ Each stage also writes `review.html`: the decision cards with the recommended op
 | S6 | Content | tl-copywriter (Sonnet 5.5, medium) | Tone and accuracy |
 | S7 | Prototype | tl-prototyper (Opus 5.5, high) | Visual and interaction review |
 | S8 | Synthetic pre-test | tl-persona-builder, tl-persona-tester (Sonnet 5.5), tl-aggregator (Haiku 5.5) | Which findings to act on |
-| S9 | Review & QA | tl-reviewer (Opus 5.5, high) | Accept / fix / defer |
+| S9 | Review & QA: trace, accessibility, Nielsen's 10 heuristics | tl-reviewer (Opus 5.5, high) | Accept / fix / defer |
 | S10 | Handoff | tl-handoff (Sonnet 5.5, medium) | Final read |
 | S11 | Retrospective | tl-retro (Haiku 5.5, low) | — |
 
@@ -127,6 +130,7 @@ routing and automatic logging are Claude Code features today.
 | `tl-time` | Active time per stage (AI runs vs human and main session), breaks over 30 min left out; writes `logs/TIME.md` |
 | `tl-clock` | Optional manual `in` / `out` marks for the time count |
 | `tl-code-check` | Lines, comment share and duplicated blocks in the code a stage wrote (S1, S7, S9 use it) |
+| `tl-heuristic-check` | Coverage of Nielsen's ten heuristics (HE-1 to HE-10) in the S9 findings |
 
 ## Data handling
 

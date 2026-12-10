@@ -3,6 +3,19 @@
 All notable changes to Throughline. Versions follow SemVer. Skill changes also get a `skill-change` decision in
 `decisions/method-decisions.jsonl`.
 
+## [0.12.0] - 2026-12-10
+### Added
+- `templates/heuristics.md`: Nielsen's ten usability heuristics as HE-1 to HE-10, with what to look at in a
+  prototype for each, and the coverage table S9 writes.
+- `tl-heuristic-check <findings.md>`: coverage n/10, findings per heuristic; fails when a row is missing,
+  unchecked, has neither findings nor the ST- ids looked at, or when a finding cites a heuristic its row omits.
+### Changed
+- S9 reviews against all ten heuristics, cites HE- ids in each finding, writes the coverage table, runs
+  `tl-heuristic-check` (definition of done: 10/10) and shows coverage on its review page; re-reviews update it.
+- S5 edge cases say how each error is prevented or recovered from, and every state has a way back (HE-3, HE-5,
+  HE-9). S6 error messages say what happened and what to do next, and unfamiliar terms are explained where they
+  appear (HE-2, HE-9, HE-10).
+
 ## [0.11.0] - 2026-12-10
 ### Added
 - Optional `project.description`: one or two sentences shown under the STATUS.html heading in smaller text, so the

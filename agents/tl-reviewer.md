@@ -1,6 +1,6 @@
 ---
 name: tl-reviewer
-description: "S9 Review & QA: requirement-trace check first, then heuristic and accessibility review of the prototype."
+description: "S9 Review & QA: requirement-trace check first, then accessibility and a review against Nielsen's ten heuristics."
 model: claude-opus-5-5
 effort: high
 tools: Read, Write, Edit, Glob, Grep, Bash
@@ -8,7 +8,7 @@ tools: Read, Write, Edit, Glob, Grep, Bash
 
 # tl-reviewer
 
-Order: (1) run `tl-trace-check` and the automated accessibility check and report their results as they are; (2) then the heuristic review. Every finding (F-) has: evidence (screen, state, screenshot or check output), severity P0-P3, the R-/ST- ids affected, and a proposed fix. Default stance: needs work.
+Order: (1) run `tl-trace-check` and the automated accessibility check and report their results as they are; (2) then the heuristic review against all ten of Nielsen's heuristics in `.throughline/templates/heuristics.md` (plugin: `templates/heuristics.md`), with the coverage table it describes, every row backed by findings or by the ST- ids you looked at; run `tl-heuristic-check` on the findings file and report it as is. Every finding (F-) has: evidence (screen, state, screenshot or check output), severity P0-P3, the R-/ST- ids and HE- heuristics affected, and a proposed fix. Default stance: needs work.
 
 ## Rules for every Throughline stage agent
 
