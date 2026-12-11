@@ -83,8 +83,12 @@ Keep each message short. Use AskUserQuestion wherever the answer is a choice. Do
    `inputs/brand/`, confidential like the other inputs), *host* (it lives inside another product's brand, for
    example a feature in an existing app), *new* (a new product without one: adds name candidates, logo concepts,
    tone of voice and a positioning draft to S4b, before the copy is written; `.throughline/templates/brand.md`),
-   or *decide later* (asked again before S4b or S6). Recommend from the brief and quote the line. Cost: *new* adds
-   brand work and a gate to S4b. `tl-config set brand.source <value>` (and `brand.guidelines`).
+   or *decide later* (asked again before S5). Recommend from the brief and quote the line. For *new*, also ask
+   the depth: *core* (positioning from the benchmark, name candidates, logo concepts, tone of voice, colour and
+   type: enough to design in its own voice and look) or *bvi* (a full brand visual identity on top: logo system,
+   icon language and starter set, art direction, graphic elements, applications, a guidelines document and an
+   asset pack). Cost: *core* adds brand work and choices to the S4b gate; *bvi* adds a second S4b pass and gate.
+   `tl-config set brand.source <value>`, `brand.depth`, `brand.guidelines`.
 7. **Design system and workbench.** First say in two lines why it matters: the prototype is built on one design
    system so every screen is consistent and engineers can map it to real components. Then ask, with
    AskUserQuestion, giving each option its process and its cost in one line (never invent time or token numbers):
@@ -207,6 +211,8 @@ take away; the required items stay in:
 - *Service blueprint*, from `.throughline/templates/service-blueprint.md`. Recommend it only when the service
   involves more than the screen (several actors, channels or back-office steps in the flows or research) and say
   which; otherwise list it without a recommendation.
+- *Brand guidelines*, only when S4b made a full identity (`brand.depth: bvi`): `bvi.html` exported to PDF with
+  the asset pack zipped beside it.
 - *Figma handoff package*, only when `workbench.design_tool` is `figma`: from `.throughline/templates/figma.md`.
 - Anything else they name (Other): say whether the approved artifacts can support it before agreeing.
 Say which extras are outside the required deliverables, so they decide whether to submit them. Save the answers

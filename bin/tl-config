@@ -18,6 +18,7 @@ PROFILES = {  # stages switched on per profile; everything else is switched off 
 }
 DS_SOURCES = ["public", "team", "new", "decide-later"]
 BRAND_SOURCES = ["existing", "host", "new", "decide-later"]
+BRAND_DEPTHS = ["core", "bvi"]
 VISUAL_STAGE = "S4b-visual-language"
 LINE = re.compile(r"^(\s*)([A-Za-z0-9_.-]+):(\s*)([^#]*?)(\s*#.*)?$")
 
@@ -100,6 +101,8 @@ if key == "design_system.source" and value not in DS_SOURCES:
     sys.exit(f"Unknown design system source '{value}'. Use one of: {', '.join(DS_SOURCES)}.")
 if key == "brand.source" and value not in BRAND_SOURCES:
     sys.exit(f"Unknown brand source '{value}'. Use one of: {', '.join(BRAND_SOURCES)}.")
+if key == "brand.depth" and value not in BRAND_DEPTHS:
+    sys.exit(f"Unknown brand depth '{value}'. Use one of: {', '.join(BRAND_DEPTHS)}.")
 set_key(lines, key, value)
 print(f"{key}: {value}")
 

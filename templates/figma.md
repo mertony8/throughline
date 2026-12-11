@@ -21,6 +21,11 @@ than doing it once.
 - **Accessibility in the file.** Focus order and accessible names noted on each screen (A-2 to A-4 in
   `templates/accessibility.md`); contrast pairs from `tl-contrast`.
 
+## Brand library (new brand)
+After the S4b gate, the main session builds a brand page in the file: colour and type variables from the chosen
+tokens, the logo lockups and the icon set as components (from `04b-visual/bvi/assets/` when there is a full
+identity), so the screens use them from the first frame.
+
 ## Handoff package (S10, when chosen)
 - The file link and the prototype link, both opening without a login for the people who need them.
 - The Handoff page: per screen, the ST- id, copy keys, interactions, focus order and edge cases (EC- ids), as

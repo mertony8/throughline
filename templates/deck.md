@@ -6,6 +6,7 @@ approved artifacts only. One message per slide, written as the slide title; a vi
 | Section | Built from | Visual |
 |---|---|---|
 | The problem and the goal | PROJECT.md, brief | One sentence and the success measure |
+| Brand (new brands) | 04b-visual/brand.md, bvi | Positioning map, logo, colour, type, voice examples |
 | Research synthesis | 02-synthesis insights (I- ids) | Insight cards with the evidence count, one chart from S1 |
 | Benchmark and directions explored | 03-concepts | Benchmark grid, one card per direction |
 | The decision and why | 04-selection, decision log (D- ids) | Scorecard, the chosen direction, what was overridden |

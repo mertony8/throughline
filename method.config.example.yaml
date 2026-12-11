@@ -34,6 +34,7 @@ stages:                        # explicit toggles override the profile
 brand:                         # asked at onboarding; a new brand adds brand work to S4b (templates/brand.md)
   source: decide-later         # existing | host (lives inside another brand) | new | decide-later
   guidelines: none             # existing: a path under inputs/brand/ or a link
+  depth: core                  # new brand only: core (positioning, name, logo concepts, voice, colour, type) | bvi (full brand visual identity)
 
 design_system:                 # chosen at onboarding; used consistently from S7 on
   source: decide-later         # public | team | new | decide-later

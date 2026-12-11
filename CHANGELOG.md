@@ -3,6 +3,17 @@
 All notable changes to Throughline. Versions follow SemVer. Skill changes also get a `skill-change` decision in
 `decisions/method-decisions.jsonl`.
 
+## [0.20.0] - 2026-12-11
+### Added
+- New brands are positioned against the S3 benchmark: a positioning map, the gap to own, and attributes that say
+  how they differ from the benchmarked brands.
+- `brand.depth`: `core` (positioning, names, logo concepts, voice, colour, type) or `bvi`, a full brand visual
+  identity built in a second S4b pass after gate 1: logo system with lockups, clear space and misuse; colour and
+  type usage; icon language with a starter set; art direction for photography and illustration with a reference
+  board and prompt templates; graphic elements; layout; motion; voice in use; applications (app icon, splash,
+  store, social, email). Output: `04b-visual/bvi/bvi.html` and an asset pack, offered as "Brand guidelines" in the
+  output package. S7 uses the brand's logo and icons; Figma gets a brand library page.
+
 ## [0.19.0] - 2026-12-11
 ### Added
 - Information architecture: S5 starts with `05-spec/ia.md` and `ia.html` (`templates/ia.md`): the tree of sections

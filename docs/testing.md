@@ -52,6 +52,7 @@ it asks your manual baseline before any AI output, without example numbers. Open
 | 27 | With `workbench.design_tool: figma`, push screens after S7 | Frames named by ST- id, auto layout on every frame, no detached instances, colours from variables (`templates/figma.md`) |
 | 28 | Run S5; then remove `screen:` from one state and run `tl-trace-check --stage spec` | `05-spec/ia.md` and `ia.html` exist, every node line has an id and a type; the check reports the state without a screen |
 | 29 | `tl-config set brand.source new`, then run S4b | S4b is switched on; `04b-visual/brand.md` has positioning, attributes, names marked "trademark and domain not checked", logo SVGs and a tone of voice; S6 copy follows the voice |
+| 30 | `brand.source new`, `brand.depth bvi`; run S4b, approve gate 1, run pass 2 | `positioning-map.svg` places the benchmarked products; `04b-visual/bvi/bvi.html` has every section of `templates/brand.md` with correct and misuse examples; `assets.md` lists every logo, icon, token and application file |
 
 ## Report back
 - Which checks failed, with the exact error text.

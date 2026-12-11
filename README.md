@@ -4,7 +4,7 @@
 From a brief and raw research to a checked, clickable prototype and engineering notes. AI agents do the stage
 work, each on its own model; you decide at every gate; every decision, override and AI mistake is logged.
 
-![version 0.19.0](https://img.shields.io/badge/version-0.19.0-4f46e5) ![MIT licence](https://img.shields.io/badge/licence-MIT-15803d) ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-14161a)
+![version 0.20.0](https://img.shields.io/badge/version-0.20.0-4f46e5) ![MIT licence](https://img.shields.io/badge/licence-MIT-15803d) ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-14161a)
 
 ![The Throughline workflow: brief and research go through four phases of stages, each run by its own agent and model, with a decision gate after most stages, to a clickable prototype and engineering notes. A decision log, a trace chain and a status page run underneath.](docs/images/throughline-flow.svg)
 
@@ -41,8 +41,11 @@ Throughline turns the design process into stages with contracts, gates and logs:
 - **Structure before flows.** S5 starts with the information architecture: sections and screens, the navigation
   model and labels in the users' words. Every state names its screen and every screen has a state
   (`tl-trace-check`); S9 reviews the structure.
-- **A brand when there is none.** For a new product, S4b first drafts positioning, name candidates, logo concepts
-  and a tone of voice, so the copy is written in it. Existing or host brands are followed, not redesigned.
+- **A brand when there is none.** For a new product, S4b positions it against the benchmark (with a positioning
+  map) and drafts attributes, name candidates, logo concepts and a tone of voice, so the copy is written in it.
+  With `brand.depth: bvi` it then builds a full brand visual identity: logo system, colour and type usage, icon
+  language with a starter set, art direction, graphic elements, applications, a guidelines document and an
+  asset pack. Existing or host brands are followed, not redesigned.
 - **The package you need, asked at the end.** Before S10 you choose what to take away besides the engineering
   notes: a presentation (you pick the sections, audience, format and length), a service blueprint in the classic
   lanes, a Figma handoff package. Asked late on purpose: needs change on the way. Work in Figma follows
