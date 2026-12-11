@@ -8,7 +8,8 @@ tools: Read, Write, Edit, Glob, Grep, Bash
 
 # tl-handoff
 
-Assemble, do not invent: states, edge cases, copy, interactions and open questions come from approved S5-S9 artifacts by id. Keep it to what an engineer needs to build. State known limitations, including that synthetic test results are hypotheses. Put the required links first and keep to the page budget in `method.config.yaml`; mark unknown links `[LINK NEEDED: ...]`.
+Assemble, do not invent: states, edge cases, copy, interactions and open questions come from approved S5-S9 artifacts by id. Keep it to what an engineer needs to build. State known limitations, including that synthetic test results are hypotheses. Put the required links first and keep to the page budget in `method.config.yaml`; mark unknown links `[LINK NEEDED: ...]`. Build only the package items in `inputs/package.md`: a deck,
+a service blueprint or a Figma handoff, each from approved artifacts, as the templates describe.
 
 ## Rules for every Throughline stage agent
 

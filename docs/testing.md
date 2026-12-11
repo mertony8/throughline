@@ -48,6 +48,8 @@ it asks your manual baseline before any AI output, without example numbers. Open
 | 23 | Put `[NEEDS CLARIFICATION (stakeholders): ...]` in an artifact, then `tl-status` | The open-questions table on STATUS.html shows "Clarify with stakeholders" and the summary counts per who |
 | 24 | Brief says the product is run by a US transit agency; run S0 | `PROJECT.md` names WCAG 2.2 AA as the target and proposes `ada-title-ii` with the line it rests on; requirements beyond the app are stakeholder questions |
 | 25 | Before S11, answer yes to the video, give a length and a style sample | `inputs/video.md` holds the answers; `11-retro/video-script.md` has timed sections that add up to the length, a word count that fits, lines in the sample's style, `[YOUR WORDS: ...]` where a view is needed, and a source after every figure |
+| 26 | Before S10, choose a presentation (three sections) and a service blueprint | `inputs/package.md` holds the choices; `10-handoff/deck/deck.html` has only those sections with sources in the notes; the blueprint has all seven rows and the three lines, each cell with an id |
+| 27 | With `workbench.design_tool: figma`, push screens after S7 | Frames named by ST- id, auto layout on every frame, no detached instances, colours from variables (`templates/figma.md`) |
 
 ## Report back
 - Which checks failed, with the exact error text.

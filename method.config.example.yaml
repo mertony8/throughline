@@ -54,6 +54,7 @@ handoff:                       # what the engineering notes must look like; read
   page_budget: 1               # pages for the notes themselves; the AI-use statement may add one page
   links_first: prototype       # links that open the document, comma-separated: prototype, video, design-file
   ai_statement: on             # adds tools and models used, what was kept out of consumer AI tools, AI errors caught
+  package: [notes]             # asked before S10: notes | deck | blueprint | figma (details in inputs/package.md)
 
 exploration:
   concepts: 3                  # number of divergent directions at S3

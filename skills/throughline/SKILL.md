@@ -154,7 +154,8 @@ exists), run `tl-clock in` or `tl-clock out`.
 **Before S3: exploration medium.** Ask how the directions should be explored: text concepts only (cheapest),
 quick code sketches in this session (one rough screen per direction), or frames in a connected design tool
 (Figma / Claude Design, only if connected). Recommend one with a reason tied to the profile and the time
-budget. `tl-config set workbench.explore_in <value>`; log a `process` decision.
+budget. `tl-config set workbench.explore_in <value>`; log a `process` decision. Frames made in Figma follow
+`.throughline/templates/figma.md` from the start.
 
 **Before S7: prototype toolchain.** If `design_system.source` is still `decide-later`, ask the step 7 question
 first (choosing `new` now means S4b runs before S7). If it is `team` and lives in a connected Figma library, read
@@ -169,7 +170,9 @@ reason per row:
   components, and say that the components are rebuilt, not theirs.
   *New*: the S4b tokens as CSS variables on unstyled accessible components.
 - *Structure*: single-page app with a state switcher so every ST- state is reachable.
-- *Where design lives*: code only, or also pushed to the connected design tool after S7.
+- *Where design lives*: code only, or also pushed to the connected design tool after S7. For Figma, say that
+  the work follows `.throughline/templates/figma.md` from the first frame (components with variants, auto layout,
+  variables bound to the tokens, frames named by ST- id).
 - *Preview link*: a static host that gives a public link (for example Vercel, Netlify or GitHub Pages), and that
   the link is checked in a private browser window. Never publish without the user's explicit yes.
 Ask the user to accept, change or replace each row. Write the result with `tl-config set workbench.stack ...`,
@@ -177,13 +180,31 @@ Ask the user to accept, change or replace each row. Write the result with `tl-co
 with `ai_overridden` when they changed the proposal.
 
 **After S7, if `workbench.design_tool` is a connected tool:** push the key screens (one per main state) to it from
-the main session (stage subagents do not have connector tools), and record the file link in
+the main session (stage subagents do not have connector tools), following `.throughline/templates/figma.md`, and record the file link in
 `07-prototype/trace.json` under `design_file`.
 
 **Publishing the preview (only on the user's explicit yes).** Run the deploy command S7 prepared, then ask the
 user to open the link in a private browser window (it must open without a login) and record it in
 `07-prototype/trace.json` under `preview_url`. The link exposes the prototype to anyone who has it: say so, and
 check that no raw research, names or internal data are in the build.
+
+**Before S10: output package.** Ask at the end, not at onboarding: needs change on the way. Show what
+`inputs/deliverables.md` requires, then ask (AskUserQuestion, several choices allowed) what else they want to
+take away; the required items stay in:
+- *Engineering notes* (the default handoff document, in `handoff.format`).
+- *Presentation* of the work. If chosen, ask which sections from `.throughline/templates/deck.md` (several),
+  who it is for, the format (PPTX, PDF, Google Slides, HTML) and how many slides or minutes; never suggest a
+  number. Visual style: the project's design system or visual language, or neutral.
+- *Service blueprint*, from `.throughline/templates/service-blueprint.md`. Recommend it only when the service
+  involves more than the screen (several actors, channels or back-office steps in the flows or research) and say
+  which; otherwise list it without a recommendation.
+- *Figma handoff package*, only when `workbench.design_tool` is `figma`: from `.throughline/templates/figma.md`.
+- Anything else they name (Other): say whether the approved artifacts can support it before agreeing.
+Say which extras are outside the required deliverables, so they decide whether to submit them. Save the answers
+as `inputs/package.md` and `tl-config set handoff.package ...`; log a `scope` decision. After S10, export each
+item from the main session: the notes to `handoff.format`, the deck to its format with an available document
+skill or converter (say so if none is), the blueprint HTML to PDF or PNG if asked, and the Figma work through the
+connector following `templates/figma.md`. Nothing is sent or shared without the user's yes.
 
 **Before S11: walkthrough video.** Ask whether the user wants a walkthrough video prepared (screens to show and
 what to say). If no, S11 writes the outline only. If yes, ask in turn:

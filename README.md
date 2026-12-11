@@ -4,7 +4,7 @@
 From a brief and raw research to a checked, clickable prototype and engineering notes. AI agents do the stage
 work, each on its own model; you decide at every gate; every decision, override and AI mistake is logged.
 
-![version 0.17.0](https://img.shields.io/badge/version-0.17.0-4f46e5) ![MIT licence](https://img.shields.io/badge/licence-MIT-15803d) ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-14161a)
+![version 0.18.0](https://img.shields.io/badge/version-0.18.0-4f46e5) ![MIT licence](https://img.shields.io/badge/licence-MIT-15803d) ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-14161a)
 
 ![The Throughline workflow: brief and research go through four phases of stages, each run by its own agent and model, with a decision gate after most stages, to a clickable prototype and engineering notes. A decision log, a trace chain and a status page run underneath.](docs/images/throughline-flow.svg)
 
@@ -38,6 +38,10 @@ Throughline turns the design process into stages with contracts, gates and logs:
   missing) and notes which stage each issue slipped through, so review finds less rework.
 - **Looks outside before it invents.** S3 benchmarks at least three comparable products, one from another domain,
   with sources, and proposes new ideas nobody asked for; you decide at S4 which to take.
+- **The package you need, asked at the end.** Before S10 you choose what to take away besides the engineering
+  notes: a presentation (you pick the sections, audience, format and length), a service blueprint in the classic
+  lanes, a Figma handoff package. Asked late on purpose: needs change on the way. Work in Figma follows
+  components, auto layout and variables from the first frame.
 - **Open questions name who can answer them.** Users, stakeholders or the team; none of them blocks the next stage,
   and the handoff groups them that way.
 - **Honest about synthetic users.** The optional pre-test uses personas grounded in your research and reports
@@ -73,7 +77,7 @@ Each stage also writes `review.html`: the decision cards with the recommended op
 | S7 | Prototype | tl-prototyper (Opus 5.5, high) | Visual and interaction review |
 | S8 | Synthetic pre-test | tl-persona-builder, tl-persona-tester (Sonnet 5.5), tl-aggregator (Haiku 5.5) | Which findings to act on |
 | S9 | Review & QA: trace, accessibility, Nielsen's 10 heuristics | tl-reviewer (Opus 5.5, high) | Accept / fix / defer |
-| S10 | Handoff | tl-handoff (Sonnet 5.5, medium) | Final read |
+| S10 | Handoff: engineering notes plus the package you choose at the end (deck, service blueprint, Figma handoff) | tl-handoff (Sonnet 5.5, medium) | Package before, final read after |
 | S11 | Retrospective, optional walkthrough video script in your voice | tl-retro (Haiku 5.5, low; Sonnet 5.5 for the video script) | — (asks about the video first) |
 
 Profiles (`lite`, `standard`, `full`) and per-stage toggles in `method.config.yaml` decide what runs.

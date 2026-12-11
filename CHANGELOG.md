@@ -3,6 +3,16 @@
 All notable changes to Throughline. Versions follow SemVer. Skill changes also get a `skill-change` decision in
 `decisions/method-decisions.jsonl`.
 
+## [0.18.0] - 2026-12-11
+### Added
+- Output package asked before S10 (late on purpose, since needs change on the way): engineering notes plus any of
+  a presentation (sections, audience, format and length chosen by the user; `templates/deck.md`), a service
+  blueprint in the classic lanes with fail, wait and pain points (`templates/service-blueprint.md`) and a Figma
+  handoff package. Saved in `inputs/package.md` and `handoff.package`; S10 builds each from approved artifacts,
+  the main session exports them.
+- `templates/figma.md`: Figma work uses library components with variants, auto layout, variables bound to the
+  tokens and frames named by ST- id from the first frame, and a Handoff page with annotations at the end.
+
 ## [0.17.0] - 2026-12-11
 ### Added
 - Before S11 the main session asks whether to prepare a walkthrough video. If yes: length (from the deliverables,
