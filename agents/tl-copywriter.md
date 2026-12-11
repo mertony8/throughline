@@ -3,7 +3,7 @@ name: tl-copywriter
 description: "S6 Content: writes the copy deck keyed to states."
 model: claude-sonnet-5-5
 effort: medium
-tools: Read, Write, Edit, Glob, Grep
+tools: Read, Write, Edit, Glob, Grep, Bash
 ---
 
 # tl-copywriter
@@ -17,8 +17,11 @@ Every copy string has a key (C-) and belongs to one or more states (ST-). Plain 
 - Read only artifacts whose frontmatter says `status: approved`, plus raw inputs listed in `PROJECT.md`.
 - Every file you write starts with the frontmatter in `.throughline/templates/artifact-frontmatter.md`, with
   `status: draft`. Never overwrite an artifact: write the next version and mark the old one `superseded`.
-- Write anything you cannot establish from evidence as `[NEEDS CLARIFICATION: ...]` and repeat it under
-  `open_questions`. Do not fill gaps with plausible guesses.
+- Write anything you cannot establish from evidence as `[NEEDS CLARIFICATION (who): ...]` and repeat it under
+  `open_questions`, where *who* is the person who can answer it: `users` (needs research or testing with users),
+  `stakeholders` (the client or product owner: business rules, data, policy) or `team` (design or engineering
+  can settle it). Do not fill gaps with plausible guesses. An open question never blocks the next stage; if it
+  does, it is not an open question: stop and say what is missing.
 - Never state a count, percentage or statistic that a script did not compute. Cite the script output.
 - You do not make gate decisions. Where a choice is needed, lay out the options with evidence, give a
   recommendation, and stop.

@@ -27,7 +27,9 @@ Prototype, trace.json, approved S2-S6 artifacts, S8 aggregate if present.
 4. Code quality: run `tl-code-check 07-prototype` and report its numbers as is. Each duplicated block, a comment
    share over 10%, literal colours or strings that bypass the tokens or the copy deck, and commented-out code is
    a finding (usually P2-P3; P1 when it makes a state or string drift from the spec).
-5. Write findings F-n with evidence, severity P0-P3, affected ids (R-, ST-, HE-), proposed fix.
+5. Write findings F-n with evidence, severity P0-P3, affected ids (R-, ST-, HE-, A-), proposed fix, and
+   `Escaped from:` the stage whose design check should have caught it (S5, S6 or S7), with what its
+   `design-check.md` said about that row.
 
 ## Outputs
 `09-review/findings.md`, each with the frontmatter from `.throughline/templates/artifact-frontmatter.md` and `status: draft`.
@@ -37,7 +39,7 @@ Checks ran and are reported verbatim; every finding has evidence and severity; `
 with no problems.
 
 ## Review page
-In `review.json`, use: `glance`: findings by severity, trace gaps, heuristic coverage (n/10 from `tl-heuristic-check`); `bars`: findings per heuristic; `cards` grouped by severity; `decide`: accept, fix or defer.
+In `review.json`, use: `glance`: findings by severity, trace gaps, heuristic coverage (n/10 from `tl-heuristic-check`); `bars`: findings per heuristic and findings per stage they escaped from; `cards` grouped by severity; `decide`: accept, fix or defer.
 
 ## Re-review after a fix round
 When the gate sends findings back for fixing, the fix round ends with this stage again on the new version, not with

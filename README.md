@@ -4,7 +4,7 @@
 From a brief and raw research to a checked, clickable prototype and engineering notes. AI agents do the stage
 work, each on its own model; you decide at every gate; every decision, override and AI mistake is logged.
 
-![version 0.13.0](https://img.shields.io/badge/version-0.13.0-4f46e5) ![MIT licence](https://img.shields.io/badge/licence-MIT-15803d) ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-14161a)
+![version 0.14.0](https://img.shields.io/badge/version-0.14.0-4f46e5) ![MIT licence](https://img.shields.io/badge/licence-MIT-15803d) ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-14161a)
 
 ![The Throughline workflow: brief and research go through four phases of stages, each run by its own agent and model, with a decision gate after most stages, to a clickable prototype and engineering notes. A decision log, a trace chain and a status page run underneath.](docs/images/throughline-flow.svg)
 
@@ -31,9 +31,14 @@ Throughline turns the design process into stages with contracts, gates and logs:
 - **Clean generated code.** Prototypes and scripts follow one code style: nothing written twice, parametric
   components and functions, values from tokens and the copy deck, comments only where the code cannot say why.
   `tl-code-check` measures it and S9 reviews it.
-- **All ten heuristics, with evidence.** S9 reviews the prototype against Nielsen's ten usability heuristics and
-  writes a coverage table: each heuristic lists its findings or the states checked when there were none.
-  `tl-heuristic-check` fails while any is missing. S5 and S6 already design for error prevention, recovery and help.
+- **Designed in, then checked.** S5 flows, S6 copy and S7 prototype are designed with Nielsen's ten usability
+  heuristics and the accessibility target (WCAG 2.2 AA by default) in mind, and each ends with a design check.
+  S9 then reviews against all ten heuristics with a coverage table (`tl-heuristic-check` fails while any is
+  missing) and notes which stage each issue slipped through, so review finds less rework.
+- **Looks outside before it invents.** S3 benchmarks at least three comparable products, one from another domain,
+  with sources, and proposes new ideas nobody asked for; you decide at S4 which to take.
+- **Open questions name who can answer them.** Users, stakeholders or the team; none of them blocks the next stage,
+  and the handoff groups them that way.
 - **Honest about synthetic users.** The optional pre-test uses personas grounded in your research and reports
   its findings as hypotheses to test with real people, never as user evidence.
 
@@ -59,8 +64,8 @@ Each stage also writes `review.html`: the decision cards with the recommended op
 | S0 | Intake & governance | tl-intake (Sonnet 5.5, medium) | Data rules, PROJECT.md |
 | S1 | Data prep | tl-data-prep (Sonnet 5.5, medium) | Script and cleaning log checked |
 | S2 | Synthesis | tl-synthesis (Sonnet 5.5, high) | Scope in / out |
-| S3 | Divergent exploration | tl-explorer (Fable 5.2, high) | — |
-| S4 | Critique & selection | tl-critic (Opus 5.5, high) | Choose direction |
+| S3 | Benchmark, new ideas, divergent exploration | tl-explorer (Fable 5.2, high) | — (new ideas are decided at S4) |
+| S4 | Critique & selection | tl-critic (Opus 5.5, high) | Choose direction and new ideas |
 | S4b | Visual language (optional) | tl-visual (Fable 5.2, high) | Choose a visual language |
 | S5 | Flows, states, edge cases | tl-spec (Opus 5.5, high) | Prune / add |
 | S6 | Content | tl-copywriter (Sonnet 5.5, medium) | Tone and accuracy |
@@ -135,7 +140,8 @@ routing and automatic logging are Claude Code features today.
 ## Data handling
 
 Client material stays in a private project workspace. The plugin repo never contains it. Redaction happens before
-any stage reads an input. `tl-check-public` fails if a forbidden term (kept in a gitignored list) appears here.
+any stage reads an input. S3's benchmark searches the web with generic public terms only, never project material;
+set `workbench.benchmark` to `knowledge` or `off` when the data rules forbid web access. `tl-check-public` fails if a forbidden term (kept in a gitignored list) appears here.
 
 ## Status and feedback
 

@@ -21,7 +21,7 @@ onboarding, before any AI output), the approved artifacts of the stages that ran
 ## Steps
 1. Run `tl-log-run --backfill` (adds any run the hook missed), then `tl-render-logs` and `tl-time` (writes `logs/TIME.md`; `tl-time --json` for the figures).
 2. Table per stage: **active time** from `tl-time`, split into AI runs and human and main session; tokens by model,
-   estimated cost, decisions, AI errors caught, loops. Never use the calendar span (first to last timestamp) as the
+   estimated cost, decisions, AI errors caught, loops, and S9 findings by the stage they escaped from. Never use the calendar span (first to last timestamp) as the
    time a stage took: it includes nights and breaks. Say how many breaks were left out and the threshold used.
 3. Compare with the baseline: active time per phase against the baseline hours (the baseline is an estimate, the
    active time a measurement: say so), and what the workflow made possible that the baseline would cut

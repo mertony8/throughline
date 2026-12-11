@@ -33,7 +33,7 @@ Design principles:
 | S0 | Intake & governance | Classify inputs, redact named people, set scope boundaries and data rules | `00-intake/intake.md` (+ redaction report) | Approve what may go to which tool |
 | S1 | Data prep | Clean and analyse quantitative data with a script | `01-data/clean.csv`, `analysis.py`, `stats.md` | Check script logic and anomalies |
 | S2 | Synthesis | Insights, needs, tensions, requirements traceability | `02-synthesis/insights.md`, `requirements.yaml` | **Scope decision** (in/out) |
-| S3 | Divergent exploration | 3+ distinct concept directions | `03-concepts/concept-{a,b,c}.md` | — |
+| S3 | Benchmark and divergent exploration | 3+ comparable products with sources, new-idea proposals, 3+ distinct concept directions | `03-concepts/benchmark.md`, `new-ideas.md`, `concept-{a,b,c}.md` | — (new ideas decided at S4) |
 | S4 | Concept critique & selection | Rubric scoring by an independent critic + synthetic-user reactions | `04-selection/scorecard.md` | **Pick a direction** |
 | S4b | Visual language (optional, only when `design_system.source: new`) | 2–3 token sets with a sample screen each; contrast computed by `tl-contrast` | `04b-visual/visual-language.md`, `tokens-{a,b,c}.json` | **Pick a visual language** |
 | S5 | Flows, states, edge cases | Flow map, state machine, edge-case catalogue | `05-spec/flows.md`, `states.yaml`, `edge-cases.md` | Prune / add cases |

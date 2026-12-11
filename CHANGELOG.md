@@ -3,6 +3,21 @@
 All notable changes to Throughline. Versions follow SemVer. Skill changes also get a `skill-change` decision in
 `decisions/method-decisions.jsonl`.
 
+## [0.14.0] - 2026-12-11
+### Added
+- S3 starts with a benchmark (`03-concepts/benchmark.md`): at least three comparable products, one from another
+  domain, with sources (`workbench.benchmark`: web with generic public terms only, knowledge, or off), and an
+  inspiration list tied to insights. It also proposes new ideas nobody asked for (`new-ideas.md`, N- ids); the S4
+  gate decides take, later or no for each.
+- `templates/accessibility.md`: twelve accessibility items (A-1 to A-12) mapped to the stage that owns each.
+- Design check: S5, S6 and S7 each end with `design-check.md` (all ten heuristics plus their accessibility items)
+  checked by `tl-heuristic-check`; S7 runs axe on every route before its report.
+- Open questions carry who can answer them: `[NEEDS CLARIFICATION (users|stakeholders|team): ...]`. STATUS.html
+  tags and counts them; the handoff groups them. An open question never blocks the next stage.
+### Changed
+- S9 findings name the stage they escaped from; the review page and the retro count them.
+- The S6 copywriter can run its own checks (shell access).
+
 ## [0.13.0] - 2026-12-11
 ### Added
 - Snapshots: `tl-status --as-of <time> --label <name>` writes `STATUS-<name>.html` from the logs up to that time

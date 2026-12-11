@@ -1,4 +1,4 @@
-<!-- Every stage output starts with this block. Fill every field; unknowns are written as [NEEDS CLARIFICATION: ...]. -->
+<!-- Every stage output starts with this block. Fill every field; unknowns are written as [NEEDS CLARIFICATION (users|stakeholders|team): ...]. -->
 ---
 stage: S2-synthesis            # stage id from docs/architecture.md §2
 artifact: insights             # artifact name
@@ -15,5 +15,5 @@ produced_by:
 approved_by: null              # set only at a human gate: "human:<initials>@<date>"
 decisions: []                  # D- ids this artifact depends on or created
 trace_ids: []                  # I-/R-/ST-/C-/EC-/F- ids defined in this artifact
-open_questions: []             # every [NEEDS CLARIFICATION] repeated here
+open_questions: []             # every [NEEDS CLARIFICATION (who): ...] repeated here, with its who tag
 ---

@@ -1,8 +1,9 @@
 # Usability heuristics
 
 S9 reviews every prototype against Jakob Nielsen's ten usability heuristics (Nielsen Norman Group, 1994, wording
-updated 2020). Each has an id, HE-1 to HE-10, used in findings and in the coverage table. S5 and S6 use HE-3, HE-5,
-HE-9 and HE-10 while designing, so that S9 is not the first time they are considered.
+updated 2020). Each has an id, HE-1 to HE-10, used in findings and in the coverage table. S5, S6 and S7 design
+with all ten in mind and each ends with a design check (`templates/accessibility.md`), so S9 catches what slipped
+through instead of finding the work missing.
 
 | Id | Heuristic | What to look at in the prototype |
 |---|---|---|

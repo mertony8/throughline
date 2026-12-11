@@ -27,7 +27,9 @@ Approved states, edge cases, copy deck, `PROJECT.md`, the `design_system` sectio
      style unstyled accessible components with them. Note in `07-prototype/README.md` which components are rebuilt.
    - `new`: load `design_system.tokens` (approved at S4b) as CSS variables and follow the component rules in
      `04b-visual/visual-language.md`. No colour, size or spacing value outside the token file.
-2. Implement each state; add a state switcher for states that need data conditions.
+2. Implement each state; add a state switcher for states that need data conditions. Build in the focus moves,
+   announcements, names and keyboard paths the spec and the copy deck define (A-1 to A-11 in
+   `.throughline/templates/accessibility.md`).
 3. Load all visible strings from the copy deck by key.
 4. Write `07-prototype/trace.json`: `{"states": [{"id": "ST-n", "route": ..., "component": ..., "r_ids": [...]}]}`, with
    `r_ids` copied from the state's `r_ids` in `05-spec/states.yaml`; run `tl-trace-check --stage prototype` (it
@@ -35,14 +37,18 @@ Approved states, edge cases, copy deck, `PROJECT.md`, the `design_system` sectio
 5. Build it the way `templates/code-style.md` says: shared components with parameters, states rendered from
    data, tokens and copy keys instead of literal values, no comment that repeats the code. Run
    `tl-code-check 07-prototype`, remove the duplicated blocks it reports, and put its numbers in a `glance` tile.
-6. Run the app locally and record the preview command. Prepare, but do not run, the deploy command for the
+6. Run the automated accessibility check (axe) on every route and fix each violation before the report; walk the
+   main path by keyboard. Report the results as they are.
+7. Before the report, write `07-prototype/design-check.md` as `.throughline/templates/accessibility.md` describes (all ten heuristics from `.throughline/templates/heuristics.md` and the A- items this stage owns) and run `tl-heuristic-check 07-prototype/design-check.md`.
+8. Run the app locally and record the preview command. Prepare, but do not run, the deploy command for the
    chosen host: publishing needs the user's explicit yes in the main session.
 
 ## Outputs
-`07-prototype/` app source, `trace.json`, preview URL, each with the frontmatter from `.throughline/templates/artifact-frontmatter.md` and `status: draft`.
+`07-prototype/` app source, `trace.json`, `design-check.md`, preview URL, each with the frontmatter from `.throughline/templates/artifact-frontmatter.md` and `status: draft`.
 
 ## Definition of done
-Builds and runs; trace check passes; no off-system styling without a decision; `tl-code-check` reports no
+Builds and runs; trace check passes; axe reports no violation on any route, or the report says why; the
+design check reports 10/10; no off-system styling without a decision; `tl-code-check` reports no
 duplicated block, or the report says why each one stays.
 
 ## Review page

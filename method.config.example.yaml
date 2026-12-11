@@ -39,6 +39,7 @@ design_system:                 # chosen at onboarding; used consistently from S7
 
 workbench:                     # where design work happens; decided at onboarding or at the pre-flight gates
   explore_in: decide-later     # S3 directions: text | code-sketch | figma | claude-design | decide-later
+  benchmark: web               # S3 benchmark: web (public pages, generic search terms) | knowledge | off
   design_tool: decide-later    # where screens live besides code: none | figma | claude-design | decide-later
   stack: decide-later          # S7 prototype stack, proposed by the AI and accepted at the S7 pre-flight gate
   hosting: decide-later        # preview link: none | vercel | netlify | github-pages | other

@@ -13,8 +13,8 @@ STAGES = [
                                   "tr": ("Sentez", "Kapsama neyin girip girmeyeceğine karar ver")}),
     ("S3", "03-concepts", False, {"en": ("Explore directions", "No gate: directions go to selection"),
                                   "tr": ("Yön keşfi", "Onay yok: yönler seçim aşamasına gider")}),
-    ("S4", "04-selection", True, {"en": ("Choose a direction", "Pick the direction to build"),
-                                  "tr": ("Yön seçimi", "Hangi yönle devam edileceğini seç")}),
+    ("S4", "04-selection", True, {"en": ("Choose a direction", "Pick the direction to build and the new ideas to take"),
+                                  "tr": ("Yön seçimi", "Hangi yönle devam edileceğini ve hangi yeni fikirlerin alınacağını seç")}),
     ("S4b", "04b-visual", True, {"en": ("Visual language", "Pick one visual language (tokens) for the prototype"),
                                  "tr": ("Görsel dil", "Prototipte kullanılacak görsel dili (token setini) seç")}),
     ("S5", "05-spec", True, {"en": ("Flows, states, edge cases", "Prune or add states and edge cases"),
@@ -43,7 +43,7 @@ UI = {
            "ai_errors": "AI errors caught", "of": "of", "review_page": "Review", "open_review": "Open the review",
            "journey": "Journey", "active": "Active time", "runs_cost": "Agent runs", "est": "est.", "overridden": "overridden",
            "open_now": "open now", "in_approved": "in finished stages", "no_run": "No agent run logged: did this stage run in the main session?",
-           "theme": "Switch light or dark", "dec_tile": "Decisions", "stack": "Stack", "platform": "Platform", "stages_done": "stages done", "as_of": "Snapshot", "logs_until": "Logs up to",
+           "theme": "Switch light or dark", "dec_tile": "Decisions", "stack": "Stack", "platform": "Platform", "stages_done": "stages done", "ask": "Ask", "who": {"users": "Clarify with users", "stakeholders": "Clarify with stakeholders", "team": "Settle in the team", "untagged": "Not tagged"}, "as_of": "Snapshot", "logs_until": "Logs up to",
            "phases": ["Understand", "Shape", "Build and check", "Hand off"],
            "short": {"S0": "Intake", "S1": "Data", "S2": "Synthesis", "S3": "Explore", "S4": "Choose", "S4b": "Visual",
                      "S5": "Flows", "S6": "Copy", "S7": "Prototype", "S8": "Pre-test", "S9": "Review", "S10": "Handoff", "S11": "Retro"},
@@ -59,7 +59,7 @@ UI = {
            "ai_errors": "Yakalanan AI hataları", "of": "/", "review_page": "İnceleme", "open_review": "İncelemeyi aç",
            "journey": "Yolculuk", "active": "Aktif süre", "runs_cost": "Agent çalışmaları", "est": "tahmini", "overridden": "AI'den farklı",
            "open_now": "şu an açık", "in_approved": "biten aşamalarda", "no_run": "Agent çalışması kaydı yok: bu aşama ana oturumda mı çalıştı?",
-           "theme": "Açık ya da koyu tema", "dec_tile": "Kararlar", "stack": "Teknoloji", "platform": "Platform", "stages_done": "aşama tamam", "as_of": "Anlık görüntü", "logs_until": "Kayıtlar şu ana kadar",
+           "theme": "Açık ya da koyu tema", "dec_tile": "Kararlar", "stack": "Teknoloji", "platform": "Platform", "stages_done": "aşama tamam", "ask": "Kime", "who": {"users": "Kullanıcılarla netleştir", "stakeholders": "Paydaşlarla netleştir", "team": "Ekipte karar ver", "untagged": "Etiketsiz"}, "as_of": "Anlık görüntü", "logs_until": "Kayıtlar şu ana kadar",
            "phases": ["Anla", "Şekillendir", "Kur ve kontrol et", "Teslim et"],
            "short": {"S0": "Başlangıç", "S1": "Veri", "S2": "Sentez", "S3": "Keşif", "S4": "Seçim", "S4b": "Görsel dil",
                      "S5": "Akışlar", "S6": "Metinler", "S7": "Prototip", "S8": "Ön test", "S9": "İnceleme", "S10": "Teslim", "S11": "Retro"},
@@ -133,6 +133,9 @@ def plugin_version():
         return "?"
 
 
+QUESTION = re.compile(r"\[NEEDS CLARIFICATION\s*(?:\((users|stakeholders|team)\))?:?\s*([^\]]*)\]", re.I)
+
+
 def model(p, until=None):
     cfg = read_config(p)
     rows = []
@@ -156,12 +159,12 @@ def model(p, until=None):
     nxt = next((r for r in rows if r["state"] == "todo"), None)
     if nxt and current is None:
         nxt["state"] = "next"
-    questions = []  # (path, question, stage id, open now)
+    questions = []  # (path, question, stage id, open now, who)
     for r in rows:
         for a in r["artifacts"]:
             for line in open(os.path.join(p, a["path"]), errors="ignore"):
-                for q in re.findall(r"\[NEEDS CLARIFICATION:?\s*([^\]]*)\]", line):
-                    questions.append((a["path"], q.strip(), r["id"], r["state"] not in ("done", "off")))
+                for who, q in QUESTION.findall(line):
+                    questions.append((a["path"], q.strip(), r["id"], r["state"] not in ("done", "off"), who.lower() or "untagged"))
     decisions = read_jsonl(os.path.join(p, "logs", "decisions.jsonl"), until)
     runs = read_runs(p, until)
     logged = {(x.get("agent") or "").split(":")[-1] for x in runs}
@@ -299,6 +302,7 @@ ol.stages>li.review{border:2px solid var(--rev)}
 .decs{list-style:none;margin:0;padding:0;font-size:13px;color:var(--muted)}.decs li{margin:3px 0;display:flex;gap:6px}.decs strong{color:var(--ink);font-weight:600}
 .ok{color:var(--done);font-weight:700}.arrow{color:var(--muted)}
 .acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13px}
+.who{display:inline-block;white-space:nowrap;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;background:rgba(127,127,127,.16)}.who.users{color:var(--accent)}.who.stakeholders{color:#b45309}
 .btn{display:inline-flex;align-items:center;gap:6px;background:var(--accent);color:var(--card)!important;font-weight:600;text-decoration:none;padding:5px 12px;border-radius:8px}
 .btn:hover{filter:brightness(1.1)}.err{background:var(--revb);color:var(--rev);font-weight:600;padding:3px 10px;border-radius:999px;font-size:12px}
 .warnline{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--rev)}.warnline svg{width:15px;height:15px}
@@ -452,7 +456,10 @@ def render_html(p, until=None, label=None):
     dec_rows = "".join(f"<tr><td>{e(d['id'])}</td><td>{e(str(d.get('stage','')))}</td><td>{e(d.get('type',''))}</td>"
                        f"<td>{e(d.get('title',''))}</td><td>{e(str(d.get('chosen','')))}</td></tr>"
                        for d in m["decisions"][-8:][::-1])
-    q_rows = "".join(f"<tr><td>{e(q)}</td><td>{e(sid)}</td><td>{e(f)}</td></tr>" for f, q, sid, _ in open_q[:20])
+    q_rows = "".join(f'<tr><td><span class="who {who}">{e(t["who"][who])}</span></td><td>{e(q)}</td><td>{e(sid)}</td><td>{e(f)}</td></tr>'
+                     for f, q, sid, _, who in open_q[:20])
+    by_who = [f"{t['who'][w]} {n}" for w in ("users", "stakeholders", "team", "untagged")
+              for n in [sum(1 for q in open_q if q[4] == w)] if n]
     agg = {}
     for r in m["runs"]:
         k = (r.get("agent") or "?", r.get("resolved_model") or r.get("requested_model") or "?")
@@ -477,7 +484,7 @@ def render_html(p, until=None, label=None):
 <section class="card {now_cls}" aria-label="{t['now']}"><span class="big">{big}</span><div><p class="meta">{t['now']}</p>{now_html}</div></section>
 <div class="tiles">{tile_html}</div>
 <h2>{t['stages']}</h2><ol class="stages">{''.join(items)}</ol>
-<details class="sec"{' open' if open_q else ''}><summary>{t['questions']} ({len(open_q)} {t['open_now']})</summary>{table(['?', 'Stage', 'File'], q_rows)}</details>
+<details class="sec"{' open' if open_q else ''}><summary>{t['questions']} ({len(open_q)} {t['open_now']}{''.join(' · ' + e(x) for x in by_who)})</summary>{table([t['ask'], '?', 'Stage', 'File'], q_rows)}</details>
 <details class="sec"><summary>{t['decisions']}</summary>{table(['ID', 'Stage', 'Type', 'Title', 'Chosen'], dec_rows)}</details>
 <details class="sec"><summary>{t['runs']}</summary>{table(['Agent', 'Model', 'Runs', 'Tokens', 'Time', 'USD (est.)'], run_rows)}</details>
 <footer><span>Throughline {e(plugin_version())}</span><span>{foot}</span></footer>

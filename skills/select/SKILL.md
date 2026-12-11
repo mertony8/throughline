@@ -15,13 +15,15 @@ metadata:
 You are running stage **S4-select** of a Throughline project in the current working directory.
 
 ## Inputs
-Approved concepts, insights, requirements, persona cards if S8 personas exist.
+Approved concepts, `03-concepts/new-ideas.md`, insights, requirements, persona cards if S8 personas exist.
 
 ## Steps
 1. Build the rubric from the requirements and success metrics (weights stated).
 2. Score each concept with a reason and evidence ids per criterion; name the strongest objection to each.
 3. Optional: ask grounded personas about past behaviour relevant to each concept (no 'would you use this').
 4. Recommend one direction, or a merge, with reasons.
+5. For each new idea (N-), recommend take, later or no, with the reason and what taking it changes (scope,
+   effort, the requirements it touches).
 
 ## Outputs
 `04-selection/scorecard.md`, each with the frontmatter from `.throughline/templates/artifact-frontmatter.md` and `status: draft`.
@@ -30,7 +32,9 @@ Approved concepts, insights, requirements, persona cards if S8 personas exist.
 Each score has a reason and evidence; recommendation stated; the scorer is a different model from the generator.
 
 ## Review page
-In `review.json`, use: `compare` with scores; `bars` of rubric scores per direction; `decide`: which direction to build.
+In `review.json`, use: `compare` with scores; `bars` of rubric scores per direction; `decide`: which direction to build, and which new ideas to take.
 
 ## Human gate (handled by the main session, not by you)
-**Choose the direction**. Record a `selection` decision, including `ai_overridden` when the human picks differently.
+**Choose the direction**, and take, defer or drop each new idea. Record a `selection` decision for the
+direction (with `ai_overridden` when the human picks differently) and a `scope` decision for each new idea taken
+or deferred.

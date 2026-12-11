@@ -27,4 +27,4 @@
 <!-- classification of every input; which tools may receive which input; redaction list location -->
 
 ## Open questions
-<!-- [NEEDS CLARIFICATION] items, owner, how to resolve -->
+<!-- [NEEDS CLARIFICATION (users|stakeholders|team): ...] items, owner, how to resolve -->

@@ -43,6 +43,9 @@ it asks your manual baseline before any AI output, without example numbers. Open
 | 18 | `tl-code-check` on a folder with a copied component and a commented-out block | Exit 1; the duplicated block with both locations and the comment share are reported |
 | 19 | Run S9, then `tl-heuristic-check 09-review/findings.md`; delete one coverage row and run it again | First run: 10/10 and OK, every row with F- ids or ST- ids; second run: exit 1 naming the missing heuristic |
 | 20 | `tl-config set project.milestone <time>` and `project.milestone_label Submitted`; then `tl-status --as-of <time> --label Submitted` | STATUS.html's time tile adds "Submitted: …"; `STATUS-submitted.html` shows only runs, time, cost and decisions logged up to that time, says "Snapshot: Submitted" and does not auto-refresh |
+| 21 | Run S3 with `workbench.benchmark: web` | `03-concepts/benchmark.md` lists at least three products, one from another domain, each with a URL and date read; `new-ideas.md` lists N- proposals; the S4 gate asks about each one |
+| 22 | Run S5, S6 and S7 | Each folder has `design-check.md`; `tl-heuristic-check` on it reports 10/10; S7 reports axe results for every route |
+| 23 | Put `[NEEDS CLARIFICATION (stakeholders): ...]` in an artifact, then `tl-status` | The open-questions table on STATUS.html shows "Clarify with stakeholders" and the summary counts per who |
 
 ## Report back
 - Which checks failed, with the exact error text.
