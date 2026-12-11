@@ -3,6 +3,15 @@
 All notable changes to Throughline. Versions follow SemVer. Skill changes also get a `skill-change` decision in
 `decisions/method-decisions.jsonl`.
 
+## [0.15.0] - 2026-12-11
+### Added
+- Accessibility target `latest-aa` (the new default): Level AA of the latest WCAG that is a W3C Recommendation,
+  today WCAG 2.2 (WCAG 3.0 is a Working Draft). A version named in the brief is the floor. S0 asks to confirm it
+  when the plugin's check date is over six months old.
+- `review.accessibility_laws`: ADA Title II and III, Section 508 and the European Accessibility Act, each mapped to
+  the WCAG level it requires (`templates/accessibility.md`). S0 proposes them from the brief, S9 adds a compliance
+  table, and the handoff says what is left to the client's legal review.
+
 ## [0.14.0] - 2026-12-11
 ### Added
 - S3 starts with a benchmark (`03-concepts/benchmark.md`): at least three comparable products, one from another

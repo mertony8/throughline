@@ -52,7 +52,8 @@ Keep each message short. Use AskUserQuestion wherever the answer is a choice. Do
      user's answers. Show the draft and let them correct it before going on.
 3b. **Deliverables and constraints.** Read the brief, and any task description the user pasted, for what must be
    delivered and what is ruled out: formats, page limits, links that must appear and where, a video or demo,
-   deadlines, required or forbidden tools, and any rule about the design system. Show what you found as a short
+   deadlines, required or forbidden tools, any rule about the design system, and any accessibility standard or law
+   named (for example WCAG 2.2, ADA). Show what you found as a short
    list with the line it comes from, and ask the user to confirm or correct it. Save the confirmed list as
    `inputs/deliverables.md`. Never add a requirement the user did not confirm. If nothing is stated, use the
    defaults (engineering notes as PDF, one page, prototype link first).

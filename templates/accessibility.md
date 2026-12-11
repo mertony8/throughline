@@ -1,8 +1,32 @@
 # Accessibility while designing
 
-The target is `review.accessibility` in `method.config.yaml` (default WCAG 2.2 AA). Each item is decided in the
-stage that owns it, so S9 checks what was designed instead of finding it missing. Ids A-1 to A-12 are used in the
-design check and in findings.
+## Which standard
+
+**Target.** `review.accessibility` in `method.config.yaml`. The default `latest-aa` means Level AA of the latest
+WCAG that is a W3C Recommendation: **WCAG 2.2** (checked 2026-12-11; WCAG 3.0 is still a Working Draft and is not a
+target). When the brief names a version, that version is the floor: use it, or the latest if that is newer, and say
+which in `PROJECT.md`. If the check date above is more than six months old, S0 adds
+`[NEEDS CLARIFICATION (team): confirm WCAG 2.2 is still the latest W3C Recommendation]`.
+
+**Laws.** `review.accessibility_laws` lists the laws that apply where the product will be used, set at S0 from the
+brief (who runs the product, which country). Each maps to a WCAG level; the project target must cover every one.
+
+| Id | Law | Who it covers | Technical standard | Covered by WCAG 2.2 AA? |
+|---|---|---|---|---|
+| ada-title-ii | Americans with Disabilities Act, Title II (US) | State and local government, including public transit agencies | WCAG 2.1 AA (DOJ rule of 2024; compliance dates moved in April 2026 to 26 April 2027 for entities serving 50,000 people or more and 26 April 2028 for the rest) | Yes, apart from 4.1.1 Parsing, which 2.2 dropped as obsolete |
+| ada-title-iii | ADA, Title III (US) | Businesses open to the public | No standard written into the rule; WCAG 2.1 AA is the usual reference in DOJ guidance and settlements | Yes, as above |
+| section-508 | Section 508 (US) | Federal agencies and what they buy | WCAG 2.0 AA | Yes |
+| eaa | European Accessibility Act (EU) | Many consumer products and services, including passenger transport | EN 301 549, which builds on WCAG | Check the EN 301 549 version in force |
+| none | None named | – | – | – |
+
+Laws can require more than a website or app: accessible formats, alternative channels, staff procedures. Those are
+outside the prototype; S0 lists them as `[NEEDS CLARIFICATION (stakeholders): ...]`. Throughline checks design
+against the standard; legal compliance is for the client's legal team to confirm.
+
+## Items
+
+Each item is decided in the stage that owns it, so S9 checks what was designed instead of finding it missing. Ids
+A-1 to A-12 are used in the design check and in findings.
 
 | Id | Item | S5 spec decides | S6 copy writes | S7 prototype builds and checks |
 |---|---|---|---|---|

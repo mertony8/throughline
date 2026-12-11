@@ -4,7 +4,7 @@
 From a brief and raw research to a checked, clickable prototype and engineering notes. AI agents do the stage
 work, each on its own model; you decide at every gate; every decision, override and AI mistake is logged.
 
-![version 0.14.0](https://img.shields.io/badge/version-0.14.0-4f46e5) ![MIT licence](https://img.shields.io/badge/licence-MIT-15803d) ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-14161a)
+![version 0.15.0](https://img.shields.io/badge/version-0.15.0-4f46e5) ![MIT licence](https://img.shields.io/badge/licence-MIT-15803d) ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-14161a)
 
 ![The Throughline workflow: brief and research go through four phases of stages, each run by its own agent and model, with a decision gate after most stages, to a clickable prototype and engineering notes. A decision log, a trace chain and a status page run underneath.](docs/images/throughline-flow.svg)
 
@@ -32,7 +32,8 @@ Throughline turns the design process into stages with contracts, gates and logs:
   components and functions, values from tokens and the copy deck, comments only where the code cannot say why.
   `tl-code-check` measures it and S9 reviews it.
 - **Designed in, then checked.** S5 flows, S6 copy and S7 prototype are designed with Nielsen's ten usability
-  heuristics and the accessibility target (WCAG 2.2 AA by default) in mind, and each ends with a design check.
+  heuristics and the accessibility target (the latest WCAG at AA, today 2.2, checked against the laws that apply,
+  such as the ADA in the US) in mind, and each ends with a design check.
   S9 then reviews against all ten heuristics with a coverage table (`tl-heuristic-check` fails while any is
   missing) and notes which stage each issue slipped through, so review finds less rework.
 - **Looks outside before it invents.** S3 benchmarks at least three comparable products, one from another domain,

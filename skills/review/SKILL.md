@@ -19,7 +19,9 @@ Prototype, trace.json, approved S2-S6 artifacts, S8 aggregate if present.
 
 ## Steps
 1. Run `tl-trace-check` (all stages) and report as is.
-2. Run the automated accessibility check against the preview and report as is.
+2. Run the automated accessibility check against the preview and report as is. Check against the target in
+   `PROJECT.md`; add a short compliance table: each law in `review.accessibility_laws`, its standard, and whether
+   any open finding breaks it.
 3. Heuristic review per state against all ten heuristics in `.throughline/templates/heuristics.md` (Nielsen's
    ten, HE-1 to HE-10); cross-reference S8 findings. Write the coverage table: every heuristic has a row, marked
    checked, with its F- ids or, when there is no finding, the ST- ids looked at and what was seen. Each finding

@@ -46,6 +46,7 @@ it asks your manual baseline before any AI output, without example numbers. Open
 | 21 | Run S3 with `workbench.benchmark: web` | `03-concepts/benchmark.md` lists at least three products, one from another domain, each with a URL and date read; `new-ideas.md` lists N- proposals; the S4 gate asks about each one |
 | 22 | Run S5, S6 and S7 | Each folder has `design-check.md`; `tl-heuristic-check` on it reports 10/10; S7 reports axe results for every route |
 | 23 | Put `[NEEDS CLARIFICATION (stakeholders): ...]` in an artifact, then `tl-status` | The open-questions table on STATUS.html shows "Clarify with stakeholders" and the summary counts per who |
+| 24 | Brief says the product is run by a US transit agency; run S0 | `PROJECT.md` names WCAG 2.2 AA as the target and proposes `ada-title-ii` with the line it rests on; requirements beyond the app are stakeholder questions |
 
 ## Report back
 - Which checks failed, with the exact error text.

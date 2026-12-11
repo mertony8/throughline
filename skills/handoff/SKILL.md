@@ -26,7 +26,8 @@ Approved S5-S9 artifacts, decision log, `PROJECT.md`, the `handoff` section of `
 3. Group the open questions by who can answer them: clarify with users, with stakeholders, within the team;
    keep each question's id and the stage it came from.
 4. Sections, within `handoff.page_budget`: overview, states, edge cases, copy keys, interactions,
-   accessibility, data needed, open questions, known limitations. Reference ids; do not restate anything that is
+   accessibility (the target, the laws it covers, and what is left to the client's legal review), data needed,
+   open questions, known limitations. Reference ids; do not restate anything that is
    not in an approved artifact. Follow any rule in `inputs/deliverables.md`.
 4. If `handoff.ai_statement` is on, add a final section "AI use and data handling" (it may take one more page):
    tools and models used per stage (from `logs/RUNS.md`), what was kept out of consumer AI tools and why (from the

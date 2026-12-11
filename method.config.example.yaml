@@ -45,7 +45,8 @@ workbench:                     # where design work happens; decided at onboardin
   hosting: decide-later        # preview link: none | vercel | netlify | github-pages | other
 
 review:
-  accessibility: wcag-2.2-aa   # off | wcag-2.1-aa | wcag-2.2-aa
+  accessibility: latest-aa     # latest-aa (WCAG 2.2 AA today, see templates/accessibility.md) | wcag-2.1-aa | wcag-2.2-aa | off
+  accessibility_laws: []       # set at S0: ada-title-ii | ada-title-iii | section-508 | eaa | none
   max_auto_fix_loops: 3        # then a human gate
 
 handoff:                       # what the engineering notes must look like; read from the brief at onboarding
