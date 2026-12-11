@@ -2,6 +2,7 @@
 """Deterministic traceability check across artifacts.
   R- defined in 02-synthesis/requirements.yaml  -> each referenced by at least one state in 05-spec/states.yaml
   EC- defined in 05-spec/edge-cases.md          -> each mentions at least one ST-
+  IA- screens in 05-spec/ia.md (when present)  -> each named by a state's screen; each state names a screen
   ST- defined in 05-spec/states.yaml            -> each referenced in 06-copy/copy-deck.yaml
   ST- defined in 05-spec/states.yaml            -> each present in 07-prototype/trace.json, with the same r_ids
 Usage: tl-trace-check [--stage spec|copy|prototype|all]   (exit code 1 when a gap is found)"""
@@ -49,6 +50,27 @@ def state_rids(t):
     return out
 
 
+def state_screens(t):
+    """{ST-n: set of IA- ids on its screen: line}."""
+    out = {}
+    for block in re.split(r"(?m)^(?=\s*-\s*id:\s*ST-\d+)", t):
+        m = re.match(r"\s*-\s*id:\s*(ST-\d+)", block)
+        if m:
+            s = re.search(r"(?m)^\s*screen:\s*(.*)$", block)
+            out[m.group(1)] = set(ID("IA").findall(s.group(1))) if s else set()
+    return out
+
+
+def ia_screens(t):
+    """IA- nodes marked as a screen or overlay (not a section) in ia.md."""
+    out = []
+    for line in t.splitlines():
+        m = re.match(r"\s*(?:[-*]\s*|#+\s*|\|\s*)?(IA-\d+)\b(.*)", line)
+        if m and re.search(r"\b(screen|overlay|sheet|dialog)\b", m.group(2), re.I) and m.group(1) not in out:
+            out.append(m.group(1))
+    return out
+
+
 gaps, notes = [], []
 reqs = defined("02-synthesis/requirements.yaml", "R")
 states_txt = text("05-spec/states.yaml")
@@ -67,6 +89,15 @@ if a.stage in ("spec", "all"):
                 m = ID("EC").search(block)
                 if m and not ID("ST").search(block):
                     gaps.append(f"{m.group(0)} maps to no state")
+        ia = text("05-spec/ia.md")
+        if ia is None:
+            notes.append("spec: ia.md missing, screens not checked")
+        else:
+            screens = state_screens(states_txt)
+            gaps += [f"{s} names no screen (screen: IA-n)" for s, v in screens.items() if not v]
+            named = set().union(*screens.values()) if screens else set()
+            gaps += [f"{s} is not a node in ia.md" for s in sorted(named) if s not in set(ID("IA").findall(ia))]
+            gaps += [f"{n} has no state in states.yaml" for n in ia_screens(ia) if n not in named]
 if a.stage in ("copy", "all"):
     copy = text("06-copy/copy-deck.yaml")
     if copy is None or not states:

@@ -30,7 +30,9 @@ Approved insights and requirements, `PROJECT.md`, `method.config.yaml` (number o
    not in the brief, effort and risk in words, and whether it fits inside the brief or widens the scope. They are
    proposals: the human decides at the S4 gate which to take. Do not build them into a direction silently; a
    direction may use one only if it says so.
-3. Write one file per direction: core bet, key screens in words, answers to the top insights (I- ids), what it sacrifices, riskiest assumption.
+3. Write one file per direction: core bet, where it lives and how it is structured (its information
+   architecture in a few lines: sections, the screens below them, the navigation model; for a feature, where it
+   attaches to the existing navigation), key screens in words, answers to the top insights (I- ids), what it sacrifices, riskiest assumption.
 4. Check the directions differ in their core bet; replace any that only differ in layout. Name the benchmark
    patterns each direction borrows.
 5. Follow `workbench.explore_in` in `method.config.yaml`: `text` = written concepts only; `code-sketch` = also one

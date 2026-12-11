@@ -3,6 +3,20 @@
 All notable changes to Throughline. Versions follow SemVer. Skill changes also get a `skill-change` decision in
 `decisions/method-decisions.jsonl`.
 
+## [0.19.0] - 2026-12-11
+### Added
+- Information architecture: S5 starts with `05-spec/ia.md` and `ia.html` (`templates/ia.md`): the tree of sections
+  and screens (IA- ids), the navigation model, labels in the users' words and a card sort or tree test plan. S3
+  directions sketch their structure, S4 scores it, every state names its screen (`screen: IA-n`) and
+  `tl-trace-check` reports states without a screen and screens without a state. S7 builds the navigation from it,
+  S9 reviews it, S10, the deck and Figma include it.
+- Brand add-on (`templates/brand.md`): onboarding asks whether there is a brand (`brand.source`: existing, host,
+  new, decide-later). A new brand runs S4b first for a positioning draft, attributes, name candidates (trademark
+  and domain marked unchecked), logo concepts and a tone of voice; S6 writes copy in that voice.
+### Changed
+- `tl-config` switches S4b on when either `design_system.source` or `brand.source` is `new`, and adds a missing
+  section to an older config.
+
 ## [0.18.0] - 2026-12-11
 ### Added
 - Output package asked before S10 (late on purpose, since needs change on the way): engineering notes plus any of

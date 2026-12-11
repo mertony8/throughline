@@ -4,7 +4,7 @@
 From a brief and raw research to a checked, clickable prototype and engineering notes. AI agents do the stage
 work, each on its own model; you decide at every gate; every decision, override and AI mistake is logged.
 
-![version 0.18.0](https://img.shields.io/badge/version-0.18.0-4f46e5) ![MIT licence](https://img.shields.io/badge/licence-MIT-15803d) ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-14161a)
+![version 0.19.0](https://img.shields.io/badge/version-0.19.0-4f46e5) ![MIT licence](https://img.shields.io/badge/licence-MIT-15803d) ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-14161a)
 
 ![The Throughline workflow: brief and research go through four phases of stages, each run by its own agent and model, with a decision gate after most stages, to a clickable prototype and engineering notes. A decision log, a trace chain and a status page run underneath.](docs/images/throughline-flow.svg)
 
@@ -38,6 +38,11 @@ Throughline turns the design process into stages with contracts, gates and logs:
   missing) and notes which stage each issue slipped through, so review finds less rework.
 - **Looks outside before it invents.** S3 benchmarks at least three comparable products, one from another domain,
   with sources, and proposes new ideas nobody asked for; you decide at S4 which to take.
+- **Structure before flows.** S5 starts with the information architecture: sections and screens, the navigation
+  model and labels in the users' words. Every state names its screen and every screen has a state
+  (`tl-trace-check`); S9 reviews the structure.
+- **A brand when there is none.** For a new product, S4b first drafts positioning, name candidates, logo concepts
+  and a tone of voice, so the copy is written in it. Existing or host brands are followed, not redesigned.
 - **The package you need, asked at the end.** Before S10 you choose what to take away besides the engineering
   notes: a presentation (you pick the sections, audience, format and length), a service blueprint in the classic
   lanes, a Figma handoff package. Asked late on purpose: needs change on the way. Work in Figma follows
@@ -71,8 +76,8 @@ Each stage also writes `review.html`: the decision cards with the recommended op
 | S2 | Synthesis | tl-synthesis (Sonnet 5.5, high) | Scope in / out |
 | S3 | Benchmark, new ideas, divergent exploration | tl-explorer (Fable 5.2, high) | — (new ideas are decided at S4) |
 | S4 | Critique & selection | tl-critic (Opus 5.5, high) | Choose direction and new ideas |
-| S4b | Visual language (optional) | tl-visual (Fable 5.2, high) | Choose a visual language |
-| S5 | Flows, states, edge cases | tl-spec (Opus 5.5, high) | Prune / add |
+| S4b | Brand (optional, new products) and visual language (optional) | tl-visual (Fable 5.2, high) | Choose the brand, then the visual language |
+| S5 | Information architecture, flows, states, edge cases | tl-spec (Opus 5.5, high) | Approve the IA; prune / add |
 | S6 | Content | tl-copywriter (Sonnet 5.5, medium) | Tone and accuracy |
 | S7 | Prototype | tl-prototyper (Opus 5.5, high) | Visual and interaction review |
 | S8 | Synthetic pre-test | tl-persona-builder, tl-persona-tester (Sonnet 5.5), tl-aggregator (Haiku 5.5) | Which findings to act on |

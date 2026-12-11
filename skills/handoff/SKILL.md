@@ -26,7 +26,8 @@ Approved S5-S9 artifacts, decision log, `PROJECT.md`, the `handoff` section of `
    that is not known yet; never invent one.
 3. Group the open questions by who can answer them: clarify with users, with stakeholders, within the team;
    keep each question's id and the stage it came from.
-4. Sections, within `handoff.page_budget`: overview, states, edge cases, copy keys, interactions,
+4. Sections, within `handoff.page_budget`: overview, information architecture (the tree and navigation, link
+   to `05-spec/ia.html`), states, edge cases, copy keys, interactions,
    accessibility (the target, the laws it covers, and what is left to the client's legal review), data needed,
    open questions, known limitations. Reference ids; do not restate anything that is
    not in an approved artifact. Follow any rule in `inputs/deliverables.md`.

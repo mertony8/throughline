@@ -9,6 +9,7 @@ approved artifacts only. One message per slide, written as the slide title; a vi
 | Research synthesis | 02-synthesis insights (I- ids) | Insight cards with the evidence count, one chart from S1 |
 | Benchmark and directions explored | 03-concepts | Benchmark grid, one card per direction |
 | The decision and why | 04-selection, decision log (D- ids) | Scorecard, the chosen direction, what was overridden |
+| Information architecture | 05-spec/ia.md | The sitemap from `ia.html`, the navigation model |
 | User flows | 05-spec flows | The flow diagram, main path highlighted |
 | The prototype | 07-prototype, preview link | Screenshots of the key states in order, the link |
 | Quality | 09-review | Heuristic coverage, accessibility results, open findings |

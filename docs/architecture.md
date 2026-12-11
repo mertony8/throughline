@@ -35,8 +35,8 @@ Design principles:
 | S2 | Synthesis | Insights, needs, tensions, requirements traceability | `02-synthesis/insights.md`, `requirements.yaml` | **Scope decision** (in/out) |
 | S3 | Benchmark and divergent exploration | 3+ comparable products with sources, new-idea proposals, 3+ distinct concept directions | `03-concepts/benchmark.md`, `new-ideas.md`, `concept-{a,b,c}.md` | — (new ideas decided at S4) |
 | S4 | Concept critique & selection | Rubric scoring by an independent critic + synthetic-user reactions | `04-selection/scorecard.md` | **Pick a direction** |
-| S4b | Visual language (optional, only when `design_system.source: new`) | 2–3 token sets with a sample screen each; contrast computed by `tl-contrast` | `04b-visual/visual-language.md`, `tokens-{a,b,c}.json` | **Pick a visual language** |
-| S5 | Flows, states, edge cases | Flow map, state machine, edge-case catalogue | `05-spec/flows.md`, `states.yaml`, `edge-cases.md` | Prune / add cases |
+| S4b | Brand and visual language (optional, when `brand.source` or `design_system.source` is `new`) | 2–3 token sets with a sample screen each; contrast computed by `tl-contrast` | `04b-visual/visual-language.md`, `tokens-{a,b,c}.json` | **Pick a visual language** |
+| S5 | Information architecture, flows, states, edge cases | Sitemap and navigation model, flow map, state machine, edge-case catalogue | `05-spec/ia.md`, `ia.html`, `flows.md`, `states.yaml`, `edge-cases.md` | IA; prune / add cases |
 | S6 | Content | Copy deck tied to states | `06-copy/copy-deck.yaml` | Tone and accuracy sign-off |
 | S7 | Prototype | Coded clickable prototype on a public design system | `07-prototype/` (+ preview URL) | Visual and interaction review |
 | S8 | Synthetic usability test | Task-based runs of grounded personas against the prototype | `08-usertest/report.md`, run transcripts | Decide which findings to act on |
@@ -173,7 +173,7 @@ For each stage: **adopt** (use a public skill as is), **wrap** (call it with our
 - The repo is public, so it cannot depend on skills that only exist on one machine. Dependencies must be public and
   licence-compatible, or vendored with attribution.
 - Stage profiles decide what runs: `lite` (S0–S2, S5–S7, S10), `standard` (+ S3, S4, S9, S11), `full` (+ S8
-  synthetic testing). S4b runs in any profile when `design_system.source` is `new`.
+  synthetic testing). S4b runs in any profile when `design_system.source` or `brand.source` is `new`.
 
 Per-stage adopt / wrap / build decisions and the mechanics borrowed from other repos are in
 `docs/research/01-benchmark.md` (§2 and §4). Summary: S2, S6, S10 wrap the structure of Anthropic's public design

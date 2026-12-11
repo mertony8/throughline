@@ -22,7 +22,7 @@ stages:                        # explicit toggles override the profile
   S2-synthesis: on
   S3-explore: on
   S4-select: on
-  S4b-visual-language: off     # on only when design_system.source is new (tl-config switches it)
+  S4b-visual-language: off     # on when design_system.source or brand.source is new (tl-config switches it)
   S5-spec: on
   S6-copy: on
   S7-prototype: on
@@ -30,6 +30,10 @@ stages:                        # explicit toggles override the profile
   S9-review: on
   S10-handoff: on
   S11-retro: on
+
+brand:                         # asked at onboarding; a new brand adds brand work to S4b (templates/brand.md)
+  source: decide-later         # existing | host (lives inside another brand) | new | decide-later
+  guidelines: none             # existing: a path under inputs/brand/ or a link
 
 design_system:                 # chosen at onboarding; used consistently from S7 on
   source: decide-later         # public | team | new | decide-later

@@ -26,6 +26,8 @@ Prototype, trace.json, approved S2-S6 artifacts, S8 aggregate if present.
    ten, HE-1 to HE-10); cross-reference S8 findings. Write the coverage table: every heuristic has a row, marked
    checked, with its F- ids or, when there is no finding, the ST- ids looked at and what was seen. Each finding
    names its HE- ids in its criterion line. Run `tl-heuristic-check 09-review/findings.md` and report it as is.
+   Check the structure against `05-spec/ia.md`: labels (HE-2), grouping and one name per thing (HE-4), depth
+   and recognition (HE-6), and a way back from every screen (HE-3).
 4. Code quality: run `tl-code-check 07-prototype` and report its numbers as is. Each duplicated block, a comment
    share over 10%, literal colours or strings that bypass the tokens or the copy deck, and commented-out code is
    a finding (usually P2-P3; P1 when it makes a state or string drift from the spec).

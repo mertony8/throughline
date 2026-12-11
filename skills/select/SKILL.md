@@ -18,7 +18,8 @@ You are running stage **S4-select** of a Throughline project in the current work
 Approved concepts, `03-concepts/new-ideas.md`, insights, requirements, persona cards if S8 personas exist.
 
 ## Steps
-1. Build the rubric from the requirements and success metrics (weights stated).
+1. Build the rubric from the requirements and success metrics (weights stated). Include how well each
+   direction's structure fits (information architecture: findability, depth, labels in the users' words).
 2. Score each concept with a reason and evidence ids per criterion; name the strongest objection to each.
 3. Optional: ask grounded personas about past behaviour relevant to each concept (no 'would you use this').
 4. Recommend one direction, or a merge, with reasons.

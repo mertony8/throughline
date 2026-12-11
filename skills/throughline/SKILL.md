@@ -79,6 +79,12 @@ Keep each message short. Use AskUserQuestion wherever the answer is a choice. Do
    `.throughline/templates/baseline.md`. If they skip it, say that S11 will have no comparison.
    Never give example numbers or a sample answer with numbers (hours, counts): any number you show anchors their
    estimate. Describe the format in words only (for example "hours per phase, or don't know").
+6c. **Brand.** Ask whether the product has a brand: *existing* (ask for the guidelines; copy them into
+   `inputs/brand/`, confidential like the other inputs), *host* (it lives inside another product's brand, for
+   example a feature in an existing app), *new* (a new product without one: adds name candidates, logo concepts,
+   tone of voice and a positioning draft to S4b, before the copy is written; `.throughline/templates/brand.md`),
+   or *decide later* (asked again before S4b or S6). Recommend from the brief and quote the line. Cost: *new* adds
+   brand work and a gate to S4b. `tl-config set brand.source <value>` (and `brand.guidelines`).
 7. **Design system and workbench.** First say in two lines why it matters: the prototype is built on one design
    system so every screen is consistent and engineers can map it to real components. Then ask, with
    AskUserQuestion, giving each option its process and its cost in one line (never invent time or token numbers):
@@ -156,6 +162,9 @@ quick code sketches in this session (one rough screen per direction), or frames 
 (Figma / Claude Design, only if connected). Recommend one with a reason tied to the profile and the time
 budget. `tl-config set workbench.explore_in <value>`; log a `process` decision. Frames made in Figma follow
 `.throughline/templates/figma.md` from the start.
+
+**Before S5: brand, if still open.** If `brand.source` is `decide-later`, ask the onboarding brand question now;
+choosing `new` runs S4b (brand first) before S5, so the voice is settled before S6 writes copy.
 
 **Before S7: prototype toolchain.** If `design_system.source` is still `decide-later`, ask the step 7 question
 first (choosing `new` now means S4b runs before S7). If it is `team` and lives in a connected Figma library, read

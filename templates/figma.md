@@ -15,7 +15,8 @@ than doing it once.
   file (`design_system.tokens`); no raw hex values or one-off sizes.
 - **Names that trace.** Screen frames are named after their state (`ST-12 Alternatives · empty`); text layers
   that hold copy are named after the copy key (`C-34`); components after the system's own names.
-- **Pages.** Cover · Flows · Screens (one section per flow, states in order) · Components · Handoff.
+- **Pages.** Cover · Sitemap (the IA tree) · Flows · Screens (one section per IA section, states in order) ·
+  Components · Handoff.
 - **Prototype links** for the main path and every way back (HE-3), starting from the cover.
 - **Accessibility in the file.** Focus order and accessible names noted on each screen (A-2 to A-4 in
   `templates/accessibility.md`); contrast pairs from `tl-contrast`.

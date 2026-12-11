@@ -27,11 +27,11 @@ Approved states, edge cases, copy deck, `PROJECT.md`, the `design_system` sectio
      style unstyled accessible components with them. Note in `07-prototype/README.md` which components are rebuilt.
    - `new`: load `design_system.tokens` (approved at S4b) as CSS variables and follow the component rules in
      `04b-visual/visual-language.md`. No colour, size or spacing value outside the token file.
-2. Implement each state; add a state switcher for states that need data conditions. Build in the focus moves,
+2. Build the navigation and the screens as `05-spec/ia.md` lays them out, with its labels. Implement each state; add a state switcher for states that need data conditions. Build in the focus moves,
    announcements, names and keyboard paths the spec and the copy deck define (A-1 to A-11 in
    `.throughline/templates/accessibility.md`).
 3. Load all visible strings from the copy deck by key.
-4. Write `07-prototype/trace.json`: `{"states": [{"id": "ST-n", "route": ..., "component": ..., "r_ids": [...]}]}`, with
+4. Write `07-prototype/trace.json`: `{"states": [{"id": "ST-n", "screen": "IA-n", "route": ..., "component": ..., "r_ids": [...]}]}`, with
    `r_ids` copied from the state's `r_ids` in `05-spec/states.yaml`; run `tl-trace-check --stage prototype` (it
    compares the two sets per state).
 5. Build it the way `templates/code-style.md` says: shared components with parameters, states rendered from

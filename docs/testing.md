@@ -50,6 +50,8 @@ it asks your manual baseline before any AI output, without example numbers. Open
 | 25 | Before S11, answer yes to the video, give a length and a style sample | `inputs/video.md` holds the answers; `11-retro/video-script.md` has timed sections that add up to the length, a word count that fits, lines in the sample's style, `[YOUR WORDS: ...]` where a view is needed, and a source after every figure |
 | 26 | Before S10, choose a presentation (three sections) and a service blueprint | `inputs/package.md` holds the choices; `10-handoff/deck/deck.html` has only those sections with sources in the notes; the blueprint has all seven rows and the three lines, each cell with an id |
 | 27 | With `workbench.design_tool: figma`, push screens after S7 | Frames named by ST- id, auto layout on every frame, no detached instances, colours from variables (`templates/figma.md`) |
+| 28 | Run S5; then remove `screen:` from one state and run `tl-trace-check --stage spec` | `05-spec/ia.md` and `ia.html` exist, every node line has an id and a type; the check reports the state without a screen |
+| 29 | `tl-config set brand.source new`, then run S4b | S4b is switched on; `04b-visual/brand.md` has positioning, attributes, names marked "trademark and domain not checked", logo SVGs and a tone of voice; S6 copy follows the voice |
 
 ## Report back
 - Which checks failed, with the exact error text.

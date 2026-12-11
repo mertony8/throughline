@@ -1,6 +1,6 @@
 ---
 name: visual-language
-description: "Throughline S4b-visual-language (optional): Create a new visual language for the product as token sets, when the team chose not to use a public or existing design system."
+description: "Throughline S4b-visual-language (optional): Create a new brand (name, logo concepts, tone of voice, positioning draft) and/or a new visual language as token sets, when the product has no brand or the team chose not to use a public or existing design system."
 context: fork
 agent: throughline:tl-visual
 background: false
@@ -13,13 +13,17 @@ metadata:
 # S4b-visual-language: visual-language
 
 You are running stage **S4b-visual-language** of a Throughline project in the current working directory. It runs
-only when `design_system.source` is `new` in `method.config.yaml`.
+when `design_system.source` or `brand.source` is `new` in `method.config.yaml`.
 
 ## Inputs
 `PROJECT.md` (brand and platform constraints), approved `04-selection/scorecard.md` (the chosen direction; if S4 is
 off, the approved synthesis and `inputs/brief.md`), approved insights.
 
 ## Steps
+0. If `brand.source` is `new`, write `04b-visual/brand.md` and the logo concepts first, as
+   `.throughline/templates/brand.md` describes; the brand attributes then steer the visual languages. If
+   `design_system.source` is not `new`, propose a brand theme on the chosen system (colour, type, shape within
+   its rules) instead of whole new languages.
 1. List the constraints the language must meet: platform, brand cues in the brief, accessibility target
    (`review.accessibility`), contexts of use from the insights (for example outdoors, one-handed, in a hurry).
 2. Propose 3 visual languages (2 if the profile is `lite`). For each, write `04b-visual/tokens-<a|b|c>.json`:
@@ -37,7 +41,8 @@ off, the approved synthesis and `inputs/brief.md`), approved insights.
 
 ## Outputs
 `04b-visual/visual-language.md` (with the frontmatter from `.throughline/templates/artifact-frontmatter.md` and
-`status: draft`), `04b-visual/tokens-<x>.json`, `04b-visual/contrast-<x>.txt`, `04b-visual/samples/<x>.html`.
+`status: draft`), `04b-visual/tokens-<x>.json`, `04b-visual/contrast-<x>.txt`, `04b-visual/samples/<x>.html`; with a new brand,
+`04b-visual/brand.md` and `04b-visual/logo-<x>.svg`.
 
 ## Definition of done
 Each language has a token file, a passing contrast report from the script, and a sample screen; the languages
@@ -47,6 +52,8 @@ differ visibly; every choice cites the brief, an insight or the direction.
 In `review.json`, use: `compare` per visual language with a pass/fail tag from the contrast check; `table` of failing pairs; `decide`: which language.
 
 ## Human gate (handled by the main session, not by you)
+**With a new brand, first choose the brand:** positioning, attributes, a name (or keep the working name; trademark
+and domain stay to check), a logo concept and the tone of voice. Record a `design` decision for each.
 **Choose the visual language.** The human opens the sample screens and picks one (or asks for a mix). Record a
 `design` decision; then `tl-config set design_system.tokens 04b-visual/tokens-<x>.json` and
 `tl-config set design_system.name "<short name>"`. Use `tl-critic` for an independent second opinion only if the

@@ -22,6 +22,8 @@ Approved `states.yaml`, `edge-cases.md`, insights, `PROJECT.md`.
    user's words from the research, not system terms (HE-2 in `.throughline/templates/heuristics.md`). Every error
    message says what happened, why when known, and what to do next (HE-9). A term, rule or number a user may not
    know gets a short explanation where it appears (HE-10).
+   Write in the brand's voice: the tone of voice in approved `04b-visual/brand.md` (new brand), the guidelines in
+   `brand.guidelines` (existing) or the host product's voice (host).
 2. Write the accessibility strings with the rest: an accessible name for every control and icon button, the
    announcement text for every announced change, screen titles, and a text or icon label wherever a status would
    otherwise be shown by colour alone (A-2, A-5, A-8 to A-10, A-12 in `.throughline/templates/accessibility.md`).

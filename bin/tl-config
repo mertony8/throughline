@@ -4,18 +4,20 @@
   tl-config set profile lite
   tl-config set language.artifacts tr
   tl-config set design_system.source new
+  tl-config set brand.source new        (S4b runs when either is new)
   tl-config set stages.S8-synthetic-test off
 Keys are one or two levels deep. A key missing from an existing section (an older config) is added to it."""
 import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _tl_common import require_project
 
-PROFILES = {  # stages switched on per profile; everything else is switched off (S4b follows design_system.source)
+PROFILES = {  # stages switched on per profile; everything else is switched off (S4b follows design_system.source and brand.source)
     "lite": ["S0", "S1", "S2", "S5", "S6", "S7", "S10"],
     "standard": ["S0", "S1", "S2", "S3", "S4", "S5", "S6", "S7", "S9", "S10", "S11"],
     "full": ["S0", "S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10", "S11"],
 }
 DS_SOURCES = ["public", "team", "new", "decide-later"]
+BRAND_SOURCES = ["existing", "host", "new", "decide-later"]
 VISUAL_STAGE = "S4b-visual-language"
 LINE = re.compile(r"^(\s*)([A-Za-z0-9_.-]+):(\s*)([^#]*?)(\s*#.*)?$")
 
@@ -51,6 +53,11 @@ def find(lines, key):
 
 def set_key(lines, key, value):
     i, m = find(lines, key)
+    if i is None and "." in key:  # an older config without this section: add it at the end
+        while lines and lines[-1] == "":
+            lines.pop()
+        lines += ["", key.split(".")[0] + ":", f"  {key.split('.')[1]}: {value}", ""]
+        return
     if i is None:
         sys.exit(f"Key '{key}' not found in method.config.yaml.")
     if m is None:  # section exists, key does not: add it at the end of the section
@@ -91,6 +98,8 @@ if key == "profile" and value not in PROFILES:
     sys.exit(f"Unknown profile '{value}'. Use one of: {', '.join(PROFILES)}.")
 if key == "design_system.source" and value not in DS_SOURCES:
     sys.exit(f"Unknown design system source '{value}'. Use one of: {', '.join(DS_SOURCES)}.")
+if key == "brand.source" and value not in BRAND_SOURCES:
+    sys.exit(f"Unknown brand source '{value}'. Use one of: {', '.join(BRAND_SOURCES)}.")
 set_key(lines, key, value)
 print(f"{key}: {value}")
 
@@ -101,11 +110,11 @@ if key == "profile":
         if m and m.group(2) != "S4b":
             lines[i] = f"{m.group(1)}{m.group(2)}{m.group(3)}: {'on' if m.group(2) in on else 'off'}{m.group(4) or ''}"
     print("stages on: " + ", ".join(on))
-if key in ("profile", "design_system.source"):
-    visual = "on" if get_key(lines, "design_system.source") == "new" else "off"
+if key in ("profile", "design_system.source", "brand.source"):
+    visual = "on" if "new" in (get_key(lines, "design_system.source"), get_key(lines, "brand.source")) else "off"
     if get_key(lines, "stages." + VISUAL_STAGE) not in (None, visual) or visual == "on":
         set_key(lines, "stages." + VISUAL_STAGE, visual)
-    if key == "design_system.source":
+    if key in ("design_system.source", "brand.source"):
         print(f"stages.{VISUAL_STAGE}: {visual}")
 open(path, "w").write("\n".join(lines))
 from _tl_status import refresh
