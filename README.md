@@ -4,7 +4,7 @@
 From a brief and raw research to a checked, clickable prototype and engineering notes. AI agents do the stage
 work, each on its own model; you decide at every gate; every decision, override and AI mistake is logged.
 
-![version 0.16.0](https://img.shields.io/badge/version-0.16.0-4f46e5) ![MIT licence](https://img.shields.io/badge/licence-MIT-15803d) ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-14161a)
+![version 0.17.0](https://img.shields.io/badge/version-0.17.0-4f46e5) ![MIT licence](https://img.shields.io/badge/licence-MIT-15803d) ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-14161a)
 
 ![The Throughline workflow: brief and research go through four phases of stages, each run by its own agent and model, with a decision gate after most stages, to a clickable prototype and engineering notes. A decision log, a trace chain and a status page run underneath.](docs/images/throughline-flow.svg)
 
@@ -74,7 +74,7 @@ Each stage also writes `review.html`: the decision cards with the recommended op
 | S8 | Synthetic pre-test | tl-persona-builder, tl-persona-tester (Sonnet 5.5), tl-aggregator (Haiku 5.5) | Which findings to act on |
 | S9 | Review & QA: trace, accessibility, Nielsen's 10 heuristics | tl-reviewer (Opus 5.5, high) | Accept / fix / defer |
 | S10 | Handoff | tl-handoff (Sonnet 5.5, medium) | Final read |
-| S11 | Retrospective | tl-retro (Haiku 5.5, low) | — |
+| S11 | Retrospective, optional walkthrough video script in your voice | tl-retro (Haiku 5.5, low; Sonnet 5.5 for the video script) | — (asks about the video first) |
 
 Profiles (`lite`, `standard`, `full`) and per-stage toggles in `method.config.yaml` decide what runs.
 Details: [docs/architecture.md](docs/architecture.md).

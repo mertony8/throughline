@@ -42,7 +42,7 @@ Design principles:
 | S8 | Synthetic usability test | Task-based runs of grounded personas against the prototype | `08-usertest/report.md`, run transcripts | Decide which findings to act on |
 | S9 | Review & QA | Requirements trace check, accessibility (automated + agent), review against Nielsen's ten heuristics with a coverage table (`tl-heuristic-check`) | `09-review/findings.md` | Accept / fix / defer each finding |
 | S10 | Handoff | Engineering notes (states, edge cases, copy, interactions) | `10-handoff/engineering-notes.md` → PDF | Final read |
-| S11 | Retrospective | Time, tokens, cost, defects caught per gate, vs manual baseline | `11-retro/metrics.md` | — |
+| S11 | Retrospective | Time, tokens, cost, defects caught per gate, vs manual baseline; optional video script at the length the user chose, in their voice | `11-retro/metrics.md`, `video-script.md` | — (video question before) |
 
 Loops: S8 and S9 findings can send the work back to S5–S7. Each loop creates a new artifact version (§6).
 

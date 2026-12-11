@@ -185,6 +185,20 @@ user to open the link in a private browser window (it must open without a login)
 `07-prototype/trace.json` under `preview_url`. The link exposes the prototype to anyone who has it: say so, and
 check that no raw research, names or internal data are in the build.
 
+**Before S11: walkthrough video.** Ask whether the user wants a walkthrough video prepared (screens to show and
+what to say). If no, S11 writes the outline only. If yes, ask in turn:
+- *Length*: if `inputs/deliverables.md` states one, show it with its line and ask to confirm; otherwise ask in
+  plain words how long they want it. Never suggest a length (it anchors them).
+- *Language* of the video: the deliverables' language if stated, else ask.
+- *Audience*: who will watch it (for example a hiring reviewer, the client, the team).
+- *Their style*: ask for a sample of how they speak or write (a past script, a transcript, a few paragraphs of a
+  talk), optional. Without one, S11 works from their own words on disk and says so.
+- *What to leave out*: anything they do not want said or shown (for example figures they will not quote).
+Save the answers as `inputs/video.md` (the sample word for word, with where it came from), then run S11 through the
+Agent tool with model `sonnet` instead of its default (writing in someone's voice needs it) and log a
+`model-routing` decision. If the S10 notes need the video link, run S11 before the S10 gate and keep the link
+`[LINK NEEDED]` until the user has recorded it.
+
 **After the S10 gate.** Export `10-handoff/engineering-notes.md` to `handoff.format` in the main session with a
 document skill or converter that is available (say so if none is, and hand over the Markdown). Check the page
 count against `handoff.page_budget`. Remind the user to open every link in a private window before submitting.

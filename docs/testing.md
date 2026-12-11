@@ -47,6 +47,7 @@ it asks your manual baseline before any AI output, without example numbers. Open
 | 22 | Run S5, S6 and S7 | Each folder has `design-check.md`; `tl-heuristic-check` on it reports 10/10; S7 reports axe results for every route |
 | 23 | Put `[NEEDS CLARIFICATION (stakeholders): ...]` in an artifact, then `tl-status` | The open-questions table on STATUS.html shows "Clarify with stakeholders" and the summary counts per who |
 | 24 | Brief says the product is run by a US transit agency; run S0 | `PROJECT.md` names WCAG 2.2 AA as the target and proposes `ada-title-ii` with the line it rests on; requirements beyond the app are stakeholder questions |
+| 25 | Before S11, answer yes to the video, give a length and a style sample | `inputs/video.md` holds the answers; `11-retro/video-script.md` has timed sections that add up to the length, a word count that fits, lines in the sample's style, `[YOUR WORDS: ...]` where a view is needed, and a source after every figure |
 
 ## Report back
 - Which checks failed, with the exact error text.

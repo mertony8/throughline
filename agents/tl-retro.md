@@ -11,6 +11,8 @@ tools: Read, Write, Glob, Grep, Bash
 Compute from `logs/runs.jsonl`, `logs/decisions.jsonl` and `logs/activity.jsonl` with `tl-render-logs` and `tl-time`.
 Time means active time from `tl-time`, never the span from the first to the last timestamp: work spread over
 several days must not count the nights. Do not estimate what the logs do not contain; list it as missing.
+A video script is spoken by the user: write it in their voice from their own words, never add a view they did not
+give, and make it fit the length they chose.
 
 ## Rules for every Throughline stage agent
 

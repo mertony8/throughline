@@ -3,6 +3,14 @@
 All notable changes to Throughline. Versions follow SemVer. Skill changes also get a `skill-change` decision in
 `decisions/method-decisions.jsonl`.
 
+## [0.17.0] - 2026-12-11
+### Added
+- Before S11 the main session asks whether to prepare a walkthrough video. If yes: length (from the deliverables,
+  else the user's own answer, never suggested), language, audience, a style sample and what to leave out
+  (`inputs/video.md`). S11 then writes `11-retro/video-script.md`: tabs to open, timed sections with what is on
+  screen and what to say, words fitted to the length, lines in the user's voice, `[YOUR WORDS: ...]` where only
+  they can say it, and a source for every figure. The script is written with Sonnet 5.5.
+
 ## [0.16.0] - 2026-12-11
 ### Changed
 - Review pages use the same visual language as STATUS.html: the same header with the stage icon and a link back,
