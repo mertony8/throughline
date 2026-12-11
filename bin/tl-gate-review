@@ -9,7 +9,7 @@ Usage: tl-gate-review <stage>   e.g. tl-gate-review S2   (or 02-synthesis)"""
 import html, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _tl_common import now, read_jsonl, require_project
-from _tl_status import CSS, STAGES, artifacts, read_config, refresh, ui_lang
+from _tl_status import CSS, STAGES, THEME_JS, UI, artifacts, icon, plugin_version, read_config, refresh, ui_lang
 from _tl_md import inline, render
 
 T = {
@@ -39,41 +39,42 @@ EXTRA_CSS = """
 .rv a{color:inherit}.hl{font-size:19px;line-height:1.45;margin:6px 0 22px}
 .grid{display:grid;gap:12px}.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
 .g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
-.dec{border-left:6px solid var(--rev)}.dec h3{margin:0 0 10px;font-size:16px}
+.dec{border-left:6px solid var(--rev);margin-bottom:12px}.dec h3{margin:0 0 10px;font-size:16px}
 .opts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;padding:0;list-style:none}
-.opts li{border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:14px}
+.opts li{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:14px}
 .opts li.rec{border:2px solid var(--done);background:var(--doneb)}.opts small{display:block;color:var(--muted)}
 .rec-b{font-size:11px;font-weight:700;color:var(--done);text-transform:uppercase;letter-spacing:.04em}
 .kv{margin:4px 0;font-size:14px}.kv b{color:var(--muted);font-weight:600}
-.tile .v{font-size:28px;font-weight:700;line-height:1.1}.tile .l{font-weight:600}.tile .n{color:var(--muted);font-size:13px}
+.tile>div{min-width:0}.tile .s .src{display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kicker a{text-decoration:none}.kicker a:hover{text-decoration:underline}
 .flag{font-size:11px;color:var(--rev);font-weight:600}
 .watch{list-style:none;padding:0;margin:0;display:grid;gap:8px}
-.watch li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:flex;gap:10px;align-items:baseline}
-.chip{font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap;text-transform:uppercase;letter-spacing:.03em;
-background:var(--offb);color:var(--off)}
-.chip.g{background:var(--doneb);color:var(--done)}.chip.b{background:var(--nextb);color:var(--next)}
-.chip.a{background:var(--revb);color:var(--rev)}.chip.r{background:#fee2e2;color:#991b1b}
-@media (prefers-color-scheme:dark){.chip.r{background:#7f1d1d;color:#fecaca}}
+.watch li{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:10px 14px;display:flex;gap:10px;align-items:baseline}
+.tag{font-size:12px;font-weight:650;padding:3px 10px;border-radius:999px;white-space:nowrap;background:var(--offb);color:var(--off)}
+.tag.g{background:var(--doneb);color:var(--done)}.tag.b{background:var(--nextb);color:var(--next)}
+.tag.a{background:var(--revb);color:var(--rev)}.tag.r{background:#fee2e2;color:#991b1b}
+:root[data-theme=dark] .tag.r{background:#7f1d1d;color:#fecaca}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tag.r{background:#7f1d1d;color:#fecaca}}
 .src{color:var(--muted);font-size:12px}.src code{font-size:11px}
-details.sec{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 18px;margin:10px 0}
-details.sec>summary{cursor:pointer;font-weight:650;font-size:15px}details.sec[open]>summary{margin-bottom:12px}
-.cardi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+details.sec{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 20px;margin:10px 0;box-shadow:var(--shadow)}
+details.sec>summary{cursor:pointer;font-weight:650;font-size:15px;margin:0}details.sec[open]>summary{margin-bottom:12px}
+.cardi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow)}
 .cardi .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.cardi h4{margin:0;font-size:14px}
 .cardi p{margin:6px 0;font-size:14px}.grp{margin:14px 0 6px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 .bars{display:grid;gap:7px}.brow{display:grid;grid-template-columns:minmax(120px,38%) 1fr 72px;gap:10px;align-items:center;font-size:14px}
 .btrack{height:12px;background:var(--line);border-radius:6px;overflow:hidden}.btrack span{display:block;height:100%;background:var(--next)}
 .bval{text-align:right;font-variant-numeric:tabular-nums}.bval small{color:var(--muted)}
 .cmp h4{margin:0 0 4px}.cmp ul{margin:4px 0;padding-left:18px;font-size:14px}.cmp .score{font-size:22px;font-weight:700}
-.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}.step{background:var(--card);border:1px solid var(--line);
-border-radius:10px;padding:8px 12px;font-size:14px;max-width:220px}.step small{display:block;color:var(--muted)}
-.arrow{align-self:center;color:var(--muted)}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}.fstep{background:var(--soft);border:1px solid var(--line);
+border-radius:10px;padding:8px 12px;font-size:14px;max-width:220px}.fstep small{display:block;color:var(--muted)}
+.farrow{align-self:center;color:var(--muted)}
 .callout{border-radius:10px;padding:12px 16px;border-left:5px solid var(--next);background:var(--nextb)}
 .callout.warn{border-color:var(--rev);background:var(--revb)}.callout.good{border-color:var(--done);background:var(--doneb)}
 .tw{overflow-x:auto}.mx td,.mx th{text-align:center;padding:.3rem .4rem}.mx td.rq,.mx th.rq{text-align:left;max-width:28rem}
 .sup{color:var(--done);font-weight:700}.chal{color:var(--rev);font-weight:700}tr.gap{background:var(--revb)}
 th.s-strong{background:var(--doneb)}th.s-moderate{background:var(--nextb)}th.s-weak{background:var(--revb)}
 .doc{border-top:1px solid var(--line);padding-top:8px}.doc pre{white-space:pre-wrap;font-size:12px}
-.pct{display:inline-flex;align-items:center;gap:.5rem}.pbar{display:inline-block;width:5rem;height:.5rem;background:var(--line);
+.pctb{display:inline-flex;align-items:center;gap:.5rem}.pbar{display:inline-block;width:5rem;height:.5rem;background:var(--line);
 border-radius:1rem;overflow:hidden}.pbar span{display:block;height:100%;background:var(--next)}
 pre{overflow-x:auto;background:var(--offb);padding:.75rem;border-radius:.5rem}blockquote{border-left:3px solid var(--line);margin:0;padding:.25rem 1rem;color:var(--muted)}
 """
@@ -105,7 +106,7 @@ def chip(tag):
         return ""
     key = S(tag).lower()
     lang_attr = "" if key in t else ' lang="en"'  # untranslated tags keep English casing rules
-    return f'<span class="chip {TAG_CLASS.get(key, "")}"{lang_attr}>{e(t.get(key, S(tag)))}</span>'
+    return f'<span class="tag {TAG_CLASS.get(key, "")}"{lang_attr}>{e(t.get(key, S(tag)))}</span>'
 
 
 def src(s):
@@ -264,9 +265,9 @@ def block(b):
                         + (f"<b>{t['cons']}</b><ul>{cons}</ul>" if cons else "") + "</div>")
         return title + f'<div class="grid g2">{"".join(cols)}</div>'
     if k == "flow":
-        steps = [f'<div class="step">{tx(s.get("label"))}{"<small>" + tx(s.get("note")) + "</small>" if s.get("note") else ""}</div>'
+        steps = [f'<div class="fstep">{tx(s.get("label"))}{"<small>" + tx(s.get("note")) + "</small>" if s.get("note") else ""}</div>'
                  for s in b.get("steps") or []]
-        return title + '<div class="flow">' + '<span class="arrow">→</span>'.join(steps) + "</div>"
+        return title + '<div class="flow">' + '<span class="farrow">→</span>'.join(steps) + "</div>"
     if k == "table":
         th = "".join(f"<th>{tx(c)}</th>" for c in b.get("columns") or [])
         tb = "".join("<tr>" + "".join(f"<td>{tx(c)}</td>" for c in r) + "</tr>" for r in b.get("rows") or [])
@@ -313,10 +314,11 @@ if data.get("glance"):
     tiles = []
     for g in data["glance"][:4]:
         ok = in_source(g.get("value"), g.get("source"))
-        tiles.append(f'<div class="card tile"><div class="l">{tx(g.get("label"))}</div><div class="v">{e(S(g.get("value")))}</div>'
-                     f'<div class="n">{tx(g.get("note"))}</div>{src(g.get("source"))}'
-                     + ("" if ok else f'<div class="flag">⚠ {t["check_src"]}</div>') + "</div>")
-    top.append(f"<h2>{t['glance']}</h2><div class='grid g4'>{''.join(tiles)}</div>")
+        tiles.append(f'<div class="card tile{"" if ok else " warn"}"><span class="ic">{icon("check" if ok else "alert")}</span><div>'
+                     f'<div class="l">{tx(g.get("label"))}</div><div class="v">{e(S(g.get("value")))}</div>'
+                     f'<div class="s">{tx(g.get("note"))}{src(g.get("source"))}</div>'
+                     + ("" if ok else f'<div class="flag">⚠ {t["check_src"]}</div>') + "</div></div>")
+    top.append(f"<h2>{t['glance']}</h2><div class='tiles'>{''.join(tiles)}</div>")
     brief.append(f"\n## {t['glance']}: " + " · ".join(f"{plain(g.get('label'))} {S(g.get('value'))}" for g in data["glance"][:4]))
 if data.get("watch"):
     items = "".join(f'<li>{chip(w.get("level"))}<span>{tx(w.get("text"))}{src(w.get("source"))}</span></li>' for w in data["watch"][:3])
@@ -363,11 +365,13 @@ title = (cfg.get("project") or {}).get("title") or "Throughline"
 gate_line = (f"<p class='meta'>{e(names[lang][1])} · {t['cmd']}: <code>/throughline:throughline gate {sid}</code></p>"
              if has_gate else f"<p class='meta'>{t['no_gate']}</p>")
 doc = f"""<!DOCTYPE html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{sid} · {t['review']} · {e(S(title))}</title><style>{CSS}{EXTRA_CSS}</style></head><body><main class="rv">
-<p class="meta"><a href="../STATUS.html">STATUS</a> · {e(S(title))} · {e(S(data.get("covers", "")))} · {t['updated']}: {now()}</p>
-<h1>{sid} · {e(names[lang][0])}</h1>{gate_line}
+<title>{sid} · {t['review']} · {e(S(title))}</title>{THEME_JS}<style>{CSS}{EXTRA_CSS}</style></head><body><main class="rv">
+<div class="top"><div><div class="kicker"><span class="logo">{icon(sid)}</span><a href="../STATUS.html">Throughline · {e(S(title))}</a> · {t['review']}</div>
+<h1>{sid} · {e(names[lang][0])}</h1>{gate_line}</div>
+<button class="theme" type="button" onclick="tlTheme()" title="{UI[lang]['theme']}" aria-label="{UI[lang]['theme']}"><span class="sun">{icon("sun")}</span><span class="moon">{icon("moon")}</span></button></div>
 {''.join(top)}
 {"<h2>" + t['detail'] + "</h2>" + "".join(detail) if detail else ""}
+<footer><span>Throughline {e(plugin_version())}</span><span>{e(S(data.get("covers", "")))} · {t['updated']}: {now()}</span></footer>
 </main></body></html>"""
 out = os.path.join(sdir, "review.html")
 open(out, "w", encoding="utf-8").write(doc)

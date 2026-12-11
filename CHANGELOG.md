@@ -3,6 +3,12 @@
 All notable changes to Throughline. Versions follow SemVer. Skill changes also get a `skill-change` decision in
 `decisions/method-decisions.jsonl`.
 
+## [0.16.0] - 2026-12-11
+### Changed
+- Review pages use the same visual language as STATUS.html: the same header with the stage icon and a link back,
+  the light/dark switch, cards with the same radius and shadow, glance tiles with an icon, the same tags and footer.
+  Review-only classes no longer override the STATUS components of the same name (tiles, chips, flow steps).
+
 ## [0.15.0] - 2026-12-11
 ### Added
 - Accessibility target `latest-aa` (the new default): Level AA of the latest WCAG that is a W3C Recommendation,
