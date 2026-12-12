@@ -4,56 +4,64 @@
 From a brief and raw research to a checked, clickable prototype and engineering notes. AI agents do the stage
 work, each on its own model; you decide at every gate; every decision, override and AI mistake is logged.
 
-![version 0.20.0](https://img.shields.io/badge/version-0.20.0-4f46e5) ![MIT licence](https://img.shields.io/badge/licence-MIT-15803d) ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-14161a)
+![version 0.20.1](https://img.shields.io/badge/version-0.20.1-4f46e5) ![MIT licence](https://img.shields.io/badge/licence-MIT-15803d) ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-14161a)
 
-![The Throughline workflow: brief and research go through four phases of stages, each run by its own agent and model, with a decision gate after most stages, to a clickable prototype and engineering notes. A decision log, a trace chain and a status page run underneath.](docs/images/throughline-flow.svg)
+![The Throughline workflow: brief and research go through four phases of stages (understand, shape, build and check, hand off), each run by its own agent and model, with a decision gate after most stages, to a clickable prototype and engineering notes, plus the presentation, service blueprint, Figma handoff or brand guidelines you choose. A decision log, a trace chain and a status page run underneath.](docs/images/throughline-flow.svg)
 
 ## Why
 
 AI makes each design step faster, but one-off prompts leave no trail: you cannot tell which evidence a screen came
 from, which option the AI proposed and which the designer chose, or whether an output was ever checked.
-Throughline turns the design process into stages with contracts, gates and logs:
+Throughline turns the design process into stages with contracts, gates and logs.
 
-- **You decide, the AI proposes.** Each stage ends at a gate with a short visual review page: the decisions to
-  make, the AI's recommendation and why, and what could change it. Approve, change or send it back. When you
-  overrule the AI, or catch it being wrong, that goes in the log.
-- **Traceability.** Insight `I-` → requirement `R-` → state `ST-` → copy `C-` → screen. A script, not the model,
-  checks the chain, down to which requirements each prototype state covers.
-- **Right model, right effort.** Each stage runs on its own subagent with a declared model and effort (Fable for
-  divergent exploration, Opus for specs and prototypes, Sonnet for synthesis and copy, Haiku for tallying).
-- **Numbers come from scripts.** Survey analysis, contrast checks, trace checks, time and cost are computed, not
-  written by a model. Generators never grade their own work.
+### You stay in control
+
+- **You decide, the AI proposes.** Each stage ends at a gate with a short review page: the decisions to make, the
+  AI's recommendation and why, and what could change it. Approve, change or send it back. When you overrule the AI,
+  or catch it being wrong, that goes in the log.
+- **Your tools and design system.** You choose where design work happens (text, code sketches, Figma,
+  Claude Design), the stack, and a public design system, your team's own or a new visual language. Nothing is
+  published without your yes.
+- **Open questions name who can answer them:** users, stakeholders or the team. None of them blocks the next stage.
+
+### Evidence you can check
+
+- **Traceability.** Insight `I-` → requirement `R-` → state `ST-` → copy `C-` → screen `IA-`. A script, not the
+  model, checks the chain, down to which requirements each prototype state covers.
+- **Numbers come from scripts.** Survey analysis, contrast, trace and heuristic coverage, time and cost are
+  computed, not written by a model. Generators never grade their own work.
 - **Measured, not claimed.** Active time per stage (breaks left out), tokens and estimated cost per agent run, and
   every AI error caught, so you can compare the workflow with how you would work without it.
-- **Your tools, your design system.** Before exploring and before prototyping you choose where design work happens
-  (text, code sketches, Figma, Claude Design) and the stack. Build on a public design system, your team's own,
-  or a new visual language from optional stage S4b. Nothing is published without your yes.
-- **Clean generated code.** Prototypes and scripts follow one code style: nothing written twice, parametric
-  components and functions, values from tokens and the copy deck, comments only where the code cannot say why.
-  `tl-code-check` measures it and S9 reviews it.
-- **Designed in, then checked.** S5 flows, S6 copy and S7 prototype are designed with Nielsen's ten usability
-  heuristics and the accessibility target (the latest WCAG at AA, today 2.2, checked against the laws that apply,
-  such as the ADA in the US) in mind, and each ends with a design check.
-  S9 then reviews against all ten heuristics with a coverage table (`tl-heuristic-check` fails while any is
-  missing) and notes which stage each issue slipped through, so review finds less rework.
+- **Right model, right effort.** Each stage runs on its own subagent with a declared model and effort: Fable for
+  divergent work, Opus for specs, prototypes and review, Sonnet for synthesis and copy, Haiku for tallying.
+- **Honest about synthetic users.** The optional pre-test uses personas grounded in your research and reports its
+  findings as hypotheses to test with real people, never as user evidence.
+
+### Design quality built in
+
 - **Looks outside before it invents.** S3 benchmarks at least three comparable products, one from another domain,
   with sources, and proposes new ideas nobody asked for; you decide at S4 which to take.
-- **Structure before flows.** S5 starts with the information architecture: sections and screens, the navigation
-  model and labels in the users' words. Every state names its screen and every screen has a state
-  (`tl-trace-check`); S9 reviews the structure.
-- **A brand when there is none.** For a new product, S4b positions it against the benchmark (with a positioning
-  map) and drafts attributes, name candidates, logo concepts and a tone of voice, so the copy is written in it.
-  With `brand.depth: bvi` it then builds a full brand visual identity: logo system, colour and type usage, icon
-  language with a starter set, art direction, graphic elements, applications, a guidelines document and an
-  asset pack. Existing or host brands are followed, not redesigned.
-- **The package you need, asked at the end.** Before S10 you choose what to take away besides the engineering
-  notes: a presentation (you pick the sections, audience, format and length), a service blueprint in the classic
-  lanes, a Figma handoff package. Asked late on purpose: needs change on the way. Work in Figma follows
-  components, auto layout and variables from the first frame.
-- **Open questions name who can answer them.** Users, stakeholders or the team; none of them blocks the next stage,
-  and the handoff groups them that way.
-- **Honest about synthetic users.** The optional pre-test uses personas grounded in your research and reports
-  its findings as hypotheses to test with real people, never as user evidence.
+- **Structure before flows.** S5 starts with the information architecture: sections, screens, navigation and labels
+  in the users' words. Every state sits on a screen and every screen has a state.
+- **Heuristics and accessibility while designing, not only after.** S5, S6 and S7 each end with a check against
+  Nielsen's ten heuristics and the latest WCAG at AA (2.2 today), mapped to the laws that apply, such as the ADA.
+  S9 reviews all ten with a coverage table and notes which stage each issue slipped through.
+- **A brand when there is none.** For a new product, S4b positions it against the benchmark and drafts attributes,
+  names, logo concepts and a tone of voice; with `brand.depth: bvi` it builds a full brand visual identity
+  (logo system, colour and type, icons, art direction, applications). An existing brand is followed, not redesigned.
+- **Clean generated code.** Prototypes and scripts share one code style: nothing written twice, parametric
+  components, values from tokens and the copy deck. `tl-code-check` measures it.
+
+## What you get
+
+- A **clickable prototype** on your design system, every state reachable, checked for accessibility.
+- **Engineering notes**: states, edge cases, copy and interactions, as PDF or Word.
+- **Whatever else you choose before S10** (asked late on purpose, since needs change on the way): a presentation
+  with the sections, audience and length you pick, a service blueprint, a Figma handoff package (components, auto
+  layout, variables), brand guidelines with an asset pack.
+- A **retrospective** with time, tokens, cost and defects caught per stage, and, if you want one, a walkthrough
+  video script in your own voice at the length you choose.
+- The **decision log** (`DECISIONS.md`) and run log (`RUNS.md`) behind all of it.
 
 ## What you see
 
@@ -62,19 +70,25 @@ is, what is waiting for you, what each stage concluded and what it cost. Light a
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/status-dark.png">
-  <img alt="STATUS.html for a demo project: a journey strip of twelve stage dots grouped into four phases, the prototype stage waiting for a decision, tiles for active time, agent runs and cost, decisions, AI errors and open questions, then one row per stage with its summary and decisions." src="docs/images/status-light.png">
+  <img alt="STATUS.html for a demo project: a journey strip of thirteen stage dots grouped into four phases, eight done and the prototype stage waiting for a decision, tiles for active time, agent runs and cost, decisions, AI errors and open questions, then one row per stage with its summary and decisions." src="docs/images/status-light.png">
+</picture>
+
+Each stage also writes **review.html** in the same look: the decisions with the recommended option and why, up to
+four key figures (each checked against the file it cites), what to watch out for, and the full outputs folded
+underneath. You read it in a minute and decide in the chat.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/review-dark.png">
+  <img alt="The review page of stage S4 for the demo project: two decisions, which direction to build and which new ideas to take, each with the recommended option highlighted and a one-line why; four key figures with their source files; two watch-outs ranked high and medium." src="docs/images/review-light.png">
 </picture>
 
 <sub>Demo project with made-up data.</sub>
-
-Each stage also writes `review.html`: the decision cards with the recommended option, up to four key figures
-(each checked against the file it cites), what to watch out for, and the full outputs folded underneath.
 
 ## Stages
 
 | # | Stage | Agent (model, effort) | Gate |
 |---|---|---|---|
-| S0 | Intake & governance | tl-intake (Sonnet 5.5, medium) | Data rules, PROJECT.md |
+| S0 | Intake & governance | tl-intake (Sonnet 5.5, medium) | Data rules, accessibility laws, PROJECT.md |
 | S1 | Data prep | tl-data-prep (Sonnet 5.5, medium) | Script and cleaning log checked |
 | S2 | Synthesis | tl-synthesis (Sonnet 5.5, high) | Scope in / out |
 | S3 | Benchmark, new ideas, divergent exploration | tl-explorer (Fable 5.2, high) | — (new ideas are decided at S4) |
@@ -105,8 +119,10 @@ Python 3.9+. It does not run as a plugin on claude.ai.
 2. Open Claude Code in an empty folder for your project and type `/throughline:throughline`, or say
    "start a Throughline project".
 3. Answer a few questions, one at a time: what you are designing and for which platform, your brief (or none: it
-   helps you draft one), what research you have, whether any of it is confidential (names are redacted before any
-   stage reads them), how deep to go, and which design system to use. It replies in the language you write in.
+   helps you draft one) and what it asks you to deliver, what research you have, whether any of it is confidential
+   (names are redacted before any stage reads them), how deep to go, how you would do it without AI (for the
+   comparison at the end), whether the product has a brand, and which design system to use. It replies in the
+   language you write in.
 4. Open **STATUS.html** beside the chat and work stage by stage:
 
 | You type | What happens |
@@ -134,13 +150,13 @@ routing and automatic logging are Claude Code features today.
 | `tl-init` | Create a project workspace (onboarding runs it for you) |
 | `tl-config` | Read or set one value in `method.config.yaml` |
 | `tl-contrast` | WCAG contrast ratios for a token file or a colour pair |
-| `tl-gate-review` | The review page `<stage>/review.html` from the agent's `review.json`: decisions with the recommended option, glance tiles (checked against their source), watch-outs, then folded visual detail (cards, bars, compare, flow, S2 matrix) and every document rendered for reading; prints a short brief for the chat |
+| `tl-gate-review` | The review page `<stage>/review.html` from the agent's `review.json`, in the STATUS look: decisions with the recommended option, glance tiles (checked against their source), watch-outs, then folded visual detail (cards, bars, compare, flow, S2 matrix) and every document rendered for reading; prints a short brief for the chat |
 | `tl-scan-names` | Suggest redaction candidates (names, emails, phones) from `inputs/` |
 | `tl-redact` | Deterministic redaction of listed terms into `inputs/redacted/` |
 | `tl-log-decision` | Append a decision (incl. `ai-error`) to `logs/decisions.jsonl` |
 | `tl-approve` | Mark an artifact approved at a human gate |
 | `tl-status` | Stage states, pending gate, decisions; rewrites `STATUS.html`. `--as-of <time> --label <name>` writes a fixed snapshot of the logs up to that time (for example as submitted) |
-| `tl-trace-check` | Requirement → state → copy → prototype coverage |
+| `tl-trace-check` | Requirement → state → copy → prototype coverage, and every state on an IA screen and every screen with a state |
 | `tl-render-logs` | `DECISIONS.md` and `RUNS.md` from the logs |
 | `tl-check-public` | Block client terms from this public repo before publishing |
 | `tl-log-run` | Hook: one line per Throughline subagent run in `logs/runs.jsonl` (time and all tokens by model, from the subagent's transcript); `--backfill` recovers runs and main-session activity from the session transcripts when the hooks were not loaded |
@@ -158,10 +174,9 @@ set `workbench.benchmark` to `knowledge` or `off` when the data rules forbid web
 
 ## Status and feedback
 
-Version 0.10. Throughline has been used end to end on one full product design case with real research material
-(confidential, so not included here); every fix it led to is in the [changelog](CHANGELOG.md) and in the method's
-own decision log. Stage skills are
-still being refined, so expect rough edges.
+Throughline has been used end to end on one full product design case with real research material (confidential,
+so not included here); every fix it led to is in the [changelog](CHANGELOG.md) and in the method's own decision
+log. The version is on the badge at the top. Stage skills are still being refined, so expect rough edges.
 
 Feedback is very welcome: open an [issue](https://github.com/mertony8/throughline/issues) for a bug, a confusing
 step or an idea, and say which stage and version you were on. Never paste client material into an issue.

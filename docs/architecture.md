@@ -1,6 +1,6 @@
-# Methodology architecture — DRAFT v0.1
+# Methodology architecture
 
-> Status: draft v0.1. Working name: Throughline (see §9). Written in English because the repo is meant to be public.
+> Kept in step with the plugin version (see [CHANGELOG.md](../CHANGELOG.md)). Name: Throughline (see §9). Written in English because the repo is public.
 > Nothing in this folder may contain client material. Case data lives in a separate private workspace.
 
 ## 1. What this is
@@ -26,7 +26,7 @@ Design principles:
 7. **Configurable depth.** Stages can be switched on or off per project through a profile (lite / standard / full),
    because not every project needs every stage.
 
-## 2. Pipeline (proposed stages)
+## 2. Pipeline
 
 | # | Stage | Purpose | Main output artifact | Human gate |
 |---|---|---|---|---|
@@ -35,7 +35,7 @@ Design principles:
 | S2 | Synthesis | Insights, needs, tensions, requirements traceability | `02-synthesis/insights.md`, `requirements.yaml` | **Scope decision** (in/out) |
 | S3 | Benchmark and divergent exploration | 3+ comparable products with sources, new-idea proposals, 3+ distinct concept directions | `03-concepts/benchmark.md`, `new-ideas.md`, `concept-{a,b,c}.md` | — (new ideas decided at S4) |
 | S4 | Concept critique & selection | Rubric scoring by an independent critic + synthetic-user reactions | `04-selection/scorecard.md` | **Pick a direction** |
-| S4b | Brand and visual language (optional, when `brand.source` or `design_system.source` is `new`) | 2–3 token sets with a sample screen each; contrast computed by `tl-contrast` | `04b-visual/visual-language.md`, `tokens-{a,b,c}.json` | **Pick a visual language** |
+| S4b | Brand and visual language (optional, when `brand.source` or `design_system.source` is `new`) | New brand: positioning against the S3 benchmark with a map, attributes, name candidates, logo concepts, tone of voice; with `brand.depth: bvi` a second pass builds the full brand visual identity (`templates/brand.md`). New visual language: 2–3 token sets with a sample screen each; contrast computed by `tl-contrast` | `04b-visual/brand.md`, `positioning-map.svg`, `logo-*.svg`, `bvi/` (`bvi.html`, `assets.md`, `assets/`), `visual-language.md`, `tokens-{a,b,c}.json` | **Choose the brand** (then the BVI), **pick a visual language** |
 | S5 | Information architecture, flows, states, edge cases | Sitemap and navigation model, flow map, state machine, edge-case catalogue | `05-spec/ia.md`, `ia.html`, `flows.md`, `states.yaml`, `edge-cases.md` | IA; prune / add cases |
 | S6 | Content | Copy deck tied to states | `06-copy/copy-deck.yaml` | Tone and accuracy sign-off |
 | S7 | Prototype | Coded clickable prototype on a public design system | `07-prototype/` (+ preview URL) | Visual and interaction review |
@@ -85,8 +85,8 @@ Sonnet 5.5 $2 / $10 · Haiku 5.5 $0.10 / $0.50 (≤100K-token prompts).
 | S2 Synthesis | Sonnet 5.5 | high | Structured reasoning over small inputs |
 | S3 Divergent exploration | Fable 5.2 | high | Highest-leverage creative step, low token volume |
 | S4 Critique & selection | Opus 5.5 | high | Must be a different model from S3 (generator ≠ critic) |
-| S4b Visual language | Fable 5.2 | high | Divergent creative step like S3; contrast numbers come from a script |
-| S5 Flows, states, edge cases | Opus 5.5 | high | Exhaustive, systematic reasoning |
+| S4b Brand and visual language | Fable 5.2 | high | Divergent creative step like S3; contrast numbers come from a script |
+| S5 IA, flows, states, edge cases | Opus 5.5 | high | Exhaustive, systematic reasoning |
 | S6 Copy | Sonnet 5.5 | medium | Well-constrained writing against rules |
 | S7 Prototype build | Opus 5.5 | high | Multi-file coding |
 | S8 Persona runs (× N, parallel) | Sonnet 5.5 | medium | Many parallel runs; volume dominates cost |
@@ -95,6 +95,7 @@ Sonnet 5.5 $2 / $10 · Haiku 5.5 $0.10 / $0.50 (≤100K-token prompts).
 | S9 Trace check | Sonnet 5.5 | medium | Checklist work |
 | S10 Handoff | Sonnet 5.5 | medium | Assembly of approved artifacts |
 | S11 Retro | Haiku 5.5 | low | Log aggregation |
+| S11 Walkthrough video script (optional) | Sonnet 5.5 | low (tl-retro's) | Writing in the user's voice |
 
 How the routing is validated:
 
@@ -216,7 +217,7 @@ engineering delivery, which this does not cover. The pipeline ends at engineerin
 fits best. Suggested positioning line: *"an evidence-traced, agent-assisted product design workflow"*, filed under
 DesignOps.
 
-Name candidates (to decide):
+Name candidates considered (Throughline was chosen):
 
 - **Throughline**: the traceability chain from evidence to screen is the differentiator.
 - **Design Relay**: stages hand off approved artifacts like a relay baton.

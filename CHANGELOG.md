@@ -3,6 +3,20 @@
 All notable changes to Throughline. Versions follow SemVer. Skill changes also get a `skill-change` decision in
 `decisions/method-decisions.jsonl`.
 
+## [0.20.1] - 2026-12-12
+### Changed
+- README regrouped: why in three parts (control, evidence, design quality), a new "What you get" list of outputs,
+  onboarding questions brought up to date, and no hard-coded version in the status line.
+- Workflow diagram redrawn for the current stages: benchmark and new ideas in S3, brand in S4b, IA in S5, the
+  output package in S10, the video script in S11, and the optional outputs in the Out box.
+- New STATUS screenshots and a review page screenshot, both from a made-up demo project, light and dark.
+- STATUS stage names follow the stages: "Benchmark & explore", "IA, flows, states, edge cases", "Handoff &
+  package"; the S5 and S10 gates name the IA and the package.
+- `docs/architecture.md` is no longer marked as a draft; S4b lists the brand and BVI outputs.
+
+### Fixed
+- Review page header: the extra gap before "· Review".
+
 ## [0.20.0] - 2026-12-11
 ### Added
 - New brands are positioned against the S3 benchmark: a positioning map, the gap to own, and attributes that say

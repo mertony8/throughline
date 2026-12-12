@@ -366,7 +366,7 @@ gate_line = (f"<p class='meta'>{e(names[lang][1])} · {t['cmd']}: <code>/through
              if has_gate else f"<p class='meta'>{t['no_gate']}</p>")
 doc = f"""<!DOCTYPE html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{sid} · {t['review']} · {e(S(title))}</title>{THEME_JS}<style>{CSS}{EXTRA_CSS}</style></head><body><main class="rv">
-<div class="top"><div><div class="kicker"><span class="logo">{icon(sid)}</span><a href="../STATUS.html">Throughline · {e(S(title))}</a> · {t['review']}</div>
+<div class="top"><div><div class="kicker"><span class="logo">{icon(sid)}</span><span><a href="../STATUS.html">Throughline · {e(S(title))}</a> · {t['review']}</span></div>
 <h1>{sid} · {e(names[lang][0])}</h1>{gate_line}</div>
 <button class="theme" type="button" onclick="tlTheme()" title="{UI[lang]['theme']}" aria-label="{UI[lang]['theme']}"><span class="sun">{icon("sun")}</span><span class="moon">{icon("moon")}</span></button></div>
 {''.join(top)}
